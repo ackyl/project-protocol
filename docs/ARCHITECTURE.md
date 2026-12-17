@@ -9,6 +9,7 @@ React mounts a persistent Canvas 2D view and publishes menus and HUD readouts. T
 | game/content.ts | Host characteristics, sector parameters, mods, terrain, entity constructors |
 | game/course.ts | Deterministic shuffle, encounter parts, sector pools and offers |
 | game/simulation.ts | Run state, time, commands, scoring, body lifetime and stage transitions |
+| game/security.ts | Scheduled deployments, chassis locks, contact, hijacks and patrol destruction |
 | game/physics.ts | Abilities, gravity, ground contact, rails, belts, impacts and clearance |
 | game/possession.ts | Eligibility, selection priority, handoff and momentum |
 | app/controller.ts | Input, pause, frame accumulator, event dispatch and screen navigation |

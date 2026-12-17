@@ -2,7 +2,9 @@ import { dt, sectors, type Body, type Mod, type Kind } from './content'
 import { course, choices } from './course'
 import { action, move, collisions } from './physics'
 import { targets, hop } from './possession'
-export type Cue = Kind | 'hop' | 'near' | 'smash' | 'wreck' | 'sync' | 'escape' | 'sector' | 'fail'
+import { deploy, intercept } from './security'
+export type Cue =
+  'alarm' | 'hijack' | Kind | 'hop' | 'near' | 'smash' | 'wreck' | 'sync' | 'escape' | 'sector' | 'fail'
 export type Effect = { cue: Cue; x: number; y: number; from?: { x: number; y: number } }
 export class Run {
   phase: 'play' | 'select' | 'escape' | 'fail' = 'play'
@@ -15,6 +17,11 @@ export class Run {
   time = 0
   emergency = 0
   crash = ''
+  hijacks = 0
+  kills = 0
+  traps = 0
+  jammed = false
+  rescues = 0
   hops = 0
   lastHop = -10
   heat = 0
@@ -71,6 +78,7 @@ export class Run {
     if (this.phase !== 'select' || !this.offers.includes(mod)) return
     this.mods.push(mod)
     this.completed += this.map.end
+    this.jammed = false
     this.frontier = 0
     this.map = course(this.seed, ++this.stage)
     this.player = this.map.bodies[0]
@@ -97,7 +105,17 @@ export class Run {
       0,
       this.heat - (decay + pacePenalty) * dt * (this.mods.includes('Feedback') ? 0.5 : 1),
     )
+    const next = this.map.deployments[0]
+    if (next && p.x >= next.at) {
+      deploy(this, next.type)
+      this.map.deployments.shift()
+    }
+    this.jammed = false
     for (const b of this.map.bodies) {
+      if (b.lock) {
+        if (!b.dead) intercept(this, b, b.lock)
+        continue
+      }
       if (b.dead) continue
       if (!b.used) {
         if (b.traffic && b.x - p.x < 310 && b.x > p.x - 65) {
@@ -122,7 +140,7 @@ export class Run {
       collisions(this, b)
       if (b !== p && !b.dead && b.drive > 0) {
         for (const other of this.map.bodies) {
-          if (other === p || other === b || other.dead || other.used) continue
+          if (other === p || other === b || other.lock || other.dead || other.used) continue
           if (Math.abs(other.x - b.x) < 22 && Math.abs(other.y - b.y) < 16) {
             other.used = true
             other.life = 2

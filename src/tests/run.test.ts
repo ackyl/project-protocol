@@ -115,14 +115,16 @@ function drive(g: Run) {
       underpass: 'Drone',
     } as const
   )[name]
-  const machine = g.targets.find((b) => !b.used && b.kind === target && Math.abs(anchor - b.x) < 170)
+  const machine = g.targets.find(
+    (b) => !b.lock && !b.used && b.kind === target && Math.abs(anchor - b.x) < 170,
+  )
   if (machine) {
     g.hop(machine)
     if (target !== 'Runner') g.action()
   }
   if (name === 'launch' && g.player.kind === 'Runner' && x > anchor - 84 && x < anchor && p.ground) g.action()
   if (name === 'relay' && x > anchor + 16 && x < anchor + 65 && p.kind === 'Drone')
-    g.hop(g.targets.find((b) => b.kind === 'Runner'))
+    g.hop(g.targets.find((b) => !b.lock && b.kind === 'Runner'))
 }
 it('clears every encounter in 64 complete generated runs without losing a body', () => {
   const covered = new Set()

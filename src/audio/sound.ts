@@ -1,6 +1,8 @@
 import type { Cue, Run } from '../game/simulation'
 import type { RecordBook } from '../app/storage'
 const tones: Record<Cue, [number, number, number, number]> = {
+  alarm: [870, 480, 0.23, 0.1],
+  hijack: [270, 2380, 0.24, 0.17],
   hop: [122, 2250, 0.115, 0.19],
   Runner: [240, 660, 0.13, 0.09],
   Drone: [110, 370, 0.35, 0.08],

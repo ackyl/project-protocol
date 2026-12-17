@@ -1,5 +1,6 @@
 import { limit, machines, type Body } from './content'
 import { clearance, solid } from './physics'
+import { units } from './security'
 import type { Run } from './simulation'
 
 export function targets(g: Run) {
@@ -12,7 +13,9 @@ export function targets(g: Run) {
         b !== p &&
         !b.dead &&
         b.spent <= 0 &&
-        dx >= -44 &&
+        (!b.lock || units[b.lock.type].hack) &&
+        (!g.jammed || p.dead || !b.used || dx >= 0) &&
+        dx >= (b.lock ? -108 : -44) &&
         dx <= reach &&
         !g.map.walls.some(
           (o) => solid(o) && Math.abs(b.x - o.x) <= o.w / 2 + 9 && clearance(o, b, g.time) < 0,
@@ -21,12 +24,20 @@ export function targets(g: Run) {
     })
     .sort((a, b) => rank(a) - rank(b))
   function rank(b: Body) {
-    return (b.used ? 500 : 0) + (b.x < p.x - 10 ? 300 : 0) + Math.abs(b.x - p.x)
+    return (b.lock ? 260 : 0) + (b.used ? 500 : 0) + (b.x < p.x - 10 ? 300 : 0) + Math.abs(b.x - p.x)
   }
 }
 export function hop(g: Run, b?: Body) {
   if (!b || g.phase !== 'play' || !targets(g).includes(b)) return
   const old = g.player
+  if (old.dead) g.rescues++
+  if (b.lock) {
+    g.hijacks++
+    g.reward(12, 275)
+    g.emit('hijack', b)
+    b.lock = undefined
+    b.ground = b.y === 0
+  }
   old.spent = 0.68
   old.life = 2.65
   const { speed, inherit } = machines[b.kind]

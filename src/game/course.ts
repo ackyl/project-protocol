@@ -160,6 +160,7 @@ export function choices(seed: number, stage: number, owned: Mod[]) {
     seed ^ ((stage + 1) * 8311),
   ).slice(0, 3)
 }
+import { patrol, type Deployment } from './security'
 export function course(seed: number, stage: number) {
   const start = body('Runner', 0)
   start.used = true
@@ -173,7 +174,10 @@ export function course(seed: number, stage: number) {
   const sector = sectors[stage]
   const order = shuffle(pools[stage], seed + stage * 9277).slice(0, sector.count)
   let x = stage ? 416 : 1110
-  for (const name of order) {
+  const deployments: Deployment[] = []
+  for (const [index, name] of order.entries()) {
+    const threat = patrol(stage, index, x)
+    if (threat) deployments.push(threat)
     const chunk: Chunk = chunks[name]
     walls.push(object(chunk.wall, x))
     for (const [type, offset] of chunk.parts ?? []) walls.push(object(type, x + offset))
@@ -183,5 +187,5 @@ export function course(seed: number, stage: number) {
     }
     x += sector.gap
   }
-  return { walls: walls.sort((a, b) => a.x - b.x), bodies, end: x - sector.gap + 300, order }
+  return { deployments, walls: walls.sort((a, b) => a.x - b.x), bodies, end: x - sector.gap + 300, order }
 }

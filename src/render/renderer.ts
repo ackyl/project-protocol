@@ -2,6 +2,7 @@ import { machines, type Body } from '../game/content'
 import type { Effect, Run } from '../game/simulation'
 import { box, cyan, disk, ink, line, orange, red, sprite, white, type Ctx } from './sprites'
 import { factory, obstacle } from './factory'
+import { securityArt } from './security'
 type Burst = Effect & { age: number }
 export class Renderer {
   c: Ctx
@@ -118,9 +119,10 @@ export class Renderer {
           for (const side of [-1, 1]) box(c, x + side * 9 - 1, y - 4, 3, 9 + Math.sin(50 * t) * 4, cyan)
         }
       }
-      if (!live && !available.includes(b)) c.globalAlpha = b.used ? 0.56 : 0.76
+      if (!live && !b.lock && !available.includes(b)) c.globalAlpha = b.used ? 0.56 : 0.76
       sprite(c, b.kind, x, y, frame)
       c.globalAlpha = 1
+      if (b.lock) securityArt(c, x, y, b.lock, b.lock.victim === p, b.x, b.y)
       if (live) {
         if (b.kind === 'Racer' || b.kind === 'Demolisher') {
           for (let i = 0; i < (b.drive ? 11 : 3); i++)
@@ -149,7 +151,7 @@ export class Renderer {
             box(c, u, v, 2, -end * 6, color)
           }
         if (selected) {
-          const tag = b.kind.toUpperCase()
+          const tag = b.lock ? 'HIJACK' : b.kind.toUpperCase()
           c.font = 'bold 10px monospace'
           const size = Math.ceil(c.measureText(tag).width) + 8
           const labelX = Math.min(w - size - 1, Math.max(1, x - size / 2))

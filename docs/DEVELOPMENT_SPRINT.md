@@ -1,6 +1,6 @@
 # BODY//HOP action sprint
 
-Current work — 03. Implement telegraphed security and hijacks.
+Current work — 04. Add alternate encounters, sector finales and longer escape routes.
 
 ## Baseline at 38a2ea1
 
@@ -21,3 +21,9 @@ Portrait suspends the simulation and audio without changing the underlying menu 
 ## 02 · Accelerate the opening chain and carry momentum through electric transfers
 
 On 64 identical seeds, baseline mean speed was 179 px/s with 42.40 s runs. Raising cruise alone by 35% gave 198 px/s. Tuned cruise, new bursts, 332 cap, 248 reach and faster camera yielded 278 px/s, 28.83 s, 26.83 hops, 52.83 input events and 9.59 smashes per run. Longest action gap fell from 4.05 to 2.52 s. All cleared. Normal-speed Chrome keyboard and moving Racer taps plus thumb hops at all three landscape sizes passed on preview. Typecheck, 10 tests and build passed. Longer runs follow in 04.
+
+
+
+## 03 · Add five security threats with chassis locks, ramming and hijacks
+
+Pursuit, Interceptor and Enforcer can be hijacked. Hunters punish staying in one body. Jammers suppress rear reuse without removing the forward path. The pressure schedule escalates by sector. Chrome preview touch play stole the first pursuer during its dive. Added lock, decoy, ramming and interference checks. All 14 tests, typecheck and build passed.

@@ -103,16 +103,19 @@ export function collisions(g: Run, b: Body) {
       g.reward(16, Math.round(impact * 1.5))
       b.v *= heavy ? 0.93 : 0.84
     } else {
-      b.dead = true
-      g.emit('wreck', b)
-      if (b === g.player) {
-        g.crash = crashHints[o.type] ?? ''
-        g.emergency = g.mods.includes('Lifeline') ? 2.35 : 1.35
-        g.heat = 0
-        g.chain = 0
-        g.held = false
-      }
+      wreck(g, b, crashHints[o.type] ?? '')
       return
     }
+  }
+}
+export function wreck(g: Run, b: Body, reason: string) {
+  b.dead = true
+  g.emit('wreck', b)
+  if (b === g.player) {
+    g.crash = reason
+    g.emergency = g.mods.includes('Lifeline') ? 2.35 : 1.35
+    g.heat = 0
+    g.chain = 0
+    g.held = false
   }
 }

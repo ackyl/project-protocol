@@ -72,6 +72,7 @@ export const terrain = {
 export type Tile = keyof typeof terrain
 export function body(kind: Kind, x: number, y = 0, traffic = false) {
   return {
+    lock: undefined as import('./security').Lock | undefined,
     kind,
     x,
     y,

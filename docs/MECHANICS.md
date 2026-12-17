@@ -35,3 +35,10 @@ A new host within 4.4 seconds continues the chain. Each transfer earns 100 base 
 ## Mod pool
 
 Relay adds 42 range. Inertia sets excess carry to 98%. Lifeline extends rescue by one second. Flywheel lengthens charge and boost by 40%. Capacitor doubles thrust recovery. Feedback halves Overclock decay. Cascade doubles the 100-point base component on continued chains. Owned mods leave the offer pool.
+
+
+## Security
+
+Each patrol locks onto one chassis. The red targeting corners close before impact. Transfer to shed pursuit or let a boosted body hit the attacker. White or cyan brackets allow hijacking a Pursuit as a Drone, an Interceptor as a Racer or an Enforcer as a Demolisher. These can be taken up to 108 pixels behind. The Hunter dives after the marked body and cannot be hijacked. Jump or fly over ground attacks. A speed above 292 can destroy the Enforcer. Security vehicles can open amber shutters.
+
+A Jammer masks previously used machines behind you once its warning phase ends. Forward hosts and emergency transfers stay available. Patrol types expand by sector. Roles and lock durations live in src/game/security.ts.

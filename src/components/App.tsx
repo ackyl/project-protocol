@@ -95,6 +95,11 @@ function Menu({ app }: Props) {
             Boost through amber. Charge armored doors. Fly or ride a pink rail over electricity. Stay low
             under presses.
           </dd>
+          <dt>Security</dt>
+          <dd>
+            Red tracks the current body. Hop to shed the lock. Bracketed patrols can be hijacked. Boost or
+            charge to ram them.
+          </dd>
           <dt>Chain hops</dt>
           <dd>
             Link fresh bodies within 4.4 seconds to build speed and score. A wreck gives you one last hop.
@@ -242,7 +247,12 @@ function Menu({ app }: Props) {
 function guide(g: Run) {
   const p = g.player
   if (p.dead) return g.target ? 'WRECKED  //  POSSESS NOW' : 'SIGNAL FADING'
-  if (g.stage === 0 && p.x < 770) {
+  const lock = g.map.bodies.find((b) => b.lock?.victim === p)?.lock
+  if (lock)
+    return lock.type === 'Jammer'
+      ? 'Jammer // Rear links blocked'
+      : lock.type + (lock.type === 'Hunter' ? ' // Switch body' : ' // Hop or evade')
+  if (g.stage === 0 && p.x < 770 && !g.hijacks) {
     if (p.kind === 'Runner' && p.x < 410) return 'Possess the Racer'
     if (p.kind === 'Racer')
       return g.targets.some((b) => b.kind === 'Drone') && p.drive ? 'Hop to Drone' : 'Boost through amber'
