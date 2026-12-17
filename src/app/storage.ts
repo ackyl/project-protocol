@@ -15,6 +15,7 @@ export const empty = {
   effects: 0.76,
   muted: false,
   haptics: true,
+  ghosts: true,
   day: '',
   daily: 0,
 }
@@ -45,6 +46,7 @@ export function read(): RecordBook {
     if (typeof data.day === 'string') book.day = data.day
     book.muted = data.muted === true
     book.haptics = data.haptics !== false
+    book.ghosts = data.ghosts !== false
     book.seen = kinds.filter((k) => Array.isArray(data.seen) && data.seen.includes(k))
     return book
   } catch {

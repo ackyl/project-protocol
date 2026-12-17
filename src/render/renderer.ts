@@ -1,5 +1,6 @@
 import { machines, type Body } from '../game/content'
 import type { Effect, Run } from '../game/simulation'
+import type { Shade } from '../app/ghost'
 import { box, cyan, disk, ink, line, orange, red, shards, sprite, white, type Ctx } from './sprites'
 import { banner, finale, foreground, props } from './setpieces'
 import { deck, factory, obstacle } from './factory'
@@ -60,7 +61,7 @@ export class Renderer {
     this.callouts.push({ text: e.text, points, x: e.x, y: e.y, age: 0, hot })
     if (this.callouts.length > 4) this.callouts.shift()
   }
-  draw(g: Run, delta: number) {
+  draw(g: Run, delta: number, shade?: Shade) {
     const c = this.c,
       w = this.canvas.width,
       h = this.canvas.height,
@@ -120,6 +121,14 @@ export class Renderer {
         box(c, x - cam - 13, floor - y - 15, 24, 6, cyan)
       })
       c.restore()
+    }
+    if (shade) {
+      const x = Math.round(shade.x - cam),
+        y = Math.round(floor - shade.y)
+      sprite(c, shade.kind, x, y, t * 24, true)
+      c.font = 'bold 8px monospace'
+      c.fillStyle = '#c3a6ff'
+      c.fillText('BEST', x - 10, y - machines[shade.kind].height - 5)
     }
     const available = g.targets,
       focus = g.target

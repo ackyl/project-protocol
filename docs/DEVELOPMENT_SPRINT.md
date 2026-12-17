@@ -79,3 +79,9 @@ R replays, N starts a new route and 1 to 3 pick a mod, with a short guard agains
 ## 09b · Copy repeating scenery from painted tiles
 
 Foundry blocks, pillars and deck plates are painted once per sector and then copied. On the same three frames, drawing fell from 1.5, 1.7 and 2.0 ms to 1.1, 0.9 and 1.0 ms. A pixel comparison found at most 0.7% of pixels changed, at the top edge of the pillars and in the antialiasing of their numbers. Checked at 1280×720 and 667×375. Typecheck, 41 tests and build passed.
+
+
+
+## 10a · Race a ghost of your best run
+
+Every run is recorded and the best of each recent route returns as a checkerboard silhouette. The HUD compares score at the same point of the route, because comparing by time would punish slower, richer lines. The first version flashed false leads of up to 53,000 when a payout landed between samples. Anything inside the span of two samples now counts as level. A full tape takes about 36 kB and four are kept. Two contract texts were shortened after one ran into the payback counter at 667×375. Both sizes were checked through the live loop with a scripted frame clock. Typecheck, 46 tests and build passed.

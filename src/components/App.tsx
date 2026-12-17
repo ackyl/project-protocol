@@ -10,6 +10,8 @@ import { sprite } from '../render/sprites'
 type Props = { app: Controller }
 const score = (n: number) => Math.floor(n).toLocaleString('en-US')
 
+const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
+
 function Machine({ kind }: { kind: Kind }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -173,6 +175,15 @@ function Menu({ app }: Props) {
             Vibration {b.haptics ? 'on' : 'off'}
           </button>
         )}
+        <button
+          aria-pressed={b.ghosts}
+          onClick={() => {
+            b.ghosts = !b.ghosts
+            app.changeSound()
+          }}
+        >
+          Best-run ghost {b.ghosts ? 'on' : 'off'}
+        </button>
         {back}
       </>
     )
@@ -266,7 +277,13 @@ function Menu({ app }: Props) {
           <small>
             {Math.floor(g.score) > app.previous
               ? 'New best' + (app.previous ? ' · +' + score(g.score - app.previous) : '')
-              : 'Best · ' + score(b.best)}
+              : app.ghost
+                ? 'Route best · ' +
+                  (g.score > app.ghost.tape.score ? '+' : '') +
+                  score(
+                    g.score > app.ghost.tape.score ? g.score - app.ghost.tape.score : app.ghost.tape.score,
+                  )
+                : 'Best · ' + score(b.best)}
           </small>
         </div>
         <div className="stats">
@@ -377,6 +394,13 @@ function Terms({ g }: { g: Run }) {
     </small>
   )
 }
+function Lead({ n }: { n: number }) {
+  return (
+    <small className={'lead' + (n < 0 ? ' behind' : '')} aria-label="Score against your best run">
+      {(n < 0 ? '−' : '+') + compact.format(Math.abs(n))}
+    </small>
+  )
+}
 function Hud({ app }: Props) {
   const g = app.game,
     p = g.player,
@@ -403,6 +427,7 @@ function Hud({ app }: Props) {
         </div>
         <div className="points">
           {score(g.score)}
+          {app.ghost && app.book.ghosts && <Lead n={app.ghost.lead(g)} />}
           <small>{g.chain > 1 ? '×' + g.chain + ' chain' : g.distance + ' m'}</small>
           {g.chain > 1 && <i className="fuse" style={{ width: g.chainLeft * 100 + '%' }} />}
           {g.streakLeft > 0 && (

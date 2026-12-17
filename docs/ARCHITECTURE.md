@@ -17,6 +17,7 @@ React mounts a persistent Canvas 2D view and publishes menus and HUD readouts. T
 | app/controller.ts | Input, pause, frame accumulator, event dispatch and screen navigation |
 | app/gamepad.ts | Standard gamepad polling for play and menus |
 | app/routes.ts | Route codes, shared links and the daily seed |
+| app/ghost.ts | Recording, storing and reading back the best run of a route |
 | app/storage.ts | Local record loading, validation and settlement |
 | render/sprites.ts | Pixel primitives and shared machine sheet |
 | render/factory.ts | Parallax layers, industrial equipment and hazards |
@@ -31,7 +32,7 @@ React mounts a persistent Canvas 2D view and publishes menus and HUD readouts. T
 
 The controller accumulates up to 100 ms per frame and spends it in 1/60 s steps. Impacts leave simulation time running. A keyboard possession press can wait up to 115 ms for a target. Simulation time excludes menus and portrait suspension. The camera follows with exponential easing and extra forward visibility at speed. HUD updates are throttled between discrete actions.
 
-The run publishes effects that the controller drains into sound and short-lived rendering events. Collision logic stays independent of playback. The controller pauses on focus loss. Browser storage uses `body-hop:v1`. Starting saves the last seed. First possessions save discoveries immediately. A result settles completed attempts, wins, best score, longest chain, best payback streak, fulfilled contracts and fastest successful simulation time. Restarting mid-run abandons that attempt. Saved records carry a rules number. Raising it in storage.ts clears the best score and keeps everything else. Blocked storage falls back to memory for the session.
+The run publishes effects that the controller drains into sound and short-lived rendering events. Collision logic stays independent of playback. The controller pauses on focus loss. Browser storage uses `body-hop:v1`. Starting saves the last seed. First possessions save discoveries immediately. A result settles completed attempts, wins, best score, longest chain, best payback streak, fulfilled contracts and fastest successful simulation time. Restarting mid-run abandons that attempt. Saved records carry a rules number. Raising it in storage.ts clears the best score and keeps everything else. Ghost tapes sample the run every four ticks and live under `body-hop:ghosts:v1` with their own rules number. Raise it when route generation or scoring changes. Recording only reads the simulation. Blocked storage falls back to memory for the session.
 
 ## Extension points
 

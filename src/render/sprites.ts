@@ -213,6 +213,15 @@ kinds.forEach((kind, row) => {
     brush.restore()
   }
 })
+// A checkerboard silhouette of every frame, for the recorded best run.
+const shadow = document.createElement('canvas')
+shadow.width = sheet.width
+shadow.height = sheet.height
+const pen = shadow.getContext('2d')!
+pen.fillStyle = '#c3a6ff'
+for (let y = 0; y < shadow.height; y++) for (let x = y % 2; x < shadow.width; x += 2) pen.fillRect(x, y, 1, 1)
+pen.globalCompositeOperation = 'destination-in'
+pen.drawImage(sheet, 0, 0)
 // Throw a machine's own pixels outward as rigid 7 px pieces.
 export function shards(c: Ctx, k: Kind, x: number, y: number, age: number, floor: number) {
   const row = kinds.indexOf(k) * 40
@@ -225,9 +234,9 @@ export function shards(c: Ctx, k: Kind, x: number, y: number, age: number, floor
     c.drawImage(sheet, u, row + v, 7, 7, Math.round(px), Math.round(Math.min(py, floor - 6)), 7, 7)
   }
 }
-export function sprite(c: Ctx, k: Kind, x: number, y: number, frame: number) {
+export function sprite(c: Ctx, k: Kind, x: number, y: number, frame: number, ghost = false) {
   c.drawImage(
-    sheet,
+    ghost ? shadow : sheet,
     Math.floor(frame % 8) * 52,
     kinds.indexOf(k) * 40,
     52,

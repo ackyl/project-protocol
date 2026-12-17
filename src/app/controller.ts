@@ -4,6 +4,7 @@ import { Renderer } from '../render/renderer'
 import { Sound } from '../audio/sound'
 import { finish, read, save } from './storage'
 import { Pad } from './gamepad'
+import { Ghost, loadTapes, record, saveTapes, shelve, type Tape } from './ghost'
 import { dailySeed, parseCode, routeLink, today } from './routes'
 const buzz: Partial<Record<Cue, number | number[]>> = {
   hop: 8,
@@ -58,6 +59,10 @@ export class Controller {
   shared = parseCode(location.hash)
   day?: string
   copied = false
+  // The best recorded run of the current route, and the one being recorded.
+  private tapes = loadTapes()
+  private tape: Tape = { seed: 0, score: 0, data: [] }
+  ghost?: Ghost
   startDaily() {
     const day = today()
     this.start(dailySeed(day), day)
@@ -77,6 +82,9 @@ export class Controller {
     this.copied = false
     this.previous = this.book.best
     this.game = new Run(seed)
+    this.tape = { seed, score: 0, data: [] }
+    const best = this.tapes.find((t) => t.seed === seed)
+    this.ghost = best && new Ghost(best)
     this.book.last = seed
     if (!this.book.seen.includes('Runner')) this.book.seen.push('Runner')
     save(this.book)
@@ -210,6 +218,7 @@ export class Controller {
             }
           }
           g.tick()
+          record(this.tape, g)
           this.bank -= dt
         }
         for (const event of g.events) {
@@ -227,11 +236,14 @@ export class Controller {
         }
         g.events.length = 0
         this.sound.intensity(g)
-        view.draw(g, delta)
+        view.draw(g, delta, this.book.ghosts ? this.ghost?.shade(g) : undefined)
         if (g.phase !== 'play') {
           if (g.phase !== 'select') {
             finish(this.book, g, this.day)
             save(this.book)
+            this.tape.score = Math.floor(g.score)
+            this.tapes = shelve(this.tapes, this.tape)
+            saveTapes(this.tapes)
             this.sound.stop()
           }
           this.show(g.phase)
