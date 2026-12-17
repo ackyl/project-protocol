@@ -1,7 +1,7 @@
 import type { Cue, Run } from '../game/simulation'
 import type { RecordBook } from '../app/storage'
 const tones: Record<Cue, [number, number, number, number]> = {
-  hop: [180, 1720, 0.15, 0.16],
+  hop: [122, 2250, 0.115, 0.19],
   Runner: [240, 660, 0.13, 0.09],
   Drone: [110, 370, 0.35, 0.08],
   Racer: [65, 320, 0.46, 0.15],
@@ -112,6 +112,10 @@ export class Sound {
     const ctx = this.context
     if (!ctx || this.book.muted) return
     const [from, to, length, amp] = tones[key]
+    if (key === 'hop') {
+      this.hiss(0.06, 0.36, 5900)
+      this.hiss(0.16, 0.32, 180)
+    }
     const heavy = key === 'wreck' || key === 'smash' || key === 'Demolisher'
     this.hiss(length, heavy ? 0.69 : 0.19, heavy ? 580 : 3100)
     const voices = key === 'escape' ? [1, 1.25, 1.5, 2] : key === 'hop' || key === 'sync' ? [1, 1.5, 2] : [1]

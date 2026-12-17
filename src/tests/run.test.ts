@@ -7,7 +7,7 @@ function advance(g: Run, n: number) {
 }
 it('rejects distant, destroyed, and foreign hosts and cycles only eligible machines', () => {
   const g = new Run(8)
-  g.hop(g.map.bodies[1])
+  g.hop(g.map.bodies[2])
   g.hop(body('Drone', 10))
   expect(g.hops).toBe(0)
   const near = body('Magnet', 40)
@@ -41,7 +41,7 @@ it('preserves bounded momentum, leaves a committed bike and allows a clean break
 })
 it('recovers inside a wreck window, expires outside it', () => {
   const g = new Run(0)
-  advance(g, 150)
+  advance(g, 78)
   expect(g.emergency).toBeGreaterThan(0)
   g.hop()
   expect(g.player.kind).toBe('Racer')
@@ -64,6 +64,7 @@ it('requires a charge against blast doors and stops thrust at empty', () => {
   const g = new Run(3)
   g.player.kind = 'Drone'
   g.action()
+  g.map.walls = []
   advance(g, 111)
   expect(g.player.fuel).toBe(0)
   g.held = false
@@ -80,19 +81,19 @@ function drive(g: Run) {
   const p = g.player
   const x = p.x
   if (!g.stage && x < 900) {
-    if (x > 189 && x < 201 && p.kind === 'Runner' && p.ground) g.action()
-    if (x > 271 && p.kind === 'Runner' && x < 380) {
+    if (x > 85 && x < 100 && p.kind === 'Runner' && p.ground) g.action()
+    if (x > 139 && p.kind === 'Runner' && x < 380) {
       g.hop()
       g.action()
     }
-    if (p.kind === 'Racer' && x > 440) {
+    if (p.kind === 'Racer' && x > 382) {
       g.hop()
       g.action()
     }
-    if (p.kind === 'Drone' && x > 745) g.hop()
+    if (p.kind === 'Drone' && x > 695) g.hop()
     return
   }
-  const start = g.stage ? 415 : 1160
+  const start = g.stage ? 416 : 1110
   const index = Math.max(0, Math.ceil((x - start - 145) / g.sector.gap))
   const anchor = start + index * g.sector.gap
   const name = g.map.order[index]
@@ -119,7 +120,7 @@ function drive(g: Run) {
     g.hop(machine)
     if (target !== 'Runner') g.action()
   }
-  if (name === 'launch' && g.player.kind === 'Runner' && x > anchor - 65 && x < anchor && p.ground) g.action()
+  if (name === 'launch' && g.player.kind === 'Runner' && x > anchor - 84 && x < anchor && p.ground) g.action()
   if (name === 'relay' && x > anchor + 16 && x < anchor + 65 && p.kind === 'Drone')
     g.hop(g.targets.find((b) => b.kind === 'Runner'))
 }
@@ -159,7 +160,7 @@ it('allows an intact body to be reused without farming chain points', () => {
   const old = g.player
   g.map.walls = []
   g.map.bodies.push(body('Demolisher', 6))
-  g.player.v = 205
+  g.player.v = 300
   g.hop()
   advance(g, 42)
   expect(g.targets).toContain(old)
@@ -172,7 +173,7 @@ it('allows an intact body to be reused without farming chain points', () => {
 it('extends range, carries momentum and times out inactive chains', () => {
   const g = new Run(2)
   g.player.v = 204
-  g.map.bodies.push(body('Demolisher', 220))
+  g.map.bodies = [g.player, body('Demolisher', 277)]
   expect(g.targets).toHaveLength(0)
   g.mods.push('Relay', 'Inertia')
   g.hop()

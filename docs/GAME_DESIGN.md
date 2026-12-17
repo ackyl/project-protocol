@@ -4,7 +4,7 @@ The player is a rogue signal moving through an industrial complex. The cyan core
 
 ## Decisions at speed
 
-The first obstacle invites a vault. The next pair lets the player boost a bike into an amber shutter, jump out and take a high line across an electrical gate. Each machine can also be a stepping stone to reach the next one. A crash changes the question from “Which route pays most?” to “What can I still reach?”
+You can vault the first obstacle or immediately hijack a moving Racer. The next pair lets the player boost a bike into an amber shutter, jump out and take a high line across an electrical gate. Each machine can also be a stepping stone to reach the next one. A crash changes the question from “Which route pays most?” to “What can I still reach?”
 
 The high route avoids the deck and exposes the player to overhead presses. The low route collects speed from belts and gives the Demolisher and Racer destructive opportunities. The signal can cross solid machinery directly if its destination is clear. Crossing by possession often sacrifices a chance to score for a close pass or a smash.
 

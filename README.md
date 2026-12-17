@@ -15,7 +15,7 @@ npm run dev
 
 Use landscape orientation. Rotate back to landscape to resume a suspended run. Fullscreen requests a landscape lock where supported.
 
-Open the URL printed by Vite and select **Play**. The first stretch always begins with a red block. Vault just before it, hop into the orange Racer, hit boost and transfer into the Drone. Hold thrust to get over the live gate.
+Open the URL printed by Vite and select **Play**. The moving Racer is in range from the start. Hop into it, hit boost and transfer into the Drone before the shutter. Hold thrust to get over the live gate.
 
 | Input | Desktop | Touch |
 | --- | --- | --- |

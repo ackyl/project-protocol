@@ -4,7 +4,7 @@ import type { Run } from './simulation'
 
 export function targets(g: Run) {
   const p = g.player
-  const reach = (g.mods.includes('Relay') ? 244 : 202) + (p.dead ? 22 : 0)
+  const reach = (g.mods.includes('Relay') ? 290 : 248) + (p.dead ? 22 : 0)
   return g.map.bodies
     .filter((b) => {
       const dx = b.x - p.x
@@ -32,7 +32,7 @@ export function hop(g: Run, b?: Body) {
   const { speed, inherit } = machines[b.kind]
   const base = speed + g.sector.speed
   const carry = g.mods.includes('Inertia') ? 0.98 : inherit
-  b.v = Math.min(limit, Math.max(base, b.v, base + Math.max(0, old.v - base) * carry + 18 + g.heat * 0.16))
+  b.v = Math.min(limit, Math.max(base, b.v, base + Math.max(0, old.v - base) * carry + 30 + g.heat * 0.24))
   g.player = b
   g.emergency = 0
   g.crash = ''
@@ -45,7 +45,7 @@ export function hop(g: Run, b?: Body) {
     g.longest = Math.max(g.longest, g.chain)
     g.lastHop = g.time
     const combo = g.chain > 1 && g.mods.includes('Cascade') ? 2 : 1
-    g.reward(old.v >= 155 ? 27 : 19, 100 * combo + 35 * g.chain)
+    g.reward(old.v >= 248 ? 27 : 19, 100 * combo + 35 * g.chain)
   }
   b.used = true
   b.traffic = false

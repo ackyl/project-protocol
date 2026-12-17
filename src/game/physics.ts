@@ -11,16 +11,16 @@ export function action(g: Run) {
   switch (b.kind) {
     case 'Runner':
       if (!b.ground) return
-      b.vy = 316
+      b.vy = 408
       b.ground = false
       break
     case 'Racer':
-      b.drive = 0.9 * duration
-      b.cool = 1.65
+      b.drive = 0.76 * duration
+      b.cool = 1.23
       break
     case 'Demolisher':
-      b.drive = 1.14 * duration
-      b.cool = 1.78
+      b.drive = 0.94 * duration
+      b.cool = 1.34
       break
     case 'Magnet':
       if (!rail(g, b)) return
@@ -34,26 +34,26 @@ export function action(g: Run) {
 export function move(g: Run, b: Body) {
   const live = b === g.player
   const belt = b.ground && g.map.walls.some((o) => o.type === 'belt' && Math.abs(o.x - b.x) < o.w / 2)
-  const pace = machines[b.kind].speed + g.sector.speed + g.heat * 0.29
-  const target = b.drive ? (b.kind === 'Racer' ? limit : 191) : live ? pace : 0
-  const change = b.drive ? 9 : live ? 1.02 : 0.48
+  const pace = machines[b.kind].speed + g.sector.speed + g.heat * 0.46
+  const target = b.drive ? (b.kind === 'Racer' ? limit : 292) : live ? pace : 0
+  const change = b.drive ? 16 : live ? 1.6 : 0.48
   b.v = Math.min(limit, b.v + ((target - b.v) * change + (belt ? 110 : 0)) * dt)
   b.x += b.v * dt
   b.cool = Math.max(0, b.cool - dt)
   b.drive = Math.max(0, b.drive - dt)
   const top = b.latched && rail(g, b)
   if (top) {
-    b.y = Math.min(top.h - machines[b.kind].height, b.y + dt * 480)
+    b.y = Math.min(top.h - machines[b.kind].height, b.y + dt * 760)
     b.ground = false
     return
   }
   b.latched = false
   if (b.kind === 'Drone') {
     const thrust = live && g.held && b.fuel > 0
-    b.vy = Math.max(-62, Math.min(128, b.vy + (thrust ? 660 : -225) * dt))
+    b.vy = Math.max(-124, Math.min(205, b.vy + (thrust ? 1300 : -550) * dt))
     const recharge = g.mods.includes('Capacitor') ? 0.84 : 0.42
     b.fuel = Math.min(1, Math.max(0, b.fuel + (live && g.held ? -0.61 : recharge) * dt))
-  } else b.vy -= 720 * dt
+  } else b.vy -= 1100 * dt
   let floor = 0
   for (const o of g.map.walls) {
     if (o.type !== 'lift' || Math.abs(o.x - b.x) > o.w / 2) continue
@@ -95,7 +95,7 @@ export function collisions(g: Run, b: Body) {
     const impact = b.v + (heavy ? 35 : 0)
     if (
       (o.type === 'block' && heavy) ||
-      (o.type === 'shutter' && impact >= 157) ||
+      (o.type === 'shutter' && impact >= 250) ||
       (o.type === 'armor' && heavy && b.drive > 0)
     ) {
       o.broken = true

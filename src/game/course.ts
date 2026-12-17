@@ -163,16 +163,16 @@ export function choices(seed: number, stage: number, owned: Mod[]) {
 export function course(seed: number, stage: number) {
   const start = body('Runner', 0)
   start.used = true
-  start.v = 96 + sectors[stage].speed
+  start.v = 170 + sectors[stage].speed
   const bodies = [start]
   const walls: ReturnType<typeof object>[] = []
   if (!stage) {
-    walls.push(object('block', 247), object('shutter', 544), object('gate', 717))
-    bodies.push(body('Racer', 388), body('Drone', 516, 92), body('Runner', 800))
+    walls.push(object('block', 172), object('shutter', 498), object('gate', 674))
+    bodies.push(body('Racer', 237, 0, true), body('Drone', 453, 104), body('Runner', 761))
   }
   const sector = sectors[stage]
   const order = shuffle(pools[stage], seed + stage * 9277).slice(0, sector.count)
-  let x = stage ? 415 : 1160
+  let x = stage ? 416 : 1110
   for (const name of order) {
     const chunk: Chunk = chunks[name]
     walls.push(object(chunk.wall, x))

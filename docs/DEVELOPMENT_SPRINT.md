@@ -1,6 +1,6 @@
 # BODY//HOP action sprint
 
-Current work — 02. Compare speeds and tune engagement, reach and timing.
+Current work — 03. Implement telegraphed security and hijacks.
 
 ## Baseline at 38a2ea1
 
@@ -15,3 +15,9 @@ Normal-speed Chrome opening with keyboard input. Runner starts at 96 px/s and cr
 ## 01 · Make mobile play landscape-first with rotation pause and safe thumb controls
 
 Portrait suspends the simulation and audio without changing the underlying menu or manual pause. Chrome preview verified rotation during play and pause, restart, direct taps and Possess at 667×375, 844×390 and 932×430 plus 1280×720 desktop. Fullscreen entered in Chrome. Physical screen locking depends on browser support. Typecheck, 10 tests and build passed. Moving traffic targeting will be exercised in the speed pass.
+
+
+
+## 02 · Accelerate the opening chain and carry momentum through electric transfers
+
+On 64 identical seeds, baseline mean speed was 179 px/s with 42.40 s runs. Raising cruise alone by 35% gave 198 px/s. Tuned cruise, new bursts, 332 cap, 248 reach and faster camera yielded 278 px/s, 28.83 s, 26.83 hops, 52.83 input events and 9.59 smashes per run. Longest action gap fell from 4.05 to 2.52 s. All cleared. Normal-speed Chrome keyboard and moving Racer taps plus thumb hops at all three landscape sizes passed on preview. Typecheck, 10 tests and build passed. Longer runs follow in 04.

@@ -17,7 +17,7 @@ export class Renderer {
   }
   resize() {
     const aspect = this.canvas.clientWidth / this.canvas.clientHeight
-    this.canvas.width = Math.max(352, Math.round(296 * aspect))
+    this.canvas.width = Math.max(352, Math.round(326 * aspect))
     this.canvas.height = Math.round(this.canvas.width / aspect)
     this.c.imageSmoothingEnabled = false
   }
@@ -43,14 +43,14 @@ export class Renderer {
       h = this.canvas.height,
       p = g.player,
       t = g.time
-    const aim = p.x - Math.min(156, w * 0.255) + Math.max(0, p.v - 90) * 0.14
+    const aim = p.x - Math.min(156, w * 0.255) + Math.max(0, p.v - 160) * 0.17
     if (this.stage !== g.stage) {
       this.cam = aim
       this.stage = g.stage
       this.bursts = []
       this.trail = []
     }
-    this.cam = Math.max(p.x - w * 0.58, this.cam + (aim - this.cam) * (1 - Math.exp(-delta * 19)))
+    this.cam = Math.max(p.x - w * 0.58, this.cam + (aim - this.cam) * (1 - Math.exp(-delta * 27)))
     this.floor = Math.round(
       Math.min(h * (matchMedia('(pointer: coarse)').matches ? 0.74 : 0.79), h * 0.51 + 90) +
         Math.max(0, p.y - 60) * 0.07,
@@ -73,7 +73,7 @@ export class Renderer {
         box(c, 0, floor - 3, w, 2, '#5bffffb0')
         box(c, 0, 0, w, h, '#39ffff0b')
       }
-      for (let i = 0; i < (p.v - 91) * 0.14 + g.heat * 0.12; i++) {
+      for (let i = 0; i < (p.v - 145) * 0.14 + g.heat * 0.12; i++) {
         const x = w - ((i * 127.5 + t * (p.v * 2.3 + i)) % w)
         box(c, x, floor - 6 - ((i * 47) % 172), 6 + g.heat * 0.26, 1, i % 4 ? '#b6d9fa63' : '#31ffffa0')
       }
@@ -103,11 +103,11 @@ export class Renderer {
       const frame = b.kind === 'Runner' && !b.ground ? 2 : t * (b.v ? b.v / 8 : b.kind === 'Drone' ? 18 : 0)
       if (live && delta) {
         this.trail.push({ x: b.x, y: b.y, b, frame })
-        if (this.trail.length > 6) this.trail.shift()
+        if (this.trail.length > (g.heat >= 75 ? 9 : 5)) this.trail.shift()
       }
       if (live || b.drive) {
         const color = live ? cyan : orange
-        const length = 13 + Math.floor((b.v - 85) * 0.28)
+        const length = 13 + Math.floor((b.v - 140) * 0.28)
         for (let i = 0; i < 4; i++) {
           box(c, x - length - 4 - i * 3, y - 10 - i * 3, length, 1, i % 2 ? color : color + '88')
         }
@@ -164,11 +164,18 @@ export class Renderer {
       e.age += delta
       const x = e.x - cam,
         y = floor - e.y
-      if (e.from && e.age < 0.28) {
+      if (e.from && e.age < 0.2) {
         if (e.age < 0.115) box(c, 0, floor - 3, w, 3, '#57ffff')
 
         const a = e.from.x - cam,
           b = floor - e.from.y
+        const front = Math.min(1, e.age * 12)
+        if (!this.reduced) {
+          const head = a + (x - a) * front,
+            up = b + (y - b) * front
+          line(c, head - 24, up, head, up, cyan, 3)
+          disk(c, head, up, 5, white)
+        }
         for (let k = 0; k < 3; k++) {
           let u = a,
             v = b

@@ -1,15 +1,15 @@
 export const machines = {
   Runner: {
     ability: 'Vault',
-    speed: 108,
-    inherit: 0.68,
+    speed: 175,
+    inherit: 0.82,
     height: 31,
     color: '#fff2d9',
     detail: 'Jump over red blocks. Land on lifts for a higher line.',
   },
   Drone: {
     ability: 'Thrust',
-    speed: 104,
+    speed: 165,
     inherit: 0.8,
     height: 17,
     color: '#bcfa5e',
@@ -17,7 +17,7 @@ export const machines = {
   },
   Racer: {
     ability: 'Boost',
-    speed: 141,
+    speed: 211,
     inherit: 0.94,
     height: 20,
     color: '#ff7135',
@@ -25,15 +25,15 @@ export const machines = {
   },
   Demolisher: {
     ability: 'Charge',
-    speed: 90,
-    inherit: 0.59,
+    speed: 145,
+    inherit: 0.74,
     height: 36,
     color: '#ffc03e',
     detail: 'Shrug off low blocks. Charge to shatter red blast doors.',
   },
   Magnet: {
     ability: 'Latch',
-    speed: 117,
+    speed: 186,
     inherit: 0.76,
     height: 24,
     color: '#f59bff',
@@ -42,12 +42,12 @@ export const machines = {
 }
 export type Kind = keyof typeof machines
 export const kinds = Object.keys(machines) as Kind[]
-export const limit = 222
+export const limit = 332
 export const dt = 1 / 60
 export const sectors = [
-  { name: 'Assembly Line', color: '#36faff', speed: 0, gap: 485, count: 5 },
-  { name: 'Transport Network', color: '#ff9344', speed: 12, gap: 451, count: 8 },
-  { name: 'Security Perimeter', color: '#ff4566', speed: 22, gap: 412, count: 10 },
+  { name: 'Assembly Line', color: '#36faff', speed: 0, gap: 510, count: 5 },
+  { name: 'Transport Network', color: '#ff9344', speed: 12, gap: 478, count: 8 },
+  { name: 'Security Perimeter', color: '#ff4566', speed: 22, gap: 452, count: 10 },
 ]
 export const mods = {
   Relay: 'Reach machines 42 pixels farther away.',

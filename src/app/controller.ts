@@ -31,10 +31,11 @@ export class Controller {
   view!: Renderer
   previous = 0
   private bank = 0
-  private freeze = 0
+  private bufferedHop = 0
   publish = () => {}
   show(screen: Screen) {
     if (screen === 'audio' || screen === 'help' || screen === 'archive') this.back = this.screen
+    this.bufferedHop = 0
     this.screen = screen
     this.game.held = false
     this.sound.pause(this.portrait || screen === 'pause' || (this.back === 'pause' && screen === 'audio'))
@@ -49,7 +50,7 @@ export class Controller {
     save(this.book)
     this.view.stage = -1
     this.bank = 0
-    this.freeze = 0
+    this.bufferedHop = 0
     this.show('play')
     void this.sound.start()
   }
@@ -77,7 +78,8 @@ export class Controller {
   }
   possess = () => {
     if (this.active) {
-      this.game.hop()
+      if (this.game.target) this.game.hop()
+      else this.bufferedHop = 0.115
       this.publish()
     }
   }
@@ -123,6 +125,7 @@ export class Controller {
       if (e.button || !this.active) return
       const b = view.pick(this.game, e)
       if (b) {
+        this.bufferedHop = 0
         this.game.hop(b)
         this.publish()
       }
@@ -142,16 +145,21 @@ export class Controller {
       last = now
       if (this.active) {
         const g = this.game
-        if (this.freeze > 0) this.freeze -= delta
-        else this.bank += delta
+        this.bank += delta
         while (this.bank >= dt) {
+          if (this.bufferedHop > 0) {
+            this.bufferedHop -= dt
+            if (g.target) {
+              g.hop()
+              this.bufferedHop = 0
+            }
+          }
           g.tick()
           this.bank -= dt
         }
         for (const event of g.events) {
           this.sound.cue(event.cue)
-          if ((event.cue === 'smash' || event.cue === 'wreck') && Math.abs(g.player.x - event.x) < 180)
-            this.freeze = 0.044
+
           if (event.cue === 'hop') {
             for (const k of g.seen)
               if (!this.book.seen.includes(k)) {

@@ -92,7 +92,7 @@ export class Run {
     }
     if (this.time - this.lastHop > 4.4) this.chain = 0
     const decay = this.time - this.lastHop > 2.3 ? 11 : 2
-    const pacePenalty = p.v < 115 ? 6 : 0
+    const pacePenalty = p.v < 170 ? 6 : 0
     this.heat = Math.max(
       0,
       this.heat - (decay + pacePenalty) * dt * (this.mods.includes('Feedback') ? 0.5 : 1),
@@ -101,7 +101,7 @@ export class Run {
       if (b.dead) continue
       if (!b.used) {
         if (b.traffic && b.x - p.x < 310 && b.x > p.x - 65) {
-          b.v = 36
+          b.v = 63
           b.x += b.v * dt
           if (
             this.map.walls.some((o) => o.x > b.x && o.x - b.x < 42 && o.type !== 'belt' && o.type !== 'rail')

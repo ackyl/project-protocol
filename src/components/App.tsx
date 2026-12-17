@@ -243,12 +243,10 @@ function guide(g: Run) {
   const p = g.player
   if (p.dead) return g.target ? 'WRECKED  //  POSSESS NOW' : 'SIGNAL FADING'
   if (g.stage === 0 && p.x < 770) {
-    if (p.kind === 'Runner' && p.x < 229)
-      return p.x < 172 ? 'Vault the red block' : p.ground ? 'Vault now' : ''
-    if (p.kind === 'Runner') return 'Possess the Racer'
+    if (p.kind === 'Runner' && p.x < 410) return 'Possess the Racer'
     if (p.kind === 'Racer')
       return g.targets.some((b) => b.kind === 'Drone') && p.drive ? 'Hop to Drone' : 'Boost through amber'
-    if (p.kind === 'Drone') return p.x > 604 ? 'Chain to Runner' : 'Hold thrust above red gates'
+    if (p.kind === 'Drone') return p.x > 522 ? 'Chain to Runner' : 'Hold thrust above red gates'
   }
   if (
     p.kind === 'Drone' &&
@@ -280,7 +278,7 @@ function Hud({ app }: Props) {
     p.kind === 'Drone'
       ? p.fuel
       : p.cool
-        ? 1 - p.cool / 1.8
+        ? 1 - p.cool / (p.kind === 'Racer' ? 1.23 : 1.34)
         : (p.kind === 'Runner' && !p.ground) || (p.kind === 'Magnet' && !rail(g, p))
           ? 0
           : 1
