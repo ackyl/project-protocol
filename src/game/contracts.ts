@@ -17,14 +17,14 @@ export const tally = () => ({
 type Count = keyof ReturnType<typeof tally>
 type Terms = { count: Count; goals: [number, number, number]; text: (n: number) => string }
 export const contracts = {
-  Demolition: { count: 'paybacks', goals: [6, 8, 10], text: (n) => `Earn ${n} paybacks` },
-  Domino: { count: 'streak', goals: [4, 4, 5], text: (n) => `Build a ×${n} payback streak` },
-  Baited: { count: 'traps', goals: [2, 3, 5], text: (n) => `Destroy ${n} patrols with abandoned bodies` },
+  Demolition: { count: 'paybacks', goals: [8, 18, 28], text: (n) => `Earn ${n} paybacks` },
+  Domino: { count: 'streak', goals: [4, 7, 10], text: (n) => `Build a ×${n} payback streak` },
+  Baited: { count: 'traps', goals: [2, 6, 12], text: (n) => `Destroy ${n} patrols with abandoned bodies` },
   Thief: { count: 'hijacks', goals: [1, 2, 3], text: (n) => `Hijack ${n} patrol${n > 1 ? 's' : ''}` },
-  Unbroken: { count: 'chain', goals: [12, 18, 22], text: (n) => `Link ${n} fresh bodies without a break` },
-  Razor: { count: 'close', goals: [3, 4, 7], text: (n) => `Make ${n} close passes or dodges` },
-  Redshift: { count: 'fast', goals: [6, 14, 11], text: (n) => `Spend ${n} seconds at top speed` },
-  Skybound: { count: 'air', goals: [8, 10, 12], text: (n) => `Spend ${n} seconds in the air` },
+  Unbroken: { count: 'chain', goals: [20, 30, 40], text: (n) => `Link ${n} fresh bodies without a break` },
+  Razor: { count: 'close', goals: [2, 5, 8], text: (n) => `Make ${n} close passes or dodges` },
+  Redshift: { count: 'fast', goals: [5, 11, 13], text: (n) => `Spend ${n} seconds at top speed` },
+  Skybound: { count: 'air', goals: [8, 11, 12], text: (n) => `Spend ${n} seconds in the air` },
   Flawless: { count: 'wrecks', goals: [0, 0, 0], text: () => 'Clear the sector without a wreck' },
 } satisfies Record<string, Terms>
 export type Contract = keyof typeof contracts

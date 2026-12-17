@@ -22,17 +22,18 @@ React mounts a persistent Canvas 2D view and publishes menus and HUD readouts. T
 | render/renderer.ts | Camera, host markers, effects and pointer picking |
 | audio/sound.ts | Audio activation, music, filters, effects and mixing |
 | tests/driver.ts | Route driver shared by the simulation suite and browser checks. Its throwing option arms every body it leaves |
+| tests/pilot.ts | A player model that reads hazards with a set reaction error and miss rate. Used to find unfair encounters and compare skill levels |
 | components/App.tsx | React menus, archive, prompts, HUD and touch controls |
 
 ## Time and persistence
 
 The controller accumulates up to 100 ms per frame and spends it in 1/60 s steps. Impacts leave simulation time running. A keyboard possession press can wait up to 115 ms for a target. Simulation time excludes menus and portrait suspension. The camera follows with exponential easing and extra forward visibility at speed. HUD updates are throttled between discrete actions.
 
-The run publishes effects that the controller drains into sound and short-lived rendering events. Collision logic stays independent of playback. The controller pauses on focus loss. Browser storage uses `body-hop:v1`. Starting saves the last seed. First possessions save discoveries immediately. A result settles completed attempts, wins, best score, longest chain, best payback streak, fulfilled contracts and fastest successful simulation time. Restarting mid-run abandons that attempt. Blocked storage falls back to memory for the session.
+The run publishes effects that the controller drains into sound and short-lived rendering events. Collision logic stays independent of playback. The controller pauses on focus loss. Browser storage uses `body-hop:v1`. Starting saves the last seed. First possessions save discoveries immediately. A result settles completed attempts, wins, best score, longest chain, best payback streak, fulfilled contracts and fastest successful simulation time. Restarting mid-run abandons that attempt. Saved records carry a rules number. Raising it in storage.ts clears the best score and keeps everything else. Blocked storage falls back to memory for the session.
 
 ## Extension points
 
 - Add a machine to the typed definitions, its action and physical interactions, sprite row and cue. Add a host slot to at least one encounter and cover its input and failure cases.
-- Define each pattern relative to its primary wall. The builder shuffles sector pools in waves, appends a fixed finale and shifts the hosts together by at most nine pixels. Add a conservative solution to src/tests/driver.ts and check its approach at the speed cap.
+- Define each pattern relative to its primary wall. The builder shuffles sector pools in waves, appends a fixed finale and shifts the hosts together by at most nine pixels. Add a conservative solution to src/tests/driver.ts and check its approach at the speed cap. Leave at least a quarter second at 310 px/s between a host and the first thing it must react to, and put a ground body near any press that follows a Drone. The pilot test covers the second rule.
 - New mods need a description and a rule at the point where their effect applies. The offer builder filters owned mods. A future unlock system could filter these pools before shuffling.
 - The music source feeds a low-pass filter and a separate music gain. Additional synchronized material can share its AudioContext start time. Effects have their own gain.

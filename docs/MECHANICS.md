@@ -24,7 +24,7 @@ A released machine coasts for up to 2.65 s. It becomes eligible again after 0.68
 
 Leaving a machine in the middle of its ability arms it. A boosting Racer or charging Demolisher stays live for the rest of its drive plus 0.6 s, a vaulting Runner for 1.2 s, a latched Magnet or a thrusting Drone for 1.4 s. An orange outline and a shrinking bar mark a live chassis. It destroys patrols on contact, including the one locked onto it, and takes out any single obstacle it hits. A boosted Racer or Demolisher still passes through what it could normally break. A machine left cold only coasts and wrecks.
 
-Destruction by an abandoned body is a payback. It adds 14 Overclock and 22 speed to the live body and holds the chain open. Paybacks within 2.6 s of each other escalate. The base award is multiplied by one plus the streak, up to six.
+Destruction by an abandoned body is a payback. It adds 16 Overclock plus 2 per streak step up to 5, gives the live body 22 speed and holds the chain open. Paybacks within 1.8 s of each other escalate. The base award is multiplied by one plus the streak, up to six.
 
 A slam breaks red blocks, sets off fuel within 44 pixels, destroys grounded patrols within 62 and adds 40 speed on landing. A pulse destroys electrical gates from 40 pixels behind to 170 ahead and any Pursuit, Hunter or Jammer within 140.
 
@@ -38,9 +38,9 @@ A slam breaks red blocks, sets off fuel within 44 pixels, destroys grounded patr
 
 ## Scoring
 
-Fresh hosts grant 19 Overclock, or 27 at incoming speed of at least 248. A close pass grants 11 and a break grants 16. Energy tops out at 100. Base decay rises from 2 to 11 per second after 2.3 s without a new link. Slow travel below 170 adds 6 decay per second. A wreck clears both chain and Overclock.
+Fresh hosts grant 12 Overclock, or 17 at an incoming speed of at least 290. Hopping into the same kind of machine you just left grants half. A close pass grants 11 and a break grants 16. Every gain is scaled by 1.15 minus current Overclock over 180, so the last stretch to 100 takes a burst of play. Decay is 6 per second plus 0.3 for each point held, with 8 more after 2.3 s without a new link. Slow travel below 170 adds another 6. A wreck clears both chain and Overclock.
 
-A new host within 4.4 seconds continues the chain. Each transfer earns 100 base points plus 35 per link. Near misses pay 130 and destruction pays 1.5 times impact speed, rounded. These events gain a multiplier of one plus the number of complete 25-point Overclock bands. Distance scores once per new pixel with a continuous multiplier up to three. Each sector exit pays 1,000 points.
+A new host within 4.4 seconds continues the chain. Each transfer earns 100 base points plus 35 per link, counting up to 20 links. Near misses pay 130 and destruction pays 1.5 times impact speed, rounded. These events gain a multiplier of one plus the number of complete 25-point Overclock bands. Distance scores once per new pixel with a continuous multiplier up to three. Each sector exit pays 1,000 points.
 
 ## Mod pool
 

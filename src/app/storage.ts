@@ -17,6 +17,8 @@ export const empty = {
 }
 export type RecordBook = typeof empty
 const key = 'body-hop:v1'
+// Raise when scoring changes enough that old best scores cannot be compared.
+const rules = 2
 export function read(): RecordBook {
   try {
     const data = JSON.parse(localStorage.getItem(key) || '{}')
@@ -35,6 +37,7 @@ export function read(): RecordBook {
     ] as const) {
       if (Number.isFinite(data[k]) && data[k] >= 0) book[k] = data[k]
     }
+    if (data.rules !== rules) book.best = 0
     book.muted = data.muted === true
     book.seen = kinds.filter((k) => Array.isArray(data.seen) && data.seen.includes(k))
     return book
@@ -44,7 +47,7 @@ export function read(): RecordBook {
 }
 export function save(book: RecordBook) {
   try {
-    localStorage.setItem(key, JSON.stringify(book))
+    localStorage.setItem(key, JSON.stringify({ ...book, rules }))
   } catch {
     /* Private browsing can limit storage. */
   }

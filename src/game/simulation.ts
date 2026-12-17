@@ -123,7 +123,8 @@ export class Run {
   }
   reward(heat: number, points: number) {
     const previous = this.heat
-    this.heat = Math.min(100, this.heat + heat)
+    // Each step toward the top costs more, so peaks come from bursts of play.
+    this.heat = Math.min(100, this.heat + heat * (1.15 - this.heat / 180))
     if (previous < 75 && this.heat >= 75) this.emit('sync', this.player)
     this.peak = Math.max(this.peak, this.heat)
     const gain = points * (1 + Math.floor(this.heat / 25))
@@ -134,12 +135,12 @@ export class Run {
   // alive and the live body gets a shove.
   payback(b: Body, points: number) {
     this.streak = this.time < this.streakUntil ? this.streak + 1 : 1
-    this.streakUntil = this.time + 2.6
+    this.streakUntil = this.time + 1.8
     this.bestStreak = Math.max(this.bestStreak, this.streak)
     this.paybacks++
     this.tally.paybacks++
     this.tally.streak = Math.max(this.tally.streak, this.streak)
-    const gain = this.reward(14, points * (1 + Math.min(5, this.streak)))
+    const gain = this.reward(16 + 2 * Math.min(5, this.streak), points * (1 + Math.min(5, this.streak)))
     if (this.chain) this.lastHop = Math.max(this.lastHop, this.time - 0.6)
     if (!this.player.dead) {
       this.player.v = Math.min(limit, this.player.v + (this.mods.includes('Kickback') ? 66 : 22))
@@ -182,7 +183,7 @@ export class Run {
       return
     }
     if (this.time - this.lastHop > 4.4) this.chain = 0
-    const decay = this.time - this.lastHop > 2.3 ? 11 : 2
+    const decay = 6 + this.heat * 0.3 + (this.time - this.lastHop > 2.3 ? 8 : 0)
     const pacePenalty = p.v < 170 ? 6 : 0
     this.heat = Math.max(
       0,

@@ -73,7 +73,7 @@ export function drive(g: Run, throwing = false) {
     g.hop(machine)
     if (target !== 'Runner') g.action()
   }
-  const jump = name === 'launch' ? 84 : name === 'hurdles' ? 68 : 0
+  const jump = name === 'launch' ? 84 : name === 'hurdles' ? 60 : 0
   if (g.player.kind === 'Runner' && x > anchor - jump && x < anchor && p.ground) g.action()
   if (name === 'relay' && x > anchor + 16 && x < anchor + 65 && p.kind === 'Drone')
     g.hop(g.targets.find((b) => !b.lock && b.kind === 'Runner'))

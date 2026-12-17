@@ -71,7 +71,9 @@ export function hop(g: Run, b?: Body) {
     g.tally.chain = Math.max(g.tally.chain, g.tally.links)
     g.lastHop = g.time
     const combo = g.chain > 1 && g.mods.includes('Cascade') ? 2 : 1
-    g.reward(old.v >= 248 ? 27 : 19, 100 * combo + 35 * g.chain)
+    // Repeating a chassis is worth half the charge. Mixing bodies runs hot.
+    const charge = (old.v >= 290 ? 17 : 12) * (old.kind === b.kind ? 0.5 : 1)
+    g.reward(charge, 100 * combo + 35 * Math.min(20, g.chain))
   }
   b.used = true
   b.armed = 0

@@ -45,7 +45,7 @@ export const chunks = {
   lift: {
     wall: 'gate',
     hosts: [
-      ['Drone', -121, 91],
+      ['Drone', -128, 114],
       ['Racer', 104],
     ],
     parts: [['lift', -48]],
@@ -64,16 +64,16 @@ export const chunks = {
   bypass: {
     wall: 'armor',
     hosts: [
-      ['Magnet', -122],
-      ['Demolisher', -77],
+      ['Magnet', -158],
+      ['Demolisher', -108],
     ],
-    parts: [['rail', -12]],
+    parts: [['rail', -22]],
   },
   arc: {
     wall: 'gate',
     hosts: [
-      ['Drone', -136, 99],
-      ['Magnet', -71],
+      ['Drone', -160, 116],
+      ['Magnet', -114],
     ],
     parts: [
       ['rail', 5],
@@ -95,7 +95,7 @@ export const chunks = {
     wall: 'gate',
     hosts: [
       ['Racer', -139],
-      ['Drone', -67, 96],
+      ['Drone', -67, 112],
       ['Runner', 68],
     ],
     parts: [
@@ -107,7 +107,7 @@ export const chunks = {
     wall: 'gate',
     hosts: [
       ['Racer', -162],
-      ['Drone', -55, 99],
+      ['Drone', -55, 112],
     ],
     parts: [
       ['crusher', -114],
@@ -117,8 +117,8 @@ export const chunks = {
   split: {
     wall: 'armor',
     hosts: [
-      ['Demolisher', -138],
-      ['Magnet', -89],
+      ['Demolisher', -164],
+      ['Magnet', -118],
       ['Drone', 12, 111],
     ],
     parts: [
@@ -152,7 +152,7 @@ export const chunks = {
     wall: 'shutter',
     hosts: [
       ['Racer', -149, 0, true],
-      ['Runner', 67],
+      ['Runner', 118],
     ],
     parts: [
       ['shutter', 76],
@@ -162,8 +162,8 @@ export const chunks = {
   spill: {
     wall: 'gate',
     hosts: [
-      ['Drone', -146, 96, true],
-      ['Magnet', -101],
+      ['Drone', -166, 118, true],
+      ['Magnet', -122],
     ],
     parts: [
       ['rail', -5],
@@ -173,8 +173,8 @@ export const chunks = {
   gantry: {
     wall: 'armor',
     hosts: [
-      ['Drone', -118, 119],
-      ['Demolisher', -71],
+      ['Drone', -148, 128],
+      ['Demolisher', -106],
     ],
     parts: [
       ['lift', -54],
@@ -185,7 +185,7 @@ export const chunks = {
     wall: 'crusher',
     hosts: [
       ['Demolisher', -132],
-      ['Racer', 82],
+      ['Racer', 124],
     ],
     parts: [
       ['block', -57],
@@ -197,6 +197,7 @@ export const chunks = {
     hosts: [
       ['Racer', -159, 0, true],
       ['Drone', -73, 100, true],
+      ['Runner', 152],
     ],
     parts: [
       ['crusher', 85],
@@ -206,7 +207,7 @@ export const chunks = {
   skyway: {
     wall: 'gate',
     hosts: [
-      ['Drone', -148, 106, true],
+      ['Drone', -160, 128, true],
       ['Drone', 48, 124, true],
     ],
     parts: [
@@ -228,8 +229,9 @@ export const chunks = {
   freight: {
     wall: 'armor',
     hosts: [
-      ['Demolisher', -145],
+      ['Demolisher', -174],
       ['Drone', -75, 107, true],
+      ['Runner', 160],
     ],
     parts: [
       ['shutter', -68],
@@ -264,8 +266,8 @@ export const chunks = {
   squeeze: {
     wall: 'crusher',
     hosts: [
-      ['Demolisher', -148],
-      ['Racer', -88],
+      ['Demolisher', -170],
+      ['Racer', 116],
     ],
     parts: [
       ['armor', -47],
@@ -275,12 +277,12 @@ export const chunks = {
   blackout: {
     wall: 'gate',
     hosts: [
-      ['Magnet', -123],
-      ['Drone', -76, 94],
+      ['Magnet', -160],
+      ['Drone', -108, 116],
     ],
     parts: [
-      ['armor', -44],
-      ['rail', 4],
+      ['armor', -30],
+      ['rail', -20],
       ['armor', 95],
     ],
   },
@@ -289,25 +291,25 @@ export const chunks = {
     hosts: [
       ['Racer', -159],
       ['Drone', -74, 110],
-      ['Magnet', 41],
+      ['Magnet', 34],
     ],
     parts: [
       ['shutter', -40],
       ['rail', 89],
-      ['gate', 94],
+      ['gate', 128],
     ],
   },
   lockdown: {
     wall: 'armor',
     hosts: [
-      ['Demolisher', -145],
-      ['Magnet', -95],
+      ['Demolisher', -172],
+      ['Magnet', -140],
       ['Drone', 56, 109],
     ],
     parts: [
       ['rail', -16],
       ['armor', 82],
-      ['shutter', -51],
+      ['shutter', -44],
     ],
   },
   // Ramps need a boosted Racer. Everything else has a high or braced line.
@@ -315,7 +317,7 @@ export const chunks = {
     wall: 'gate',
     hosts: [
       ['Racer', -212],
-      ['Drone', -64, 104],
+      ['Drone', -70, 116],
     ],
     parts: [['ramp', -140]],
   },
@@ -323,7 +325,7 @@ export const chunks = {
     wall: 'armor',
     hosts: [
       ['Racer', -220],
-      ['Drone', -76, 112],
+      ['Drone', -88, 128],
     ],
     parts: [
       ['ramp', -148],
@@ -344,8 +346,8 @@ export const chunks = {
   chainReaction: {
     wall: 'shutter',
     hosts: [
-      ['Demolisher', -168],
-      ['Racer', -124],
+      ['Demolisher', -184],
+      ['Racer', -144],
       ['Drone', -84, 112],
     ],
     parts: [
@@ -360,13 +362,13 @@ export const chunks = {
       ['Runner', -136],
       ['Racer', 124, 0, true],
     ],
-    parts: [['tank', 36]],
+    parts: [['tank', 30]],
   },
   longjump: {
     wall: 'gate',
     hosts: [
       ['Racer', -216],
-      ['Drone', -66, 108],
+      ['Drone', -70, 120],
     ],
     parts: [
       ['ramp', -146],
@@ -378,6 +380,7 @@ export const chunks = {
     hosts: [
       ['Demolisher', -148],
       ['Drone', -92, 110],
+      ['Racer', 188],
     ],
     parts: [
       ['block', -58],
@@ -390,6 +393,7 @@ export const chunks = {
     hosts: [
       ['Magnet', -146],
       ['Drone', -78, 102],
+      ['Runner', 154],
     ],
     parts: [['crusher', 92]],
   },
@@ -473,9 +477,11 @@ const finales: Name[][] = [
   ['overtake', 'overpass', 'slipstream', 'chainReaction'],
   ['squeeze', 'longjump', 'blackout', 'scrapline', 'lockdown'],
 ]
+// One clear answer each, for the first stretch after the opening.
+const warmup: Name[] = ['express', 'press', 'breaker', 'launch', 'pylon']
 function sequence(seed: number, stage: number) {
   const end = finales[stage]
-  const order: Name[] = []
+  const order: Name[] = stage ? [] : shuffle(warmup, seed + 17)
   const length = sectors[stage].count - end.length
   while (order.length < length) {
     const wave = shuffle(pools[stage], seed + stage * 9277 + order.length * 731)

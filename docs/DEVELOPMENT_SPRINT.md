@@ -1,6 +1,6 @@
 # BODY//HOP action sprint
 
-Current work — 08. Balance and QA.
+Current work — 09. Targeted polish.
 
 ## Baseline at 38a2ea1
 
@@ -51,3 +51,19 @@ Doubled the mod pool with changes to how abandoned bodies, hops and Overclock be
 ## 07 · Stage the three finales and lock layered percussion to the track
 
 Added sector props, finale scenes, a title banner, a foreground layer, sprite shards and positional audio with a limiter. The first banner covered the Drone lane, so it now sits above it. Sixteen-second offline renders of the opening and the first finale peaked at 0.69 and 0.79 with no clipped samples, and 0.79 with both sliders at full. Nobody has listened to the new layers through speakers. Drawing a 580×326 frame took 2.6 to 4.1 ms across all sectors and finales in desktop Chromium. Typecheck, 34 tests and build passed.
+
+
+
+## 08 · Remove unfair encounters and make Overclock an earned peak
+
+The scripted driver knows every answer, so it could not show which encounters were unfair. A new pilot reads hazards with a reaction error and a miss rate. With perfect reactions it still died in 58% of runs, nearly all to Drones that led straight into a press and Magnets with about 0.03 s to latch. Sixteen layouts changed. Escapes over 400 seeds are now as follows.
+
+| Pilot | Timing error, misses | Escapes | Average score | Time above 75 Overclock |
+| --- | --- | ---: | ---: | ---: |
+| Perfect | none | 400 | 1,765k | 79% |
+| Expert | 0.10 s, 1% | 385 | 1,921k | 85% |
+| Good | 0.16 s, 3% | 233 | 1,312k | 77% |
+| Casual | 0.24 s, 8% | 47 | 364k | 35% |
+| Novice | 0.34 s, 15% | 3 | 63k | 7% |
+
+The scripted lines now spend 21% and 29% of a run above 75, down from 98%, and throwing bodies scores 24% more than leaving them cold, up from 7%. The chain bonus stops growing at 20 links. Contract goals were reset so the casual pilot meets most of them between a third and two thirds of the time. Scripted lines cleared 1,024 of 1,024. The pilots are a model. Real players may differ.
