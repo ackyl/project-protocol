@@ -44,7 +44,19 @@ A new host within 4.4 seconds continues the chain. Each transfer earns 100 base 
 
 ## Mod pool
 
-Relay adds 42 range. Inertia sets excess carry to 98%. Lifeline extends rescue by one second. Flywheel lengthens charge and boost by 40%. Capacitor doubles thrust recovery. Feedback halves Overclock decay. Cascade doubles the 100-point base component on continued chains. Owned mods leave the offer pool.
+Each exit offers three cards from three different families. Owned mods leave the pool.
+
+| Family | Mods |
+| --- | --- |
+| Flow | Relay adds 42 range. Inertia sets excess carry to 98%. Cascade doubles the 100-point base on continued chains |
+| Demolition | Warhead makes every live impact explode with the radius of a fuel tank. Salvage resets cooldown and fuel on each payback. Kickback raises the payback shove from 22 to 66 |
+| Engine | Flywheel lengthens charge and boost by 40%. Slipstream carries an unfinished drive into the next body. Capacitor doubles thrust recovery and halves the pulse cooldown |
+| Overclock | Redline lets any body break blocks and shutters above 75. Feedback halves decay |
+| Ghost | Phase ignores hazards for 0.6 s after a hop. Spoofer allows Hunter and Jammer hijacks. Lifeline extends rescue by one second |
+
+## Contracts
+
+A sector carries one optional contract. The route seed deals the first. After that, each card on the exit screen brings its own for the next sector, so the pick sets both build and goal. Counts restart in every sector. Fulfilling one pays 2,500 in Assembly, 5,000 in Transport and 10% of the current score in Security. In the first two sectors it also grants a second mod at the exit. The nine contracts and their goals live in src/game/contracts.ts. Flawless settles at the exit and is lost on any wreck, including a rescued one.
 
 
 ## Security

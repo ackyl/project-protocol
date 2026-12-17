@@ -1,4 +1,5 @@
 import { body, object, sectors, mods, type Mod, type Kind, type Tile } from './content'
+import { shuffle } from './random'
 type Chunk = { wall: Tile; hosts: [Kind, number, number?, boolean?][]; parts?: [Tile, number][] }
 // Offsets are relative to the main obstacle. Negative positions are on approach.
 export const chunks = {
@@ -487,20 +488,17 @@ function sequence(seed: number, stage: number) {
   }
   return order.concat(end)
 }
-export function shuffle<T>(items: T[], seed: number) {
-  const copy = items.slice()
-  for (let i = copy.length - 1; i > 0; i--) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-    const j = Math.floor((seed / 4294967296) * (i + 1))
-    ;[copy[i], copy[j]] = [copy[j], copy[i]]
-  }
-  return copy
-}
 export function choices(seed: number, stage: number, owned: Mod[]) {
-  return shuffle(
+  const pool = shuffle(
     (Object.keys(mods) as Mod[]).filter((m) => !owned.includes(m)),
     seed ^ ((stage + 1) * 8311),
-  ).slice(0, 3)
+  )
+  // One card from each of three families, so every exit offers a real fork.
+  const picks: Mod[] = []
+  for (const mod of pool) {
+    if (picks.length < 3 && !picks.some((p) => mods[p].family === mods[mod].family)) picks.push(mod)
+  }
+  return picks
 }
 import { patrol, type Deployment } from './security'
 export function course(seed: number, stage: number) {

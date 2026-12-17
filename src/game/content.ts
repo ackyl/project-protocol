@@ -50,13 +50,20 @@ export const sectors = [
   { name: 'Security Perimeter', color: '#ff4566', speed: 22, gap: 452, count: 32, finale: 'Full lockdown' },
 ]
 export const mods = {
-  Relay: 'Reach machines 42 pixels farther away.',
-  Inertia: 'Carry more speed into every new body.',
-  Lifeline: 'Gain an extra second to escape a wreck.',
-  Flywheel: 'Boosts and charges last 40% longer.',
-  Capacitor: 'Recover drone thrust twice as fast.',
-  Feedback: 'Keep Overclock twice as long between hops.',
-  Cascade: 'Double the points for chained transfers.',
+  Relay: { family: 'Flow', text: 'Reach machines 42 pixels farther away.' },
+  Inertia: { family: 'Flow', text: 'Carry more speed into every new body.' },
+  Cascade: { family: 'Flow', text: 'Double the points for chained transfers.' },
+  Warhead: { family: 'Demolition', text: 'Live bodies explode like fuel tanks when they hit something.' },
+  Salvage: { family: 'Demolition', text: 'Every payback recharges your current ability.' },
+  Kickback: { family: 'Demolition', text: 'Paybacks shove you forward three times as hard.' },
+  Flywheel: { family: 'Engine', text: 'Boosts and charges last 40% longer.' },
+  Slipstream: { family: 'Engine', text: 'An unfinished boost or charge carries into your next body.' },
+  Capacitor: { family: 'Engine', text: 'Recover drone thrust and magnet pulses twice as fast.' },
+  Redline: { family: 'Overclock', text: 'Above 75 Overclock, any body breaks blocks and shutters.' },
+  Feedback: { family: 'Overclock', text: 'Keep Overclock twice as long between hops.' },
+  Phase: { family: 'Ghost', text: 'Hazards cannot touch you for 0.6 seconds after a hop.' },
+  Spoofer: { family: 'Ghost', text: 'Hijack Hunters and Jammers too.' },
+  Lifeline: { family: 'Ghost', text: 'Gain an extra second to escape a wreck.' },
 }
 export type Mod = keyof typeof mods
 export const terrain = {

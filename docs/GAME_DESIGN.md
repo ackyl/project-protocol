@@ -20,7 +20,7 @@ The high route avoids the deck and exposes the player to overhead presses. The l
 
 Shuffled waves avoid repeating a pattern within four draws. Three fixed finales concentrate the sector's signature mechanics. A collapsing production line ends in paired presses and blast doors. The convoy strings moving hosts together under Interceptor pressure. Lockdown doubles up security locks on the final five obstacles.
 
-Each sector starts with a Runner. The exit pauses the run for a choice of one of three mods. Two choices carry through the final sector. The score, chain and Overclock carry between sectors. The last exit completes the escape. A failed run shows the impact that ended it and a countermeasure.
+Each sector starts with a Runner. The exit pauses the run for a choice of one of three mods, each tied to a contract for the next sector. A fulfilled contract adds a second pick, so a run finishes with two to four mods. The score, chain and Overclock carry between sectors. The last exit completes the escape. A failed run shows the impact that ended it and a countermeasure.
 
 ## Replay
 

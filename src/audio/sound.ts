@@ -21,6 +21,7 @@ const tones: Record<Cue, [number, number, number, number]> = {
   pulse: [1900, 90, 0.32, 0.15],
   blast: [90, 24, 0.6, 0.34],
   payback: [523, 1046, 0.22, 0.13],
+  contract: [440, 1760, 0.5, 0.16],
 }
 export class Sound {
   context?: AudioContext
@@ -126,7 +127,7 @@ export class Sound {
     const heavy = key === 'wreck' || key === 'smash' || key === 'Demolisher' || key === 'blast'
     this.hiss(length, heavy ? 0.69 : 0.19, heavy ? 580 : 3100)
     const voices =
-      key === 'escape'
+      key === 'escape' || key === 'contract'
         ? [1, 1.25, 1.5, 2]
         : key === 'hop' || key === 'sync' || key === 'payback'
           ? [1, 1.5, 2]
@@ -134,7 +135,7 @@ export class Sound {
     voices.forEach((ratio, i) => {
       const osc = ctx.createOscillator(),
         env = ctx.createGain()
-      const t = ctx.currentTime + i * (key === 'escape' ? 0.14 : 0.038)
+      const t = ctx.currentTime + i * (key === 'escape' ? 0.14 : key === 'contract' ? 0.08 : 0.038)
       osc.type = heavy ? 'sine' : i ? 'square' : 'triangle'
       osc.frequency.setValueAtTime(from * ratio, t)
       osc.frequency.exponentialRampToValueAtTime(to * ratio, t + length * 0.74)

@@ -1,6 +1,6 @@
 # BODY//HOP action sprint
 
-Current work — 06. Builds and contracts.
+Current work — 07. Art and audio.
 
 ## Baseline at 38a2ea1
 
@@ -39,3 +39,9 @@ Pursuit, Interceptor and Enforcer can be hijacked. Hunters punish staying in one
 ## 05 · Arm bodies left mid-ability and pay for what they destroy
 
 Added a Runner slam, Magnet pulse, ramps, fuel tanks, armed chassis and an escalating payback award with callouts in the world. Eight new encounters bring the pool to 37 and put fuel into each finale. On 256 identical seeds, the reference line averaged 19.1 paybacks and 10.6 decoy kills per run, up from zero decoy kills. Firing the current ability before each hop raised that to 30.6 and 18.9. Both lines cleared all 256 in about 95 s. Runs still sit above 75 Overclock 98% of the time, and the throwing line scores only 7% more. Both go to 08. Dev server checks at 1280×720 and 667×375 touch covered the blast, ramp, callouts, help and results. Typecheck, 23 tests and build passed.
+
+
+
+## 06 · Pair fourteen mods in five families with nine sector contracts
+
+Doubled the mod pool with changes to how abandoned bodies, hops and Overclock behave. Every card now carries the next sector's contract, and fulfilling one grants a second pick. Goals came from sector tallies over 128 seeds. The reference line meets Demolition in 46%, 11% and 31% of sectors while the throwing line meets it in 100%, 91% and 61%. Thief needs a hijack and neither line attempts one. Both lines still cleared 256 of 256. Preview checks at 1280×720 and 667×375 touch covered the cards, bonus pick and contract line. Typecheck, 34 tests and build passed.

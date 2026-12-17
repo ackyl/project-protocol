@@ -13,7 +13,7 @@ export function targets(g: Run) {
         b !== p &&
         !b.dead &&
         b.spent <= 0 &&
-        (!b.lock || units[b.lock.type].hack) &&
+        (!b.lock || units[b.lock.type].hack || g.mods.includes('Spoofer')) &&
         (!g.jammed || p.dead || !b.used || dx >= 0) &&
         dx >= (b.lock ? -108 : -44) &&
         dx <= reach &&
@@ -41,6 +41,7 @@ export function hop(g: Run, b?: Body) {
   if (old.dead) g.rescues++
   if (b.lock) {
     g.hijacks++
+    g.tally.hijacks++
     g.reward(12, 275)
     g.emit('hijack', b)
     b.lock = undefined
@@ -54,7 +55,9 @@ export function hop(g: Run, b?: Body) {
   const base = speed + g.sector.speed
   const carry = g.mods.includes('Inertia') ? 0.98 : inherit
   b.v = Math.min(limit, Math.max(base, b.v, base + Math.max(0, old.v - base) * carry + 30 + g.heat * 0.24))
+  if (g.mods.includes('Slipstream')) b.drive = Math.max(b.drive, old.drive)
   g.player = b
+  g.swapped = g.time
   g.emergency = 0
   g.crash = ''
   g.selected = undefined
@@ -64,6 +67,8 @@ export function hop(g: Run, b?: Body) {
   if (!b.used) {
     g.chain = g.time - g.lastHop < 4.4 ? g.chain + 1 : 1
     g.longest = Math.max(g.longest, g.chain)
+    g.tally.links = g.chain > 1 ? g.tally.links + 1 : 1
+    g.tally.chain = Math.max(g.tally.chain, g.tally.links)
     g.lastHop = g.time
     const combo = g.chain > 1 && g.mods.includes('Cascade') ? 2 : 1
     g.reward(old.v >= 248 ? 27 : 19, 100 * combo + 35 * g.chain)

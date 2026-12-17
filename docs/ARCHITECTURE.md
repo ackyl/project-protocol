@@ -8,6 +8,8 @@ React mounts a persistent Canvas 2D view and publishes menus and HUD readouts. T
 | --- | --- |
 | game/content.ts | Host characteristics, sector parameters, mods, terrain, entity constructors |
 | game/course.ts | Deterministic shuffle, encounter parts, sector pools and offers |
+| game/contracts.ts | Contract terms, sector tallies and settlement |
+| game/random.ts | Seeded shuffle |
 | game/simulation.ts | Run state, time, commands, scoring, body lifetime and stage transitions |
 | game/security.ts | Scheduled deployments, chassis locks, contact, hijacks and patrol destruction |
 | game/physics.ts | Abilities, gravity, ground contact, rails, belts, ramps, impacts, explosions and clearance |
@@ -25,7 +27,7 @@ React mounts a persistent Canvas 2D view and publishes menus and HUD readouts. T
 
 The controller accumulates up to 100 ms per frame and spends it in 1/60 s steps. Impacts leave simulation time running. A keyboard possession press can wait up to 115 ms for a target. Simulation time excludes menus and portrait suspension. The camera follows with exponential easing and extra forward visibility at speed. HUD updates are throttled between discrete actions.
 
-The run publishes effects that the controller drains into sound and short-lived rendering events. Collision logic stays independent of playback. The controller pauses on focus loss. Browser storage uses `body-hop:v1`. Starting saves the last seed. First possessions save discoveries immediately. A result settles completed attempts, wins, best score, longest chain and fastest successful simulation time. Restarting mid-run abandons that attempt. Blocked storage falls back to memory for the session.
+The run publishes effects that the controller drains into sound and short-lived rendering events. Collision logic stays independent of playback. The controller pauses on focus loss. Browser storage uses `body-hop:v1`. Starting saves the last seed. First possessions save discoveries immediately. A result settles completed attempts, wins, best score, longest chain, best payback streak, fulfilled contracts and fastest successful simulation time. Restarting mid-run abandons that attempt. Blocked storage falls back to memory for the session.
 
 ## Extension points
 

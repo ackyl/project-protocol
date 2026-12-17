@@ -43,7 +43,7 @@ export class Renderer {
   add(e: Effect) {
     this.bursts.push({ ...e, age: 0 })
     if (!e.text) return
-    const hot = e.cue === 'payback'
+    const hot = e.cue === 'payback' || e.cue === 'contract'
     const points = e.points ?? 0
     // One blast can pay several times. Fold those into a single readable total.
     const recent = this.callouts.find((o) => o.hot === hot && o.age < 0.25 && Math.abs(o.x - e.x) < 130)
@@ -217,7 +217,7 @@ export class Renderer {
           }
         }
       }
-      if (e.cue === 'payback') continue
+      if (e.cue === 'payback' || e.cue === 'contract') continue
       if (e.cue === 'slam' || e.cue === 'pulse' || e.cue === 'blast') {
         const big = e.cue === 'blast'
         const r = Math.round(e.age * (e.cue === 'pulse' ? 420 : big ? 330 : 200))

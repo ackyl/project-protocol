@@ -80,9 +80,11 @@ it('clears every encounter in 64 complete generated runs without losing a body',
   const covered = new Set()
   for (let seed = 1; seed <= 64; seed++) {
     const g = new Run(seed * 72151)
+    let fulfilled = 0
     for (let frame = 0; frame < 160 / dt; frame++) {
       if (g.phase === 'select') {
         const before = g.stage
+        if (!g.pending) fulfilled = g.fulfilled
         g.choose('bad' as never)
         expect(g.stage).toBe(before)
         g.choose(g.offers[seed % 3])
@@ -103,7 +105,7 @@ it('clears every encounter in 64 complete generated runs without losing a body',
       if (frame % 60 === 0) for (const n of g.map.order) covered.add(n)
     }
     expect(g.phase).toBe('escape')
-    expect(g.mods).toHaveLength(2)
+    expect(g.mods.length).toBe(2 + fulfilled)
   }
   expect(covered.size).toBe(37)
 })

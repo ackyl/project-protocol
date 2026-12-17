@@ -9,6 +9,8 @@ export const empty = {
   wins: 0,
   seen: [] as Kind[],
   last: 0,
+  contracts: 0,
+  payback: 0,
   music: 0.58,
   effects: 0.76,
   muted: false,
@@ -19,7 +21,18 @@ export function read(): RecordBook {
   try {
     const data = JSON.parse(localStorage.getItem(key) || '{}')
     const book = { ...empty }
-    for (const k of ['best', 'chain', 'fastest', 'runs', 'wins', 'last', 'music', 'effects'] as const) {
+    for (const k of [
+      'best',
+      'chain',
+      'fastest',
+      'runs',
+      'wins',
+      'last',
+      'contracts',
+      'payback',
+      'music',
+      'effects',
+    ] as const) {
       if (Number.isFinite(data[k]) && data[k] >= 0) book[k] = data[k]
     }
     book.muted = data.muted === true
@@ -41,6 +54,8 @@ export function finish(book: RecordBook, g: Run) {
   book.last = g.seed
   book.best = Math.max(book.best, Math.floor(g.score))
   book.chain = Math.max(book.chain, g.longest)
+  book.contracts += g.fulfilled
+  book.payback = Math.max(book.payback, g.bestStreak)
   if (g.phase === 'escape') {
     book.wins++
     book.fastest = Math.min(book.fastest || Infinity, g.time)

@@ -83,6 +83,7 @@ export function intercept(g: Run, b: Body, lock: Lock) {
   }
   if (Math.abs(victim.y - b.y) > 32) {
     if (victim === g.player) {
+      g.tally.close++
       g.award('near', victim, 'DODGE', g.reward(15, 220))
     }
     return
@@ -99,6 +100,7 @@ export function destroyUnit(g: Run, enemy: Body, source: Body) {
   if (source === g.player) g.award('smash', enemy, 'KILL', g.reward(16, 340))
   else {
     g.traps++
+    g.tally.traps++
     g.emit('smash', enemy)
     g.payback(enemy, 340)
   }

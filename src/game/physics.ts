@@ -47,7 +47,7 @@ export function action(g: Run) {
       break
     case 'Magnet':
       if (!rail(g, b)) {
-        b.cool = 1.5
+        b.cool = g.mods.includes('Capacitor') ? 0.75 : 1.5
         pulse(g, b)
         return
       }
@@ -130,14 +130,18 @@ export function collisions(g: Run, b: Body) {
     if (b === g.player && !o.passed && offset > half) {
       o.passed = true
       if (offset < half + 5 && gap >= 0 && gap < 17) {
+        g.tally.close++
         g.award('near', b, 'CLOSE', g.reward(11, 130))
       }
     }
     if (Math.abs(offset) > half || gap >= 0) continue
     const heavy = b.kind === 'Demolisher'
     const thrown = b !== g.player && b.armed > 0
+    const ghost = b === g.player && g.mods.includes('Phase') && g.time - g.swapped < 0.6
+    const redline = b === g.player && g.mods.includes('Redline') && g.heat >= 75
     if (o.type === 'tank') {
       const braced = b.drive > 0 || b.slam
+      if (ghost && !braced) continue
       blast(g, o, b)
       if (b === g.player && braced) b.v = limit
       else wreck(g, b, crashHints.tank!)
@@ -150,20 +154,22 @@ export function collisions(g: Run, b: Body) {
     }
     const impact = b.v + (heavy ? 35 : 0)
     if (
-      (o.type === 'block' && heavy) ||
-      (o.type === 'shutter' && impact >= 250) ||
+      (o.type === 'block' && (heavy || redline)) ||
+      (o.type === 'shutter' && (impact >= 250 || redline)) ||
       (o.type === 'armor' && heavy && b.drive > 0)
     ) {
       o.broken = true
       smashed(g, b, impact * 1.5)
+      if (thrown && g.mods.includes('Warhead')) burst(g, o.x, b)
       b.v *= heavy ? 0.93 : 0.84
     } else if (thrown) {
       // A live chassis takes out anything it hits, even a gate or a press.
       o.broken = true
       smashed(g, b, 450)
+      if (g.mods.includes('Warhead')) burst(g, o.x, b)
       wreck(g, b, '')
       return
-    } else {
+    } else if (!ghost) {
       wreck(g, b, crashHints[o.type] ?? '')
       return
     }
@@ -180,10 +186,14 @@ export function smashed(g: Run, b: Body, points: number, heat = 16) {
 }
 export function blast(g: Run, o: Obstacle, source: Body) {
   o.broken = true
-  g.emit('blast', { ...source, x: o.x, y: 12 })
   smashed(g, source, 380)
+  burst(g, o.x, source)
+}
+// Open every breakable wall around a point and catch patrols in the blast.
+function burst(g: Run, x: number, source: Body) {
+  g.emit('blast', { ...source, x, y: 12 })
   for (const other of g.map.walls) {
-    if (other.broken || Math.abs(other.x - o.x) > 118) continue
+    if (other.broken || Math.abs(other.x - x) > 118) continue
     if (other.type === 'tank') blast(g, other, source)
     else if (other.type === 'block' || other.type === 'shutter' || other.type === 'armor') {
       other.broken = true
@@ -191,7 +201,7 @@ export function blast(g: Run, o: Obstacle, source: Body) {
     }
   }
   for (const enemy of g.map.bodies) {
-    if (enemy.lock && !enemy.dead && Math.abs(enemy.x - o.x) < 130) destroyUnit(g, enemy, source)
+    if (enemy.lock && !enemy.dead && Math.abs(enemy.x - x) < 130) destroyUnit(g, enemy, source)
   }
 }
 function shockwave(g: Run, b: Body) {
@@ -218,6 +228,7 @@ export function wreck(g: Run, b: Body, reason: string) {
   b.dead = true
   g.emit('wreck', b)
   if (b === g.player) {
+    g.tally.wrecks++
     g.crash = reason
     g.emergency = g.mods.includes('Lifeline') ? 2.35 : 1.35
     g.heat = 0

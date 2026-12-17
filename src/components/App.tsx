@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useReducer } from 'react'
 import { Controller } from '../app/controller'
 import { machines, kinds, mods, sectors, type Kind } from '../game/content'
 import { rail, ready, verb } from '../game/physics'
+import { contracts, progress } from '../game/contracts'
 import type { Run } from '../game/simulation'
 import { sprite } from '../render/sprites'
 
@@ -68,6 +69,18 @@ function Title({ app }: Props) {
     </section>
   )
 }
+function Build({ g }: { g: Run }) {
+  if (!g.mods.length) return null
+  return (
+    <ul className="build" aria-label="Installed mods">
+      {g.mods.map((m) => (
+        <li key={m} className={mods[m].family}>
+          {m}
+        </li>
+      ))}
+    </ul>
+  )
+}
 function Menu({ app }: Props) {
   const g = app.game,
     b = app.book,
@@ -104,6 +117,11 @@ function Menu({ app }: Props) {
           <dd>
             Red tracks the current body. Hop to shed the lock. Bracketed patrols can be hijacked. Boost or
             charge to ram them.
+          </dd>
+          <dt>Contracts</dt>
+          <dd>
+            Each sector has one optional contract, shown under the route bar. Finish it to install two mods at
+            the exit instead of one.
           </dd>
           <dt>Chain hops</dt>
           <dd>
@@ -143,8 +161,8 @@ function Menu({ app }: Props) {
       <>
         <h2>Machine archive</h2>
         <div className="history">
-          {b.seen.length}/5 linked · {b.wins}/{b.runs} escaped · Best chain {b.chain} · Fastest{' '}
-          {b.fastest ? b.fastest.toFixed(1) + 's' : '—'}
+          {b.seen.length}/5 linked · {b.wins}/{b.runs} escaped · Best chain {b.chain} · Contracts{' '}
+          {b.contracts} · Fastest {b.fastest ? b.fastest.toFixed(1) + 's' : '—'}
         </div>
         {kinds.map((k) => (
           <article key={k}>
@@ -169,7 +187,11 @@ function Menu({ app }: Props) {
         <Fullscreen app={app} />
         <p>
           {g.sector.name} · #{seedCode(g.seed)}
+          <br />
+          Contract: {progress(g).text}
+          {g.deal === 'open' ? '' : g.deal === 'done' ? ' · Done' : ' · Lost'}
         </p>
+        <Build g={g} />
         <button className="primary" onClick={app.pause}>
           Resume
         </button>
@@ -188,20 +210,23 @@ function Menu({ app }: Props) {
   if (s === 'select')
     return (
       <>
-        <small>{g.sector.name} cleared</small>
-        <h2>Choose a mod</h2>
-        <p>Next up // {sectors[g.stage + 1].name}</p>
+        <div className="brief">
+          <small>{g.sector.name} cleared</small>
+          <h2>{g.pending ? 'Bonus mod' : 'Choose a mod'}</h2>
+          <p>
+            {g.pending
+              ? 'Contract fulfilled. Install one more.'
+              : g.picks > 1
+                ? 'Contract fulfilled. Pick two. The first sets your next contract.'
+                : 'Each card comes with a contract for the ' + sectors[g.stage + 1].name + '.'}
+          </p>
+          <Build g={g} />
+        </div>
         {g.offers.map((m) => (
-          <button
-            className="mod"
-            key={m}
-            onClick={() => {
-              g.choose(m)
-              app.show('play')
-            }}
-          >
-            {m}
-            <span>{mods[m]}</span>
+          <button className={'mod ' + mods[m].family} key={m} onClick={() => app.choose(m)}>
+            {m} <small>{mods[m].family}</small>
+            <span>{mods[m].text}</span>
+            {!g.pending && <em>Contract // {g.terms(m).text}</em>}
           </button>
         ))}
       </>
@@ -228,6 +253,7 @@ function Menu({ app }: Props) {
             Possessions: g.hops,
             Paybacks: g.paybacks + (g.bestStreak > 1 ? ' (×' + g.bestStreak + ')' : ''),
             'Longest chain': g.longest,
+            Contracts: g.fulfilled + ' / ' + (g.stage + 1),
             'Peak Overclock': Math.round(g.peak) + '%',
           }).map(([k, v]) => (
             <div key={k}>
@@ -237,6 +263,7 @@ function Menu({ app }: Props) {
         </div>
       </div>
       <div className="exits">
+        <Build g={g} />
         <div className="used">
           {[...g.seen].map((kind) => (
             <div key={kind}>
@@ -303,6 +330,18 @@ function guide(g: Run) {
     return 'Charge the blast door'
   return ''
 }
+function Terms({ g }: { g: Run }) {
+  const { text, goal, count } = progress(g)
+  return (
+    <small className={'terms ' + g.deal}>
+      {g.deal === 'done'
+        ? 'Contract fulfilled'
+        : g.deal === 'lost'
+          ? 'Contract lost'
+          : text + (contracts[g.contract].count === 'wrecks' ? '' : ' · ' + count + '/' + goal)}
+    </small>
+  )
+}
 function Hud({ app }: Props) {
   const g = app.game,
     p = g.player,
@@ -325,6 +364,7 @@ function Hud({ app }: Props) {
           <div>
             <i style={{ width: (g.frontier / g.map.end) * 100 + '%', background: g.sector.color }} />
           </div>
+          <Terms g={g} />
         </div>
         <div className="points">
           {score(g.score)}

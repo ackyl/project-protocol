@@ -1,4 +1,4 @@
-import { dt } from '../game/content'
+import { dt, type Mod } from '../game/content'
 import { Run } from '../game/simulation'
 import { Renderer } from '../render/renderer'
 import { Sound } from '../audio/sound'
@@ -57,6 +57,10 @@ export class Controller {
   pause = () => {
     if (this.screen === 'pause') this.show('play')
     else if (this.active) this.show('pause')
+  }
+  choose(mod: Mod) {
+    this.game.choose(mod)
+    this.show(this.game.phase === 'select' ? 'select' : 'play')
   }
   changeSound() {
     this.sound.mix()

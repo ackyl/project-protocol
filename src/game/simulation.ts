@@ -1,4 +1,5 @@
 import { dt, limit, sectors, type Body, type Mod, type Kind } from './content'
+import { contracts, deal, judge, tally, type Contract } from './contracts'
 import { course, choices } from './course'
 import { action, move, collisions } from './physics'
 import { targets, hop } from './possession'
@@ -20,6 +21,7 @@ export type Cue =
   | 'pulse'
   | 'blast'
   | 'payback'
+  | 'contract'
 export type Effect = {
   cue: Cue
   x: number
@@ -47,6 +49,13 @@ export class Run {
   bestStreak = 0
   private streakUntil = 0
   jammed = false
+  contract: Contract
+  deal: 'open' | 'done' | 'lost' = 'open'
+  fulfilled = 0
+  // Mods still to pick at this exit. A fulfilled contract adds a second.
+  picks = 0
+  tally = tally()
+  swapped = -1
   rescues = 0
   hops = 0
   lastHop = -10
@@ -60,6 +69,7 @@ export class Run {
   seen = new Set<Kind>(['Runner'])
   events: Effect[] = []
   constructor(public seed: number) {
+    this.contract = deal(seed, 0)[0]
     this.map = course(seed, 0)
     this.player = this.map.bodies[0]
   }
@@ -68,6 +78,19 @@ export class Run {
   }
   get offers() {
     return choices(this.seed, this.stage, this.mods)
+  }
+  // The contract that comes with each card on the first pick of an exit.
+  terms(mod: Mod) {
+    const next = deal(this.seed, this.stage + 1).filter((c) => c !== this.contract)
+    const contract = contracts[next[this.offers.indexOf(mod)]]
+    return { name: next[this.offers.indexOf(mod)], text: contract.text(contract.goals[this.stage + 1]) }
+  }
+  fulfil() {
+    this.deal = 'done'
+    this.fulfilled++
+    const bonus = this.stage === 2 ? Math.round(this.score * 0.1) : 2500 * (this.stage + 1)
+    this.score += bonus
+    this.award('contract', this.player, 'CONTRACT', bonus)
   }
   get targets() {
     return targets(this)
@@ -113,14 +136,29 @@ export class Run {
     this.streakUntil = this.time + 2.6
     this.bestStreak = Math.max(this.bestStreak, this.streak)
     this.paybacks++
+    this.tally.paybacks++
+    this.tally.streak = Math.max(this.tally.streak, this.streak)
     const gain = this.reward(14, points * (1 + Math.min(5, this.streak)))
     if (this.chain) this.lastHop = Math.max(this.lastHop, this.time - 0.6)
-    if (!this.player.dead) this.player.v = Math.min(limit, this.player.v + 22)
+    if (!this.player.dead) {
+      this.player.v = Math.min(limit, this.player.v + (this.mods.includes('Kickback') ? 66 : 22))
+      if (this.mods.includes('Salvage')) {
+        this.player.cool = 0
+        this.player.fuel = 1
+      }
+    }
     this.award('payback', b, this.streak > 1 ? 'PAYBACK x' + this.streak : 'PAYBACK', gain)
   }
+  pending?: Contract
   choose(mod: Mod) {
     if (this.phase !== 'select' || !this.offers.includes(mod)) return
+    if (this.pending === undefined) this.pending = this.terms(mod).name
     this.mods.push(mod)
+    if (--this.picks > 0) return
+    this.contract = this.pending
+    this.pending = undefined
+    this.deal = 'open'
+    this.tally = tally()
     this.completed += this.map.end
     this.jammed = false
     this.frontier = 0
@@ -204,7 +242,13 @@ export class Run {
     if (this.selected && !this.targets.includes(this.selected)) this.selected = undefined
     this.score += Math.max(0, p.x - this.frontier) * (1 + this.heat / 50)
     this.frontier = Math.min(this.map.end, Math.max(this.frontier, p.x))
+    if (!p.dead) {
+      if (p.v >= 300) this.tally.fast += dt
+      if (p.y > 30) this.tally.air += dt
+    }
+    judge(this, p.x >= this.map.end && !p.dead)
     if (p.x >= this.map.end && !p.dead) {
+      this.picks = this.deal === 'done' ? 2 : 1
       this.phase = this.stage === sectors.length - 1 ? 'escape' : 'select'
       this.emit(this.phase === 'escape' ? 'escape' : 'sector', p)
       this.score += 1000
