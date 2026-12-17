@@ -45,25 +45,61 @@ export const kinds = Object.keys(machines) as Kind[]
 export const limit = 332
 export const dt = 1 / 60
 export const sectors = [
-  { name: 'Assembly Line', color: '#36faff', speed: 0, gap: 510, count: 23, finale: 'Line collapse' },
-  { name: 'Transport Network', color: '#ff9344', speed: 12, gap: 478, count: 28, finale: 'Convoy raid' },
-  { name: 'Security Perimeter', color: '#ff4566', speed: 22, gap: 452, count: 32, finale: 'Full lockdown' },
+  {
+    name: 'Assembly Line',
+    color: '#36faff',
+    speed: 0,
+    gap: 510,
+    count: 23,
+    finale: 'Line collapse',
+    rescue: 130,
+  },
+  {
+    name: 'Transport Network',
+    color: '#ff9344',
+    speed: 12,
+    gap: 478,
+    count: 28,
+    finale: 'Convoy raid',
+    rescue: 90,
+  },
+  {
+    name: 'Security Perimeter',
+    color: '#ff4566',
+    speed: 22,
+    gap: 452,
+    count: 32,
+    finale: 'Full lockdown',
+    rescue: 50,
+  },
 ]
 export const mods = {
   Relay: { family: 'Flow', text: 'Reach machines 42 pixels farther away.' },
-  Inertia: { family: 'Flow', text: 'Carry more speed into every new body.' },
-  Cascade: { family: 'Flow', text: 'Double the points for chained transfers.' },
+  Inertia: { family: 'Flow', text: 'Enter bodies at 300 speed. Ground covered that fast pays triple.' },
+  Cascade: { family: 'Flow', text: 'Chained transfers are worth half as much again.' },
   Warhead: { family: 'Demolition', text: 'Live bodies explode like fuel tanks when they hit something.' },
-  Salvage: { family: 'Demolition', text: 'Every payback recharges your current ability.' },
-  Kickback: { family: 'Demolition', text: 'Paybacks shove you forward three times as hard.' },
-  Flywheel: { family: 'Engine', text: 'Boosts and charges last 40% longer.' },
-  Slipstream: { family: 'Engine', text: 'An unfinished boost or charge carries into your next body.' },
-  Capacitor: { family: 'Engine', text: 'Recover drone thrust and magnet pulses twice as fast.' },
-  Redline: { family: 'Overclock', text: 'Above 75 Overclock, any body breaks blocks and shutters.' },
-  Feedback: { family: 'Overclock', text: 'Keep Overclock twice as long between hops.' },
-  Phase: { family: 'Ghost', text: 'Hazards cannot touch you for 0.6 seconds after a hop.' },
+  Salvage: { family: 'Demolition', text: 'Paybacks recharge your ability and pay 25% more.' },
+  Kickback: { family: 'Demolition', text: 'Paybacks shove you harder and streaks last twice as long.' },
+  Flywheel: { family: 'Engine', text: 'Boosts and charges last 70% longer and their impacts pay 50% more.' },
+  Slipstream: {
+    family: 'Engine',
+    text: 'Hop mid-boost to carry it into the next body and earn 50% more for the link.',
+  },
+  Capacitor: { family: 'Engine', text: 'Bodies you throw stay live twice as long.' },
+  Redline: {
+    family: 'Overclock',
+    text: 'Above 75 Overclock, any body breaks blocks and shutters. Above 90, blast doors too.',
+  },
+  Feedback: { family: 'Overclock', text: 'Overclock fades half as fast, and a wreck only halves it.' },
+  Phase: {
+    family: 'Ghost',
+    text: 'Pass through a hazard you hit right after a hop. Recharges in 12 seconds.',
+  },
   Spoofer: { family: 'Ghost', text: 'Hijack Hunters and Jammers too.' },
-  Lifeline: { family: 'Ghost', text: 'Gain an extra second to escape a wreck.' },
+  Lifeline: {
+    family: 'Ghost',
+    text: 'The first wreck in each sector gets more time and much longer reach.',
+  },
 }
 export type Mod = keyof typeof mods
 export const terrain = {

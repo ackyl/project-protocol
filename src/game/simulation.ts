@@ -49,12 +49,15 @@ export class Run {
   streak = 0
   bestStreak = 0
   private streakUntil = 0
+  private get window() {
+    return this.mods.includes('Kickback') ? 3.6 : 1.8
+  }
   // 0 to 1 time left before the chain or payback streak lapses.
   get chainLeft() {
     return this.chain ? Math.max(0, 1 - (this.time - this.lastHop) / 4.4) : 0
   }
   get streakLeft() {
-    return Math.max(0, (this.streakUntil - this.time) / 1.8)
+    return Math.max(0, (this.streakUntil - this.time) / this.window)
   }
   jammed = false
   contract: Contract
@@ -64,6 +67,9 @@ export class Run {
   picks = 0
   tally = tally()
   swapped = -1
+  // Phase: the end of the current pass, and when the next one is available.
+  phaseUntil = 0
+  phaseReady = 0
   rescues = 0
   hops = 0
   lastHop = -10
@@ -142,12 +148,13 @@ export class Run {
   // alive and the live body gets a shove.
   payback(b: Body, points: number) {
     this.streak = this.time < this.streakUntil ? this.streak + 1 : 1
-    this.streakUntil = this.time + 1.8
+    this.streakUntil = this.time + this.window
     this.bestStreak = Math.max(this.bestStreak, this.streak)
     this.paybacks++
     this.tally.paybacks++
     this.tally.streak = Math.max(this.tally.streak, this.streak)
-    const gain = this.reward(16 + 2 * Math.min(5, this.streak), points * (1 + Math.min(5, this.streak)))
+    const rate = (1 + Math.min(5, this.streak)) * (this.mods.includes('Salvage') ? 1.25 : 1)
+    const gain = this.reward(16 + 2 * Math.min(5, this.streak), Math.round(points * rate))
     if (this.chain) this.lastHop = Math.max(this.lastHop, this.time - 0.6)
     if (!this.player.dead) {
       this.player.v = Math.min(limit, this.player.v + (this.mods.includes('Kickback') ? 66 : 22))
@@ -249,7 +256,8 @@ export class Run {
     while (this.map.walls.length && this.map.walls[0].x < p.x - 610) this.map.walls.shift()
     this.map.bodies = this.map.bodies.filter((b) => b === p || (!b.dead && b.x > p.x - 380))
     if (this.selected && !this.targets.includes(this.selected)) this.selected = undefined
-    this.score += Math.max(0, p.x - this.frontier) * (1 + this.heat / 50)
+    const sprint = p.v >= 300 && this.mods.includes('Inertia') ? 3 : 1
+    this.score += Math.max(0, p.x - this.frontier) * (1 + this.heat / 50) * sprint
     this.frontier = Math.min(this.map.end, Math.max(this.frontier, p.x))
     if (!p.dead) {
       if (p.v >= 300) this.tally.fast += dt

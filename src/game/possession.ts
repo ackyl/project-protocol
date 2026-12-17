@@ -5,7 +5,10 @@ import type { Run } from './simulation'
 
 export function targets(g: Run) {
   const p = g.player
-  const reach = (g.mods.includes('Relay') ? 290 : 248) + (p.dead ? 22 : 0)
+  // Lifeline answers the first wreck of each sector only.
+  const lifeline = p.dead && g.mods.includes('Lifeline') && g.tally.wrecks === 1
+  const reach = (g.mods.includes('Relay') ? 290 : 248) + (lifeline ? 170 : p.dead ? g.sector.rescue : 0)
+  const behind = lifeline ? -120 : -44
   return g.map.bodies
     .filter((b) => {
       const dx = b.x - p.x
@@ -15,7 +18,7 @@ export function targets(g: Run) {
         b.spent <= 0 &&
         (!b.lock || units[b.lock.type].hack || g.mods.includes('Spoofer')) &&
         (!g.jammed || p.dead || !b.used || dx >= 0) &&
-        dx >= (b.lock ? -108 : -44) &&
+        dx >= Math.min(behind, b.lock ? -108 : -44) &&
         dx <= reach &&
         !g.map.walls.some(
           (o) => solid(o) && Math.abs(b.x - o.x) <= o.w / 2 + 9 && clearance(o, b, g.time) < 0,
@@ -47,15 +50,21 @@ export function hop(g: Run, b?: Body) {
     b.lock = undefined
     b.ground = b.y === 0
   }
-  if (!old.dead) old.armed = fuse(g, old)
+  const { drive } = old
+  if (!old.dead) {
+    const times = g.mods.includes('Capacitor') ? 2 : 1
+    old.armed = fuse(g, old) * times
+    old.drive *= times
+  }
   old.slam = false
   old.spent = 0.68
-  old.life = 2.65
+  old.life = Math.max(2.65, old.armed)
   const { speed, inherit } = machines[b.kind]
   const base = speed + g.sector.speed
   const carry = g.mods.includes('Inertia') ? 0.98 : inherit
   b.v = Math.min(limit, Math.max(base, b.v, base + Math.max(0, old.v - base) * carry + 30 + g.heat * 0.24))
-  if (g.mods.includes('Slipstream')) b.drive = Math.max(b.drive, old.drive)
+  if (g.mods.includes('Inertia')) b.v = Math.max(b.v, 300)
+  if (g.mods.includes('Slipstream')) b.drive = Math.max(b.drive, drive)
   g.player = b
   g.swapped = g.time
   g.emergency = 0
@@ -70,10 +79,11 @@ export function hop(g: Run, b?: Body) {
     g.tally.links = g.chain > 1 ? g.tally.links + 1 : 1
     g.tally.chain = Math.max(g.tally.chain, g.tally.links)
     g.lastHop = g.time
-    const combo = g.chain > 1 && g.mods.includes('Cascade') ? 2 : 1
+    const slip = drive > 0 && g.mods.includes('Slipstream')
+    const combo = (g.chain > 1 && g.mods.includes('Cascade') ? 1.5 : 1) * (slip ? 1.5 : 1)
     // Repeating a chassis is worth half the charge. Mixing bodies runs hot.
     const charge = (old.v >= 290 ? 17 : 12) * (old.kind === b.kind ? 0.5 : 1)
-    g.reward(charge, 100 * combo + 35 * Math.min(20, g.chain))
+    g.reward(charge, (100 + 35 * Math.min(20, g.chain)) * combo)
   }
   b.used = true
   b.armed = 0

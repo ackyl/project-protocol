@@ -11,8 +11,8 @@ Five machines, five security units, 37 encounter patterns across three sectors w
 | Check | Observed result |
 | --- | --- |
 | npm run typecheck, npm run build | Passed. The bundle is about 293 kB of JavaScript, 96 kB compressed |
-| npm run test | All 47 tests passed. They include 64 full routes with the conservative driver, 32 compared with the throwing driver, and 220 runs with pilots of different skill |
-| Wider simulation study | 512 seeds with each scripted driver all escaped. Pilot results are in the tracker under 08 |
+| npm run test | All 53 tests passed. They include 64 full routes with the conservative driver, 32 compared with the throwing driver, and 220 runs with pilots of different skill |
+| Wider simulation study | 512 seeds with each scripted driver all escaped in 08 and 256 with each after the changes in 11. Pilot and mod results are in the tracker under 11 |
 | npm run preview in desktop Chromium | Checked play, mod cards, bonus pick, pause, loss and escape at 1280×720, and the same panels with an emulated touch pointer at 932×430 and 667×375 |
 | Shortcuts, daily route and gamepad | R, N and 1 to 3 worked by key events, and a mocked standard gamepad covered focus, action, possession and pause |
 | Ghosts | Two full runs of one route through the live loop, with the frame clock advanced by script. The tape survived a reload |

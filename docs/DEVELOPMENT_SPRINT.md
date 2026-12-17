@@ -8,7 +8,7 @@ Normal-speed Chrome opening with keyboard input. Runner starts at 96 px/s and cr
 
 ## Sequence
 
-01 landscape • 02 velocity • 03 pursuit • 04 encounters and pacing • 05 bodies • 06 builds and contracts • 07 art and audio • 08 balance and QA • 09 targeted polish • 10 reasons to replay. Entries below record completed work. Unlisted later chunks are pending. Test screens are browser emulations on Windows. Physical devices and perceived difficulty need human review.
+01 landscape • 02 velocity • 03 pursuit • 04 encounters and pacing • 05 bodies • 06 builds and contracts • 07 art and audio • 08 balance and QA • 09 targeted polish • 10 reasons to replay • 11 first sector and mods • 12 feats. Entries below record completed work. Unlisted later chunks are pending. Test screens are browser emulations on Windows. Physical devices and perceived difficulty need human review.
 
 
 
@@ -91,3 +91,33 @@ Every run is recorded and the best of each recent route returns as a checkerboar
 ## 10b · Add an offline copy, smaller art and slower game speeds
 
 The two background images went from 4.6 MB to 0.7 MB as WebP. Crops at three times size looked the same, with a mean channel error under 4 of 255. The PNG originals moved to art/. A post-build step writes a worker that keeps the whole game for offline play, and a manifest opens installed copies full screen in landscape. Game speed can drop to 85% or 70% for players who need more time to read hazards. Those runs are unranked. Settings gained a two-column layout after it started to scroll at 667×375. Offline reload and a 70% run passed on the production preview. Installing on a phone was not tested. Typecheck, 47 tests and build passed.
+
+
+
+## 11 · Ease the first sector and rebalance the mods
+
+The pilots from 08 were used to ask two new questions. Where do weaker players stop, and what is each mod worth?
+
+Only 9% of novice runs and 55% of casual runs got past the first sector. Three patterns that drop a Drone straight at a wall caused most of that, so they now start in the second sector. Most other losses were wrecks with no host inside the rescue reach. That reach now starts 130 pixels longer than normal and shrinks to 90 and 50. Novices pass the first sector in 64% of runs and casual players in 86%. Escapes over 400 seeds are now as follows.
+
+| Pilot | Escapes before | Escapes now | Average score |
+| --- | ---: | ---: | ---: |
+| Perfect | 400 | 400 | 2,016k |
+| Expert | 385 | 389 | 2,172k |
+| Good | 233 | 309 | 1,692k |
+| Casual | 47 | 62 | 637k |
+| Novice | 3 | 9 | 199k |
+
+Each mod was then forced into the same 500 seeds from the second sector on and compared with no mod. Phase had raised casual escapes from 5% to 77%, while Capacitor, Redline and Lifeline changed nothing. After several passes the gains are closer. Figures are for the good pilot, and differences under about 4 points are noise.
+
+| Mod | Escape rate | Score | Mod | Escape rate | Score |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Phase | +33 | +8% | Cascade | 0 | +15% |
+| Redline | +27 | +3% | Salvage | −1 | +14% |
+| Lifeline | +26 | +7% | Slipstream | +1 | +11% |
+| Spoofer | +16 | +2% | Kickback | −2 | +11% |
+| Relay | +5 | +11% | Inertia | −3 | +9% |
+| Flywheel | +1 | +15% | Capacitor | +2 | +6% |
+| Warhead | 0 | +4% | Feedback | −5 | +5% |
+
+Survival mods still lead because most runs end on a single unrescued wreck. Both scripted lines cleared 256 of 256. Mod cards and the Phase markers were checked at 667×375. Typecheck, 53 tests and build passed.

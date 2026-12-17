@@ -399,19 +399,17 @@ export const chunks = {
   },
 } satisfies Record<string, Chunk>
 type Name = keyof typeof chunks
+// Patterns that drop a Drone straight at a wall wait until the second sector.
 const pools: Name[][] = [
   [
     'breaker',
     'bridge',
-    'lift',
     'press',
     'express',
     'launch',
     'kiln',
     'foundry',
     'rivets',
-    'spill',
-    'gantry',
     'breach',
     'collapse',
     'bypass',

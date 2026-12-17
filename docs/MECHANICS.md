@@ -4,7 +4,7 @@
 
 The simulation uses 60 steps per second. Position is measured in logical pixels with height above the deck positive. Ten horizontal pixels count as one displayed metre. All three sectors together cover roughly 4,100 m.
 
-A destination must be intact, clear of solid obstacles and within 44 pixels behind or 248 ahead. Height does not restrict transfers. A wreck adds 22 forward pixels during a 1.35 s rescue window. Movement freezes in that window. Missing the rescue ends the run.
+A destination must be intact, clear of solid obstacles and within 44 pixels behind or 248 ahead. Height does not restrict transfers. A wreck adds 130 forward pixels in Assembly, 90 in Transport and 50 in Security during a 1.35 s rescue window. Movement freezes in that window. Missing the rescue ends the run.
 
 White brackets indicate alternatives. The default favors unused, nearby bodies ahead of the player. The cyan name marks the selected body. Cycling keeps the selection while it remains eligible. Direct taps and clicks use a generous nearest-target hit area.
 
@@ -48,11 +48,11 @@ Each exit offers three cards from three different families. Owned mods leave the
 
 | Family | Mods |
 | --- | --- |
-| Flow | Relay adds 42 range. Inertia sets excess carry to 98%. Cascade doubles the 100-point base on continued chains |
-| Demolition | Warhead makes every live impact explode with the radius of a fuel tank. Salvage resets cooldown and fuel on each payback. Kickback raises the payback shove from 22 to 66 |
-| Engine | Flywheel lengthens charge and boost by 40%. Slipstream carries an unfinished drive into the next body. Capacitor doubles thrust recovery and halves the pulse cooldown |
-| Overclock | Redline lets any body break blocks and shutters above 75. Feedback halves decay |
-| Ghost | Phase ignores hazards for 0.6 s after a hop. Spoofer allows Hunter and Jammer hijacks. Lifeline extends rescue by one second |
+| Flow | Relay adds 42 range. Inertia sets excess carry to 98% and arrival speed to at least 300, and distance covered at 300 or more pays three times. Cascade pays 1.5 times for every continued link |
+| Demolition | Warhead makes every live impact explode with the radius of a fuel tank. Salvage resets cooldown and fuel on each payback and adds 25% to its value. Kickback raises the payback shove from 22 to 66 and the streak window from 1.8 to 3.6 s |
+| Engine | Flywheel lengthens charge and boost by 70% and adds 50% to what they break. Slipstream carries an unfinished drive into the next body, breaks red blocks with it and pays 1.5 times for that link. Capacitor doubles the drive and fuse of an abandoned body |
+| Overclock | Redline lets any body break blocks and shutters above 75. Above 90 it also opens blast doors, at a cost of 40 Overclock. Feedback halves decay and keeps half of Overclock through a wreck |
+| Ghost | Phase lets a body pass one hazard hit within 0.4 s of a hop, then recharges for 12 s. Violet ticks around the core show it is ready. Spoofer allows Hunter and Jammer hijacks. Lifeline gives the first wreck of each sector 170 extra forward pixels, 120 behind and one more second |
 
 ## Contracts
 

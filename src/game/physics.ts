@@ -24,7 +24,7 @@ export function action(g: Run) {
   const b = g.player
   if (g.phase !== 'play' || b.dead) return
   if (b.cool > 0 && !(b.kind === 'Magnet' && rail(g, b))) return
-  const duration = g.mods.includes('Flywheel') ? 1.4 : 1
+  const duration = g.mods.includes('Flywheel') ? 1.7 : 1
   switch (b.kind) {
     case 'Runner':
       if (!b.ground) {
@@ -47,7 +47,7 @@ export function action(g: Run) {
       break
     case 'Magnet':
       if (!rail(g, b)) {
-        b.cool = g.mods.includes('Capacitor') ? 0.75 : 1.5
+        b.cool = 1.5
         pulse(g, b)
         return
       }
@@ -80,8 +80,7 @@ export function move(g: Run, b: Body) {
   if (b.kind === 'Drone') {
     const thrust = live && g.held && b.fuel > 0
     b.vy = Math.max(-124, Math.min(205, b.vy + (thrust ? 1300 : -550) * dt))
-    const recharge = g.mods.includes('Capacitor') ? 0.84 : 0.42
-    b.fuel = Math.min(1, Math.max(0, b.fuel + (live && g.held ? -0.61 : recharge) * dt))
+    b.fuel = Math.min(1, Math.max(0, b.fuel + (live && g.held ? -0.61 : 0.42) * dt))
   } else b.vy -= 1100 * dt
   if (ramp && b.x >= ramp.x + ramp.w / 2) {
     b.vy = Math.min(440, b.v * 1.35)
@@ -121,6 +120,16 @@ const crashHints: Partial<Record<Obstacle['type'], string>> = {
   shutter: 'Shutter hit. Boost the Racer before reaching the amber bars.',
   tank: 'Fuel tank hit. Vault it, or leave a boosting body to set it off.',
 }
+// Phase lets one fresh arrival through a hazard, then needs time to recover.
+function phased(g: Run, b: Body) {
+  if (b !== g.player || !g.mods.includes('Phase')) return false
+  if (g.time < g.phaseUntil) return true
+  if (g.time - g.swapped >= 0.4 || g.time < g.phaseReady) return false
+  g.phaseUntil = g.time + 0.4
+  g.phaseReady = g.time + 12
+  g.emit('near', b)
+  return true
+}
 export function collisions(g: Run, b: Body) {
   for (const o of g.map.walls) {
     if (!solid(o)) continue
@@ -137,11 +146,11 @@ export function collisions(g: Run, b: Body) {
     if (Math.abs(offset) > half || gap >= 0) continue
     const heavy = b.kind === 'Demolisher'
     const thrown = b !== g.player && b.armed > 0
-    const ghost = b === g.player && g.mods.includes('Phase') && g.time - g.swapped < 0.6
+    const slip = b === g.player && b.drive > 0 && g.mods.includes('Slipstream')
     const redline = b === g.player && g.mods.includes('Redline') && g.heat >= 75
     if (o.type === 'tank') {
       const braced = b.drive > 0 || b.slam
-      if (ghost && !braced) continue
+      if (!braced && phased(g, b)) continue
       blast(g, o, b)
       if (b === g.player && braced) b.v = limit
       else wreck(g, b, crashHints.tank!)
@@ -154,12 +163,14 @@ export function collisions(g: Run, b: Body) {
     }
     const impact = b.v + (heavy ? 35 : 0)
     if (
-      (o.type === 'block' && (heavy || redline)) ||
+      (o.type === 'block' && (heavy || redline || slip)) ||
       (o.type === 'shutter' && (impact >= 250 || redline)) ||
-      (o.type === 'armor' && heavy && b.drive > 0)
+      (o.type === 'armor' && ((heavy && b.drive > 0) || (redline && g.heat >= 90)))
     ) {
       o.broken = true
-      smashed(g, b, impact * 1.5)
+      const forced = o.type === 'armor' && !(heavy && b.drive > 0)
+      smashed(g, b, impact * 1.5 * (b.drive > 0 && g.mods.includes('Flywheel') ? 1.5 : 1))
+      if (forced) g.heat = Math.max(0, g.heat - 40)
       if (thrown && g.mods.includes('Warhead')) burst(g, o.x, b)
       b.v *= heavy ? 0.93 : 0.84
     } else if (thrown) {
@@ -169,7 +180,7 @@ export function collisions(g: Run, b: Body) {
       if (g.mods.includes('Warhead')) burst(g, o.x, b)
       wreck(g, b, '')
       return
-    } else if (!ghost) {
+    } else if (!phased(g, b)) {
       wreck(g, b, crashHints[o.type] ?? '')
       return
     }
@@ -230,8 +241,8 @@ export function wreck(g: Run, b: Body, reason: string) {
   if (b === g.player) {
     g.tally.wrecks++
     g.crash = reason
-    g.emergency = g.mods.includes('Lifeline') ? 2.35 : 1.35
-    g.heat = 0
+    g.emergency = g.mods.includes('Lifeline') && g.tally.wrecks === 1 ? 2.35 : 1.35
+    g.heat = g.mods.includes('Feedback') ? g.heat / 2 : 0
     g.chain = 0
     g.held = false
   }

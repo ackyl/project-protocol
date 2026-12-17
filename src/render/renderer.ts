@@ -188,6 +188,15 @@ export class Renderer {
         disk(c, x, y - Math.round(spec.height * 0.56), 3, cyan)
         box(c, x - 1, y - Math.round(spec.height * 0.56) - 1, 3, 3, white)
         for (let i = 0; i < 5; i++) box(c, x - 5 + i, top - 11 + i, 11 - 2 * i, 1, cyan)
+        // Phase: four violet ticks while a pass is ready, a solid frame while it is in use.
+        if (g.mods.includes('Phase') && (g.time >= g.phaseReady || g.time < g.phaseUntil)) {
+          const mid = y - Math.round(spec.height * 0.56)
+          const size = g.time < g.phaseUntil ? 9 : 2
+          for (const a of [-1, 1]) {
+            box(c, x + a * 8 - (a > 0 ? 1 : 0), mid - Math.floor(size / 2), 2, size, '#c3a6ff')
+            box(c, x - Math.floor(size / 2), mid + a * 8 - (a > 0 ? 1 : 0), size, 2, '#c3a6ff')
+          }
+        }
       } else if (available.includes(b)) {
         const selected = focus === b
         const color = selected ? cyan : white

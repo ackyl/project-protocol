@@ -4,6 +4,7 @@ import { contracts, deal, judge, progress, type Contract } from '../game/contrac
 import { choices } from '../game/course'
 import { Run } from '../game/simulation'
 import { deploy } from '../game/security'
+import { wreck } from '../game/physics'
 function arena(contract: Contract, ...owned: Mod[]) {
   const g = new Run(91)
   g.contract = contract
@@ -107,6 +108,78 @@ it('recharges through Salvage and shoves harder with Kickback', () => {
   g.payback(g.player, 100)
   expect(g.player.cool).toBe(0)
   expect(g.player.v).toBe(v + 66)
+  // Kickback also doubles the 1.8 second streak window.
+  step(g, 180)
+  g.payback(g.player, 100)
+  expect(g.streak).toBe(2)
+})
+it('lets Phase pass one hazard and then makes it recharge', () => {
+  const g = arena('Thief', 'Phase')
+  g.map.bodies.push(body('Runner', 40))
+  g.hop()
+  g.map.walls = [object('gate', 90)]
+  step(g, 30)
+  expect(g.player.dead).toBe(false)
+  g.map.bodies.push(body('Runner', g.player.x + 40))
+  g.hop()
+  g.map.walls = [object('gate', g.player.x + 50)]
+  step(g, 30)
+  expect(g.player.dead).toBe(true)
+})
+it('opens blast doors with Redline only near the top', () => {
+  for (const heat of [100, 80]) {
+    const g = arena('Thief', 'Redline')
+    g.heat = heat
+    g.lastHop = 0
+    g.map.walls = [object('armor', 22)]
+    step(g, 3)
+    expect(g.player.dead).toBe(heat < 90)
+    if (heat === 100) expect(g.heat).toBeLessThan(80)
+  }
+})
+it('stretches the first rescue of a sector with Lifeline', () => {
+  for (const owned of [true, false]) {
+    const g = arena('Thief', ...((owned ? ['Lifeline'] : []) as Mod[]))
+    g.map.bodies.push(body('Runner', g.player.x + 400))
+    wreck(g, g.player, 'test')
+    expect(g.targets).toHaveLength(owned ? 1 : 0)
+    g.tally.wrecks++
+    expect(g.targets).toHaveLength(0)
+  }
+})
+it('shortens rescue reach as the sectors advance', () => {
+  const reach = [0, 1, 2].map((stage) => {
+    const g = arena('Thief')
+    g.stage = stage
+    const far = body('Runner', 0)
+    g.map.bodies.push(far)
+    wreck(g, g.player, 'test')
+    let d = 0
+    for (far.x = g.player.x; g.targets.length; far.x++) d = far.x - g.player.x
+    return d
+  })
+  expect(reach).toEqual([378, 338, 298])
+})
+it('keeps thrown bodies live twice as long with Capacitor and pays Slipstream links', () => {
+  const armed = (...owned: Mod[]) => {
+    const g = arena('Thief', ...owned)
+    const racer = g.player
+    racer.kind = 'Racer'
+    g.map.bodies.push(body('Runner', racer.x + 60))
+    g.action()
+    g.hop()
+    return { armed: racer.armed, score: g.score }
+  }
+  expect(armed('Capacitor').armed).toBeCloseTo(armed().armed * 2)
+  expect(armed('Slipstream').score).toBeGreaterThan(armed().score * 1.4)
+})
+it('halves Overclock on a wreck with Feedback and clears it without', () => {
+  for (const owned of [true, false]) {
+    const g = arena('Thief', ...((owned ? ['Feedback'] : []) as Mod[]))
+    g.heat = 60
+    wreck(g, g.player, 'test')
+    expect(g.heat).toBe(owned ? 30 : 0)
+  }
 })
 it('carries an unfinished charge with Slipstream', () => {
   const g = arena('Thief', 'Slipstream')
