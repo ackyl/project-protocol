@@ -52,7 +52,7 @@ export class Ghost {
 const key = 'body-hop:ghosts:v1'
 const kept = 4
 // Raise when routes or scoring change enough that old tapes stop matching.
-const rules = 3
+const rules = 4
 export function shelve(tapes: Tape[], tape: Tape) {
   const old = tapes.find((t) => t.seed === tape.seed)
   const best = old && old.score >= tape.score ? old : tape

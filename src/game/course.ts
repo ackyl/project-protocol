@@ -356,6 +356,44 @@ export const chunks = {
       ['armor', 102],
     ],
   },
+  // One boost carries through all three shutters.
+  drag: {
+    wall: 'shutter',
+    hosts: [
+      ['Racer', -158, 0, true],
+      ['Drone', -62, 108],
+      ['Runner', 172],
+    ],
+    parts: [
+      ['belt', -92],
+      ['shutter', 58],
+      ['shutter', 116],
+    ],
+  },
+  // A heavy chassis rolls over the blocks and only needs its charge for the door.
+  bowling: {
+    wall: 'block',
+    hosts: [
+      ['Demolisher', -152],
+      ['Runner', 158],
+    ],
+    parts: [
+      ['block', 40],
+      ['armor', 88],
+    ],
+  },
+  // A thrown Racer sets off the first tank and the rest follow.
+  tanker: {
+    wall: 'tank',
+    hosts: [
+      ['Racer', -160],
+      ['Drone', -72, 112],
+    ],
+    parts: [
+      ['tank', 62],
+      ['tank', 124],
+    ],
+  },
   hurdles: {
     wall: 'block',
     hosts: [
@@ -417,8 +455,13 @@ const pools: Name[][] = [
     'powder',
     'hurdles',
     'pylon',
+    'drag',
+    'bowling',
+    'tanker',
   ],
   [
+    'drag',
+    'tanker',
     'express',
     'launch',
     'bypass',
@@ -476,10 +519,10 @@ const finales: Name[][] = [
   ['squeeze', 'longjump', 'blackout', 'scrapline', 'lockdown'],
 ]
 // One clear answer each, for the first stretch after the opening.
-const warmup: Name[] = ['express', 'press', 'breaker', 'launch', 'pylon']
+const warmup: Name[] = ['express', 'press', 'breaker', 'launch', 'pylon', 'drag', 'bowling']
 function sequence(seed: number, stage: number) {
   const end = finales[stage]
-  const order: Name[] = stage ? [] : shuffle(warmup, seed + 17)
+  const order: Name[] = stage ? [] : shuffle(warmup, seed + 17).slice(0, 5)
   const length = sectors[stage].count - end.length
   while (order.length < length) {
     const wave = shuffle(pools[stage], seed + stage * 9277 + order.length * 731)

@@ -18,7 +18,7 @@ The high route avoids the deck and exposes the player to overhead presses. The l
 | Transport Network | Choose a low or high line around presses, vehicles, belts and live gates | 28 including Convoy raid |
 | Security Perimeter | Link bodies across paired hazards with shorter approaches | 32 including Full lockdown |
 
-After the opening, the first five encounters come from patterns with one clear answer. Shuffled waves then avoid repeating a pattern within four draws. Three fixed finales concentrate the sector's signature mechanics. A collapsing production line ends in paired presses and blast doors. The convoy strings moving hosts together under Interceptor pressure. Lockdown doubles up security locks on the final five obstacles.
+After the opening, the first five encounters are drawn from seven patterns with one clear answer. Shuffled waves then avoid repeating a pattern within four draws. Three fixed finales concentrate the sector's signature mechanics. A collapsing production line ends in paired presses and blast doors. The convoy strings moving hosts together under Interceptor pressure. Lockdown doubles up security locks on the final five obstacles.
 
 Each sector starts with a Runner. The exit pauses the run for a choice of one of three mods, each tied to a contract for the next sector. A fulfilled contract adds a second pick, so a run finishes with two to four mods. The score, chain and Overclock carry between sectors. The last exit completes the escape. A failed run shows the impact that ended it and a countermeasure.
 

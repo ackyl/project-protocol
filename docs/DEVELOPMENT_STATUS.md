@@ -4,7 +4,7 @@
 
 ## Current build
 
-Five machines, five security units, 37 encounter patterns across three sectors with staged finales, fourteen mods in five families, nine contracts, armed bodies and paybacks, the machine archive, daily routes, shared links, best-run ghosts, feats, keyboard, touch and gamepad input, and local records. One looping track plays under synthesized percussion and effects.
+Five machines, five security units, 40 encounter patterns across three sectors with staged finales, fourteen mods in five families, nine contracts, armed bodies and paybacks, the machine archive, daily routes, shared links, best-run ghosts, feats, keyboard, touch and gamepad input, and local records. One looping track plays under synthesized percussion and effects.
 
 ## Verification on Windows with Node 24
 

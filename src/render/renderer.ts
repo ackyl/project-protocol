@@ -46,7 +46,9 @@ export class Renderer {
       .sort((a, b) => distance(a) - distance(b))[0]
   }
   add(e: Effect) {
-    this.bursts.push({ ...e, age: 0 })
+    // Explosions set off together are drawn one after another, so a chain reads as a chain.
+    const queued = e.cue === 'blast' ? this.bursts.filter((o) => o.cue === 'blast' && o.age <= 0).length : 0
+    this.bursts.push({ ...e, age: queued * -0.07 })
     if (!e.text) return
     const hot = e.cue === 'payback' || e.cue === 'contract'
     const points = e.points ?? 0
@@ -85,7 +87,7 @@ export class Renderer {
     const cam = Math.round(this.cam),
       floor = this.floor
     const shock = this.bursts.find(
-      (e) => e.age < 0.14 && (e.cue === 'smash' || e.cue === 'wreck' || e.cue === 'blast'),
+      (e) => e.age >= 0 && e.age < 0.14 && (e.cue === 'smash' || e.cue === 'wreck' || e.cue === 'blast'),
     )
     c.save()
     if (shock && !this.reduced)
@@ -222,6 +224,7 @@ export class Renderer {
     }
     for (const e of this.bursts) {
       e.age += delta
+      if (e.age < 0) continue
       const x = e.x - cam,
         y = floor - e.y
       if (e.from && e.age < 0.2) {

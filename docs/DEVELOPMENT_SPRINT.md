@@ -8,7 +8,7 @@ Normal-speed Chrome opening with keyboard input. Runner starts at 96 px/s and cr
 
 ## Sequence
 
-01 landscape • 02 velocity • 03 pursuit • 04 encounters and pacing • 05 bodies • 06 builds and contracts • 07 art and audio • 08 balance and QA • 09 targeted polish • 10 reasons to replay • 11 first sector and mods • 12 feats • 13 security sector. Entries below record completed work. Unlisted later chunks are pending. Test screens are browser emulations on Windows. Physical devices and perceived difficulty need human review.
+01 landscape • 02 velocity • 03 pursuit • 04 encounters and pacing • 05 bodies • 06 builds and contracts • 07 art and audio • 08 balance and QA • 09 targeted polish • 10 reasons to replay • 11 first sector and mods • 12 feats • 13 security sector • 14 browser paths • 15 new openers. Entries below record completed work. Unlisted later chunks are pending. Test screens are browser emulations on Windows. Physical devices and perceived difficulty need human review.
 
 
 
@@ -149,3 +149,9 @@ Both scripted lines cleared 512 of 512. The mod table under 11 was measured befo
 ## 14 · Remove two browser-specific drawing paths
 
 Safari does not offer canvas filters, so the second and third sectors would have lost their backdrop colors there. The same color math now runs once per sector in every browser and matches the Chromium filter to within 1 of 255, in 2 to 6 ms. The ability bar no longer uses a meter element that each engine styles differently. A long press during play no longer opens a menu. No Safari or Firefox engine was available on this machine, so neither fix has been seen there. Typecheck, 57 tests and build passed.
+
+
+
+## 15 · Add three first-sector encounters
+
+Chunk 11 moved three patterns out of the first sector, so three new ones replace them. Drag lines up three shutters for a single Racer boost. Bowling sends a Demolisher over two blocks and through a blast door. Tanker chains three fuel tanks. Drag and Bowling join the opening set, which now draws five of seven. Casual pilots wrecked in none of their Drag and Bowling meetings and 4% of Tanker meetings. Both scripted lines cleared 512 of 512, and pilot escapes stayed within noise at 400, 350 and 110 of 400 for perfect, good and casual. Explosions set off together are now drawn 0.07 s apart. All three were viewed at 932×430. Typecheck, 57 tests and build passed.

@@ -62,6 +62,9 @@ export function drive(g: Run, throwing = false) {
       longjump: 'Racer',
       scrapline: 'Demolisher',
       pylon: 'Magnet',
+      drag: 'Racer',
+      bowling: 'Demolisher',
+      tanker: 'Racer',
     } as const
   )[name]
   const machine = g.targets.find(
