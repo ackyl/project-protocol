@@ -30,7 +30,9 @@ function Speaker({ app }: Props) {
   )
 }
 function Fullscreen({ app }: Props) {
-  return document.fullscreenEnabled ? (
+  // An installed copy already opens full screen.
+  const installed = !document.fullscreenElement && matchMedia('(display-mode: fullscreen)').matches
+  return document.fullscreenEnabled && !installed ? (
     <button className="full" onClick={() => void app.fullscreen()}>
       {document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen'}
     </button>
@@ -184,6 +186,9 @@ function Menu({ app }: Props) {
         >
           Best-run ghost {b.ghosts ? 'on' : 'off'}
         </button>
+        <button onClick={() => app.changePace()}>
+          Game speed {Math.round(b.pace * 100)}%{b.pace < 1 && <small>Unranked</small>}
+        </button>
         {back}
       </>
     )
@@ -275,15 +280,17 @@ function Menu({ app }: Props) {
         <div className="total">
           {score(g.score)}{' '}
           <small>
-            {Math.floor(g.score) > app.previous
-              ? 'New best' + (app.previous ? ' · +' + score(g.score - app.previous) : '')
-              : app.ghost
-                ? 'Route best · ' +
-                  (g.score > app.ghost.tape.score ? '+' : '') +
-                  score(
-                    g.score > app.ghost.tape.score ? g.score - app.ghost.tape.score : app.ghost.tape.score,
-                  )
-                : 'Best · ' + score(b.best)}
+            {app.assisted
+              ? 'Slowed run · Not ranked'
+              : Math.floor(g.score) > app.previous
+                ? 'New best' + (app.previous ? ' · +' + score(g.score - app.previous) : '')
+                : app.ghost
+                  ? 'Route best · ' +
+                    (g.score > app.ghost.tape.score ? '+' : '') +
+                    score(
+                      g.score > app.ghost.tape.score ? g.score - app.ghost.tape.score : app.ghost.tape.score,
+                    )
+                  : 'Best · ' + score(b.best)}
           </small>
         </div>
         <div className="stats">

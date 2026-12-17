@@ -72,7 +72,7 @@ button:active {
 .cover {
   background:
     linear-gradient(90deg, #001116b0, transparent 68%),
-    url(/escape.png) 56% 50% / cover no-repeat;
+    url(/escape.webp) 56% 50% / cover no-repeat;
 }
 .home {
   display: flex;
@@ -635,7 +635,7 @@ kbd {
   gap: 14px;
   background:
     linear-gradient(#04172180, #021119f9 50%, #061426),
-    url('/escape.png') 76% top/auto 53% no-repeat;
+    url('/escape.webp') 76% top/auto 53% no-repeat;
 }
 .rotate h2 {
   margin: 0;
@@ -945,4 +945,19 @@ kbd {
     padding: 0 8px;
     justify-content: center;
   }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .panel.audio {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+    align-content: start;
+  }
+  .panel.audio h2,
+  .panel.audio .return {
+    grid-column: 1 / -1;
+  }
+}
+.panel.audio button small {
+  color: #ffd98a;
 }

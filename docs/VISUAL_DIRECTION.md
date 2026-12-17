@@ -10,7 +10,7 @@ The renderer assembles an eight-frame sprite sheet once from authored pixel rows
 
 ## Depth and motion
 
-The title illustration and distant factory panorama are original generated artwork in public/escape.png and public/foundry.png. The renderer samples the panorama into a cached pixel layer. Tanks, hanging cables, cooling fans, deck rails and moving equipment scroll at separate speeds. Transport adds a train behind the play surface. Security adds scanning lights. Hazard colors stay consistent across sector lighting changes.
+The title illustration and distant factory panorama are original generated artwork in art/escape.png and art/foundry.png. The build ships WebP copies at quality 0.9 from public/. App icons are drawn from the Runner sprite. The renderer samples the panorama into a cached pixel layer. Tanks, hanging cables, cooling fans, deck rails and moving equipment scroll at separate speeds. Transport adds a train behind the play surface. Security adds scanning lights. Hazard colors stay consistent across sector lighting changes.
 
 Each sector has working props behind the deck. Assembly has welding arms, Transport has container stacks and Security has ceiling turrets and alert monitors. The finales change the scene. Line collapse pours molten metal and drops girders, Convoy raid adds haulers and a gunship searchlight, and Full lockdown closes blast shutters under red strobes. Dark pipework passes in front of the play surface, clear of every lane. Sector and finale titles appear for two seconds between the HUD and the highest flight lane.
 

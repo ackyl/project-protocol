@@ -1,6 +1,6 @@
 # BODY//HOP action sprint
 
-Current work — 10. Reasons to replay.
+All listed chunks are complete.
 
 ## Baseline at 38a2ea1
 
@@ -85,3 +85,9 @@ Foundry blocks, pillars and deck plates are painted once per sector and then cop
 ## 10a · Race a ghost of your best run
 
 Every run is recorded and the best of each recent route returns as a checkerboard silhouette. The HUD compares score at the same point of the route, because comparing by time would punish slower, richer lines. The first version flashed false leads of up to 53,000 when a payout landed between samples. Anything inside the span of two samples now counts as level. A full tape takes about 36 kB and four are kept. Two contract texts were shortened after one ran into the payback counter at 667×375. Both sizes were checked through the live loop with a scripted frame clock. Typecheck, 46 tests and build passed.
+
+
+
+## 10b · Add an offline copy, smaller art and slower game speeds
+
+The two background images went from 4.6 MB to 0.7 MB as WebP. Crops at three times size looked the same, with a mean channel error under 4 of 255. The PNG originals moved to art/. A post-build step writes a worker that keeps the whole game for offline play, and a manifest opens installed copies full screen in landscape. Game speed can drop to 85% or 70% for players who need more time to read hazards. Those runs are unranked. Settings gained a two-column layout after it started to scroll at 667×375. Offline reload and a 70% run passed on the production preview. Installing on a phone was not tested. Typecheck, 47 tests and build passed.

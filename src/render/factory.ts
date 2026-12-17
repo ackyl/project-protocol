@@ -3,7 +3,7 @@ import { height, type Obstacle } from '../game/content'
 const city = new Image()
 const backdrop = document.createElement('canvas')
 let cachedStage = -1
-city.src = '/foundry.png'
+city.src = '/foundry.webp'
 const steel2 = '#233445',
   dark = '#0a1523',
   lamp = '#ffe897'

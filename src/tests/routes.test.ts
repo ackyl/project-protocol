@@ -19,6 +19,18 @@ it('gives every day its own valid route', () => {
   expect(seeds.size).toBe(366)
   expect(today(new Date(2028, 1, 9))).toBe('2028-02-09')
 })
+it('keeps slowed runs out of the records but counts the escape', () => {
+  const book = { ...empty }
+  const g = new Run(5)
+  g.score = 900
+  g.time = 60
+  g.phase = 'escape'
+  finish(book, g, '2028-01-01', true)
+  expect([book.best, book.daily, book.fastest, book.day]).toEqual([0, 0, 0, ''])
+  expect([book.wins, book.runs]).toEqual([1, 1])
+  finish(book, g, '2028-01-01')
+  expect([book.best, book.daily, book.fastest]).toEqual([900, 900, 60])
+})
 it('keeps a daily best that resets on a new day', () => {
   const book = { ...empty }
   const settle = (score: number, day?: string) => {

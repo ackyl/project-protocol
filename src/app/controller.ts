@@ -2,7 +2,7 @@ import { dt, type Mod } from '../game/content'
 import { Run, type Cue } from '../game/simulation'
 import { Renderer } from '../render/renderer'
 import { Sound } from '../audio/sound'
-import { finish, read, save } from './storage'
+import { finish, paces, read, save } from './storage'
 import { Pad } from './gamepad'
 import { Ghost, loadTapes, record, saveTapes, shelve, type Tape } from './ghost'
 import { dailySeed, parseCode, routeLink, today } from './routes'
@@ -63,6 +63,8 @@ export class Controller {
   private tapes = loadTapes()
   private tape: Tape = { seed: 0, score: 0, data: [] }
   ghost?: Ghost
+  // True once any part of this run was played below full speed.
+  assisted = false
   startDaily() {
     const day = today()
     this.start(dailySeed(day), day)
@@ -80,6 +82,7 @@ export class Controller {
     this.sound.stop()
     this.day = day
     this.copied = false
+    this.assisted = false
     this.previous = this.book.best
     this.game = new Run(seed)
     this.tape = { seed, score: 0, data: [] }
@@ -104,6 +107,11 @@ export class Controller {
   }
   changeSound() {
     this.sound.mix()
+    save(this.book)
+    this.publish()
+  }
+  changePace() {
+    this.book.pace = paces[(paces.indexOf(this.book.pace) + 1) % paces.length]
     save(this.book)
     this.publish()
   }
@@ -207,8 +215,10 @@ export class Controller {
       last = now
       if (!this.portrait) this.pad.poll(this, now)
       if (this.active) {
-        const g = this.game
-        this.bank += delta
+        const g = this.game,
+          pace = this.book.pace
+        this.bank += delta * pace
+        if (pace < 1) this.assisted = true
         while (this.bank >= dt) {
           if (this.bufferedHop > 0) {
             this.bufferedHop -= dt
@@ -236,14 +246,16 @@ export class Controller {
         }
         g.events.length = 0
         this.sound.intensity(g)
-        view.draw(g, delta, this.book.ghosts ? this.ghost?.shade(g) : undefined)
+        view.draw(g, delta * pace, this.book.ghosts ? this.ghost?.shade(g) : undefined)
         if (g.phase !== 'play') {
           if (g.phase !== 'select') {
-            finish(this.book, g, this.day)
+            finish(this.book, g, this.day, this.assisted)
             save(this.book)
-            this.tape.score = Math.floor(g.score)
-            this.tapes = shelve(this.tapes, this.tape)
-            saveTapes(this.tapes)
+            if (!this.assisted) {
+              this.tape.score = Math.floor(g.score)
+              this.tapes = shelve(this.tapes, this.tape)
+              saveTapes(this.tapes)
+            }
             this.sound.stop()
           }
           this.show(g.phase)

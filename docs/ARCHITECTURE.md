@@ -24,6 +24,7 @@ React mounts a persistent Canvas 2D view and publishes menus and HUD readouts. T
 | render/setpieces.ts | Sector props, finale scenes, foreground and title banner |
 | render/renderer.ts | Camera, host markers, effects and pointer picking |
 | audio/sound.ts | Audio activation, music, filters, effects and mixing |
+| scripts/offline.mjs, scripts/worker.js (repository root) | Post-build step that lists the output and writes the offline worker |
 | tests/driver.ts | Route driver shared by the simulation suite and browser checks. Its throwing option arms every body it leaves |
 | tests/pilot.ts | A player model that reads hazards with a set reaction error and miss rate. Used to find unfair encounters and compare skill levels |
 | components/App.tsx | React menus, archive, prompts, HUD and touch controls |
@@ -32,7 +33,13 @@ React mounts a persistent Canvas 2D view and publishes menus and HUD readouts. T
 
 The controller accumulates up to 100 ms per frame and spends it in 1/60 s steps. Impacts leave simulation time running. A keyboard possession press can wait up to 115 ms for a target. Simulation time excludes menus and portrait suspension. The camera follows with exponential easing and extra forward visibility at speed. HUD updates are throttled between discrete actions.
 
+Game speed scales the time added to the accumulator, so the simulation steps are identical at every speed. A run that spends any frame below full speed is marked and skips scores, times and ghosts.
+
 The run publishes effects that the controller drains into sound and short-lived rendering events. Collision logic stays independent of playback. The controller pauses on focus loss. Browser storage uses `body-hop:v1`. Starting saves the last seed. First possessions save discoveries immediately. A result settles completed attempts, wins, best score, longest chain, best payback streak, fulfilled contracts and fastest successful simulation time. Restarting mid-run abandons that attempt. Saved records carry a rules number. Raising it in storage.ts clears the best score and keeps everything else. Ghost tapes sample the run every four ticks and live under `body-hop:ghosts:v1` with their own rules number. Raise it when route generation or scoring changes. Recording only reads the simulation. Blocked storage falls back to memory for the session.
+
+## Offline copy
+
+The worker caches every built file except the older font format under a name made from their contents. Pages load from the network first and fall back to the copy. Everything else in the list loads from the copy. Deleting old copies happens when a new worker activates.
 
 ## Extension points
 

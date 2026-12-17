@@ -16,10 +16,13 @@ export const empty = {
   muted: false,
   haptics: true,
   ghosts: true,
+  pace: 1,
   day: '',
   daily: 0,
 }
 export type RecordBook = typeof empty
+// Slower game speeds. Runs that use them keep discoveries and wins but set no scores or times.
+export const paces = [1, 0.85, 0.7]
 const key = 'body-hop:v1'
 // Raise when scoring changes enough that old best scores cannot be compared.
 const rules = 2
@@ -47,6 +50,7 @@ export function read(): RecordBook {
     book.muted = data.muted === true
     book.haptics = data.haptics !== false
     book.ghosts = data.ghosts !== false
+    if (paces.includes(data.pace)) book.pace = data.pace
     book.seen = kinds.filter((k) => Array.isArray(data.seen) && data.seen.includes(k))
     return book
   } catch {
@@ -60,20 +64,20 @@ export function save(book: RecordBook) {
     /* Private browsing can limit storage. */
   }
 }
-export function finish(book: RecordBook, g: Run, day?: string) {
-  if (day) {
+export function finish(book: RecordBook, g: Run, day?: string, assisted = false) {
+  if (day && !assisted) {
     if (book.day !== day) book.daily = 0
     book.day = day
     book.daily = Math.max(book.daily, Math.floor(g.score))
   }
   book.runs++
   book.last = g.seed
-  book.best = Math.max(book.best, Math.floor(g.score))
+  if (!assisted) book.best = Math.max(book.best, Math.floor(g.score))
   book.chain = Math.max(book.chain, g.longest)
   book.contracts += g.fulfilled
   book.payback = Math.max(book.payback, g.bestStreak)
   if (g.phase === 'escape') {
     book.wins++
-    book.fastest = Math.min(book.fastest || Infinity, g.time)
+    if (!assisted) book.fastest = Math.min(book.fastest || Infinity, g.time)
   }
 }

@@ -9,3 +9,6 @@ import '@fontsource/space-mono/latin-700.css'
 import './styles/main.css'
 import { App } from './components/App'
 createRoot(document.getElementById('root')!).render(<App />)
+// The game works without it. Some browsers refuse workers in private windows.
+if (import.meta.env.PROD && 'serviceWorker' in navigator)
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
