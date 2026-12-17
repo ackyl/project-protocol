@@ -74,10 +74,10 @@ it('keeps the better tape per route and forgets old routes', () => {
 })
 it('reads saved tapes and discards damaged ones', () => {
   const { tape } = play(31)
-  const text = JSON.stringify({ rules: 2, tapes: [tape] })
+  const text = JSON.stringify({ rules: 3, tapes: [tape] })
   expect(readTapes(text)).toEqual([tape])
   expect(text.length).toBeLessThan(80_000)
   const bad = { seed: 1, score: 1, data: [0, kinds.length, 0, 0, 0, 0] }
-  expect(readTapes(JSON.stringify({ rules: 2, tapes: [bad, { seed: 2 }, null] }))).toEqual([])
+  expect(readTapes(JSON.stringify({ rules: 3, tapes: [bad, { seed: 2 }, null] }))).toEqual([])
   for (const junk of [null, '', '{', '{"rules":0,"tapes":[]}', '[]']) expect(readTapes(junk)).toEqual([])
 })

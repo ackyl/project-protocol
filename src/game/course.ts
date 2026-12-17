@@ -99,7 +99,7 @@ export const chunks = {
       ['Runner', 68],
     ],
     parts: [
-      ['shutter', -22],
+      ['shutter', -62],
       ['crusher', 136],
     ],
   },
@@ -277,24 +277,24 @@ export const chunks = {
   blackout: {
     wall: 'gate',
     hosts: [
-      ['Magnet', -160],
+      ['Magnet', -176],
       ['Drone', -108, 116],
     ],
     parts: [
-      ['armor', -30],
-      ['rail', -20],
+      ['armor', -24],
+      ['rail', -52],
       ['armor', 95],
     ],
   },
   decoy: {
     wall: 'armor',
     hosts: [
-      ['Racer', -159],
-      ['Drone', -74, 110],
+      ['Racer', -172],
+      ['Drone', -66, 110],
       ['Magnet', 34],
     ],
     parts: [
-      ['shutter', -40],
+      ['shutter', -84],
       ['rail', 89],
       ['gate', 128],
     ],
