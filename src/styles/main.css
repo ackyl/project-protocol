@@ -958,6 +958,46 @@ kbd {
     grid-column: 1 / -1;
   }
 }
+.panel h3 {
+  margin: 18px 0 8px;
+  color: var(--cyan);
+  font-size: 22px;
+  text-transform: uppercase;
+}
+.panel h3,
+.feats {
+  grid-column: 1 / -1;
+}
+.feats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 6px 18px;
+}
+.feats li {
+  padding: 5px 0 5px 10px;
+  border-left: 3px solid #30515e;
+  color: #8ea3ab;
+  font-size: 15px;
+}
+.feats b {
+  display: block;
+  text-transform: uppercase;
+}
+.feats .done {
+  border-color: #ffd98a;
+  color: #f3fbff;
+}
+.feats .done b {
+  color: #ffd98a;
+}
+.panel .fresh {
+  margin: 6px 0 0;
+  color: #ffd98a;
+  font: 700 13px/1.4 var(--mono);
+}
 .panel.audio button small {
   color: #ffd98a;
 }

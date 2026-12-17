@@ -17,6 +17,7 @@ React mounts a persistent Canvas 2D view and publishes menus and HUD readouts. T
 | app/controller.ts | Input, pause, frame accumulator, event dispatch and screen navigation |
 | app/gamepad.ts | Standard gamepad polling for play and menus |
 | app/routes.ts | Route codes, shared links and the daily seed |
+| app/feats.ts | One-run goals and the rule for each |
 | app/ghost.ts | Recording, storing and reading back the best run of a route |
 | app/storage.ts | Local record loading, validation and settlement |
 | render/sprites.ts | Pixel primitives and shared machine sheet |

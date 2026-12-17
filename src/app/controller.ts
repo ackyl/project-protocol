@@ -2,6 +2,7 @@ import { dt, type Mod } from '../game/content'
 import { Run, type Cue } from '../game/simulation'
 import { Renderer } from '../render/renderer'
 import { Sound } from '../audio/sound'
+import { earned, type FeatName } from './feats'
 import { finish, paces, read, save } from './storage'
 import { Pad } from './gamepad'
 import { Ghost, loadTapes, record, saveTapes, shelve, type Tape } from './ghost'
@@ -63,6 +64,8 @@ export class Controller {
   private tapes = loadTapes()
   private tape: Tape = { seed: 0, score: 0, data: [] }
   ghost?: Ghost
+  // Feats earned by the run on the results sheet.
+  fresh: FeatName[] = []
   // True once any part of this run was played below full speed.
   assisted = false
   startDaily() {
@@ -83,6 +86,7 @@ export class Controller {
     this.day = day
     this.copied = false
     this.assisted = false
+    this.fresh = []
     this.previous = this.book.best
     this.game = new Run(seed)
     this.tape = { seed, score: 0, data: [] }
@@ -250,6 +254,9 @@ export class Controller {
         if (g.phase !== 'play') {
           if (g.phase !== 'select') {
             finish(this.book, g, this.day, this.assisted)
+            const context = { day: this.day, rival: this.ghost?.tape.score }
+            this.fresh = earned(g, context, this.assisted, this.book.feats)
+            this.book.feats.push(...this.fresh)
             save(this.book)
             if (!this.assisted) {
               this.tape.score = Math.floor(g.score)

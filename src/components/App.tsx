@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useReducer } from 'react'
 import { Controller } from '../app/controller'
 import { seedCode, today } from '../app/routes'
+import { feats, featNames } from '../app/feats'
 import { machines, kinds, mods, sectors, type Kind } from '../game/content'
 import { rail, ready, verb } from '../game/physics'
 import { contracts, progress } from '../game/contracts'
@@ -76,7 +77,12 @@ function Title({ app }: Props) {
           Daily route <small>{book.day === today() ? score(book.daily) : 'New today'}</small>
         </button>
         <button onClick={() => app.show('help')}>How to play</button>
-        <button onClick={() => app.show('archive')}>Machine archive</button>
+        <button onClick={() => app.show('archive')}>
+          Archive{' '}
+          <small>
+            {book.feats.length} / {featNames.length} feats
+          </small>
+        </button>
         <button onClick={() => app.show('audio')}>Settings</button>
       </nav>
     </section>
@@ -195,7 +201,7 @@ function Menu({ app }: Props) {
   if (s === 'archive')
     return (
       <>
-        <h2>Machine archive</h2>
+        <h2>Archive</h2>
         <div className="history">
           {b.seen.length}/5 linked · {b.wins}/{b.runs} escaped · Best chain {b.chain} · Contracts{' '}
           {b.contracts} · Fastest {b.fastest ? b.fastest.toFixed(1) + 's' : '—'}
@@ -212,6 +218,20 @@ function Menu({ app }: Props) {
             </div>
           </article>
         ))}
+        <h3>
+          Feats{' '}
+          <small>
+            {b.feats.length} / {featNames.length}
+          </small>
+        </h3>
+        <ul className="feats">
+          {featNames.map((name) => (
+            <li key={name} className={b.feats.includes(name) ? 'done' : ''}>
+              <b>{name}</b>
+              {feats[name].text}
+            </li>
+          ))}
+        </ul>
         {back}
         {b.last > 0 && <button onClick={() => app.start(b.last)}>Replay #{seedCode(b.last)}</button>}
       </>
@@ -293,6 +313,11 @@ function Menu({ app }: Props) {
                   : 'Best · ' + score(b.best)}
           </small>
         </div>
+        {app.fresh.length > 0 && (
+          <p className="fresh">
+            {app.fresh.length > 1 ? 'New feats' : 'New feat'} // {app.fresh.join(', ')}
+          </p>
+        )}
         <div className="stats">
           {Object.entries({
             Distance: g.distance + ' m',

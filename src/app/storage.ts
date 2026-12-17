@@ -1,5 +1,6 @@
 import { kinds, type Kind } from '../game/content'
 import type { Run } from '../game/simulation'
+import { featNames, type FeatName } from './feats'
 
 export const empty = {
   best: 0,
@@ -8,6 +9,7 @@ export const empty = {
   runs: 0,
   wins: 0,
   seen: [] as Kind[],
+  feats: [] as FeatName[],
   last: 0,
   contracts: 0,
   payback: 0,
@@ -52,9 +54,10 @@ export function read(): RecordBook {
     book.ghosts = data.ghosts !== false
     if (paces.includes(data.pace)) book.pace = data.pace
     book.seen = kinds.filter((k) => Array.isArray(data.seen) && data.seen.includes(k))
+    book.feats = featNames.filter((f) => Array.isArray(data.feats) && data.feats.includes(f))
     return book
   } catch {
-    return { ...empty }
+    return { ...empty, seen: [], feats: [] }
   }
 }
 export function save(book: RecordBook) {

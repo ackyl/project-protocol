@@ -24,4 +24,4 @@ Each sector starts with a Runner. The exit pauses the run for a choice of one of
 
 ## Replay
 
-A route seed fixes encounter order, placement offsets and the mod shuffle. Player timing changes the state of lifts, presses and abandoned bodies. Replaying a route lets a player trade safe transfers for a faster or higher-scoring line, with a ghost of their best run for company. Local records reward new hosts, chain length, final score and time to escape. All five machines are available from the first run.
+A route seed fixes encounter order, placement offsets and the mod shuffle. Player timing changes the state of lifts, presses and abandoned bodies. Replaying a route lets a player trade safe transfers for a faster or higher-scoring line, with a ghost of their best run for company. Fourteen feats give longer goals, from possessing every machine to escaping in under 75 seconds. Local records reward new hosts, chain length, final score and time to escape. All five machines are available from the first run.

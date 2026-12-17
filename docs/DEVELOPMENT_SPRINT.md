@@ -121,3 +121,9 @@ Each mod was then forced into the same 500 seeds from the second sector on and c
 | Warhead | 0 | +4% | Feedback | −5 | +5% |
 
 Survival mods still lead because most runs end on a single unrescued wreck. Both scripted lines cleared 256 of 256. Mod cards and the Phase markers were checked at 667×375. Typecheck, 53 tests and build passed.
+
+
+
+## 12 · Add fourteen feats
+
+Feats are one-run goals kept in the record book. New ones show on the results sheet and the full list is in the archive. Goals were set from 300 runs per pilot. Novices meet the first two in 99% and 52% of runs. Casual players reach 100 Overclock in 91%, a ×12 payback streak in 25% and three contracts in 5%. Only the expert escapes in under 75 seconds, in 42% of runs. Slowed runs cannot earn the score, time or ghost feats. A scripted run on the production preview earned five and kept them through a reload. The archive was checked at 1280×720 and 667×375. Typecheck, 57 tests and build passed.
