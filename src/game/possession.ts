@@ -1,0 +1,53 @@
+import { limit, machines, type Body } from './content'
+import { clearance, solid } from './physics'
+import type { Run } from './simulation'
+
+export function targets(g: Run) {
+  const p = g.player
+  const reach = (g.mods.includes('Relay') ? 244 : 202) + (p.dead ? 22 : 0)
+  return g.map.bodies
+    .filter((b) => {
+      const dx = b.x - p.x
+      return (
+        b !== p &&
+        !b.dead &&
+        b.spent <= 0 &&
+        dx >= -44 &&
+        dx <= reach &&
+        !g.map.walls.some(
+          (o) => solid(o) && Math.abs(b.x - o.x) <= o.w / 2 + 9 && clearance(o, b, g.time) < 0,
+        )
+      )
+    })
+    .sort((a, b) => rank(a) - rank(b))
+  function rank(b: Body) {
+    return (b.used ? 500 : 0) + (b.x < p.x - 10 ? 300 : 0) + Math.abs(b.x - p.x)
+  }
+}
+export function hop(g: Run, b?: Body) {
+  if (!b || g.phase !== 'play' || !targets(g).includes(b)) return
+  const old = g.player
+  old.spent = 0.68
+  old.life = 2.65
+  const { speed, inherit } = machines[b.kind]
+  const base = speed + g.sector.speed
+  const carry = g.mods.includes('Inertia') ? 0.98 : inherit
+  b.v = Math.min(limit, Math.max(base, b.v, base + Math.max(0, old.v - base) * carry + 18 + g.heat * 0.16))
+  g.player = b
+  g.emergency = 0
+  g.crash = ''
+  g.selected = undefined
+  g.held = false
+  g.hops++
+  g.seen.add(b.kind)
+  if (!b.used) {
+    g.chain = g.time - g.lastHop < 4.4 ? g.chain + 1 : 1
+    g.longest = Math.max(g.longest, g.chain)
+    g.lastHop = g.time
+    const combo = g.chain > 1 && g.mods.includes('Cascade') ? 2 : 1
+    g.reward(old.v >= 155 ? 27 : 19, 100 * combo + 35 * g.chain)
+  }
+  b.used = true
+  b.traffic = false
+  g.emit('hop', b, old)
+}

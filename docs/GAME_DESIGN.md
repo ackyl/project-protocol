@@ -1,0 +1,23 @@
+# BODY//HOP game design
+
+The player is a rogue signal moving through an industrial complex. The cyan core marks its current host. Forward motion is automatic. A hop changes the player's location, momentum and available action in one input.
+
+## Decisions at speed
+
+The first obstacle invites a vault. The next pair lets the player boost a bike into an amber shutter, jump out and take a high line across an electrical gate. Each machine can also be a stepping stone to reach the next one. A crash changes the question from “Which route pays most?” to “What can I still reach?”
+
+The high route avoids the deck and exposes the player to overhead presses. The low route collects speed from belts and gives the Demolisher and Racer destructive opportunities. The signal can cross solid machinery directly if its destination is clear. Crossing by possession often sacrifices a chance to score for a close pass or a smash.
+
+## Run structure
+
+| Sector | What the player learns | Generated encounters |
+| --- | --- | --- |
+| Assembly Line | Opening vault, boost, transfer, electrical gate, then single hazards and rail routes | 5 after the fixed opening |
+| Transport Network | Choose a low or high line around presses, vehicles, belts and live gates | 8 from 10 patterns |
+| Security Perimeter | Link bodies across paired hazards with shorter approaches | 10 from 12 patterns |
+
+Each sector starts with a Runner. The exit pauses the run for a choice of one of three mods. Two choices carry through the final sector. The score, chain and Overclock carry between sectors. The last exit completes the escape. A failed run shows the impact that ended it and a countermeasure.
+
+## Replay
+
+A route seed fixes encounter order, placement offsets and the mod shuffle. Player timing changes the state of lifts, presses and abandoned bodies. Replaying a route lets a player trade safe transfers for a faster or higher-scoring line. Local records reward new hosts, chain length, final score and time to escape. All five machines are available from the first run.

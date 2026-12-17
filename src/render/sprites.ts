@@ -1,241 +1,228 @@
-import type { CargoId } from '../game/content'
-import { disc, glow, pal, r, type Ctx } from './pixel'
-
-export type Pose = 'idle' | 'walk' | 'climb' | 'work' | 'frozen'
-
-export interface CourierLook {
-  x: number
-  y: number
-  face: 1 | -1
-  pose: Pose
-  /** Walk phase in steps (distance-driven). */
-  step: number
-  t: number
-  carrying: boolean
-  panic: boolean
+import { kinds, machines, type Kind } from '../game/content'
+export const cyan = '#41ffff',
+  ink = '#03101b',
+  steel = '#597080',
+  white = '#f3fbff',
+  red = '#ff3651',
+  orange = '#ff842b'
+export type Ctx = CanvasRenderingContext2D
+export function box(c: Ctx, x: number, y: number, w: number, h: number, color: string) {
+  c.fillStyle = color
+  c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h))
 }
-
-/** The courier: orange patched pressure suit, oversized bubble helmet. */
-export function courier(c: Ctx, k: CourierLook) {
-  c.save()
-  c.translate(Math.round(k.x), Math.round(k.y))
-  if (k.face < 0) c.scale(-1, 1)
-  const frame = Math.floor(k.step) % 4
-  const bob = k.pose === 'walk' ? (frame % 2 ? -1 : 0) : k.pose === 'idle' ? (Math.floor(k.t * 2) % 2 ? 0 : 0) : 0
-  // Shadow
-  r(c, 'rgba(0,0,0,0.35)', -7, -1, 14, 2)
-  if (k.pose === 'climb') {
-    climbing(c, k)
-    c.restore()
-    return
+export function line(c: Ctx, x: number, y: number, u: number, v: number, color: string, r = 1) {
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(x - u), Math.abs(y - v))))
+  for (let i = 0; i <= n; i++) box(c, x + ((u - x) * i) / n, y + ((v - y) * i) / n, r, r, color)
+}
+export function disk(c: Ctx, x: number, y: number, r: number, color: string) {
+  for (let i = -r; i <= r; i++) {
+    const w = Math.round(Math.sqrt(r * r - i * i))
+    box(c, x - w, y + i, 2 * w + 1, 1, color)
   }
-  // Legs
-  const legA = k.pose === 'walk' ? [0, 2, 0, -2][frame] : 0
-  const leg = (x: number, dx: number, col: string) => {
-    r(c, pal.ink, x + dx - 1, -7, 5, 7)
-    r(c, col, x + dx, -7, 3, 5)
-    r(c, '#2a2638', x + dx - 1 + (dx > 0 ? 1 : 0), -2, 5, 2)
+}
+const plates: Record<Kind, string[]> = {
+  Runner: [
+    '          ##       ',
+    '          #ww##    ',
+    '          #asww### ',
+    '       ## #wwoowww#',
+    '     ##ww###aaaiii#',
+    '    #swwoo##s#icc# ',
+    '   #wwoawwsss#ii#  ',
+    '  #swaaaasswa###   ',
+    ' #sswwas##aw#      ',
+    ' #iass##is##       ',
+    '  #iiiis##         ',
+    '  #sss##           ',
+    ' #aaw#             ',
+    ' #ss#              ',
+  ],
+  Drone: [
+    '    ####             ####    ',
+    '   #aaai#  #######  #iaaa#   ',
+    '  #waaas###swwwwws###saaaw#  ',
+    '  #ssiiis#wwaaaaoaw#siiiss#  ',
+    '  #aawwasi#aaaas###iccisaa#  ',
+    '  #aaaaas#isass#icciccciss#  ',
+    '   #sssi# #siisi###iii##s#   ',
+    '   #iii#   ##swwwwwss# #i#   ',
+    '   #ccc#    #iiiiiii#  #c#   ',
+    '    ###      ##ss##     #    ',
+  ],
+  Racer: [
+    '                       ######           ',
+    '                      #cccccis#         ',
+    '           ####     ##cciiiiswa#        ',
+    ' ##########saaa#####isswaaaaaaww##      ',
+    ' #aawwwoaaassssswwwwaaaaaaassiiaaw##    ',
+    '  #sssiiiiiis#aaaaooaaaass###ssaaass#   ',
+    '   ##s#sssi##swwaaaooss###iii###sssi#   ',
+    '     ##iiii#issssssss##sisss##  ####    ',
+    '       #####siiiiiiiisiss##             ',
+    '            #aaaaaaaass##               ',
+    '             ##########                 ',
+  ],
+  Demolisher: [
+    '     ######         ######         ',
+    '    #owwwwa#  ######wwaaaa#        ',
+    '   #aassaas###wwwaassssssa#        ',
+    '  #waaaasii#swaaaass#iccic#   ###  ',
+    '  #aassisi#saaaaawwss#####   #waw# ',
+    '  #si#iii#siis###sssaas###  #waaa# ',
+    ' #ss##www#isi#ooo#iiiiisii##waaos# ',
+    ' #ww#aaaa#siis###sswwwasss##aaoas# ',
+    ' #aa#assa#sssaawwaaaaaaassi#aoaas# ',
+    ' #aa#siis#iiisssssaassiiii##oaaas# ',
+    ' #ss#siss#s#iiisssiii##### #aaais# ',
+    ' #is#iss#ii#wwaaawss#     #waaais# ',
+    '  ###### #s#aaaaasss#     #aaais#  ',
+    '         #i#ssssiiii#     ######   ',
+    '          ##########               ',
+  ],
+  Magnet: [
+    '   ####              ####    ',
+    '  #waa#              #aaw#   ',
+    '  #wss#              #ssw#   ',
+    '  #iaa#    #######   #aai#   ',
+    '  #waa#   #wwwaaaa#  #aaw#   ',
+    '  #waa#  #sss#####i# #aaw#   ',
+    '  #iaas##saa#icccci##saai#   ',
+    '   #iaawwwaa#iiiiii#waai#    ',
+    '    #issaaasswwwwwaaasi#     ',
+    '     ###iiissssssiii###      ',
+    '       #aawaaawwaaaa#        ',
+    '       #ssiiiiiiiiss#        ',
+    '        ############         ',
+  ],
+}
+function wheel(c: Ctx, x: number, y: number, r: number, angle: number, color: string) {
+  disk(c, x, y, r, ink)
+  disk(c, x, y, r - 2, steel)
+  disk(c, x, y, r - 3, ink)
+  for (let j = 0; j < 3; j++) {
+    const a = angle + (j * Math.PI * 2) / 3
+    line(c, x, y, x + (r - 3) * Math.cos(a), y + (r - 3) * Math.sin(a), color)
   }
-  leg(-4, -legA, '#36324a')
-  leg(1, legA, '#4a4562')
-  c.translate(0, bob)
-  // Backpack
-  r(c, pal.ink, -9, -18, 5, 11)
-  r(c, '#6d6c85', -8, -17, 3, 9)
-  r(c, Math.floor(k.t * 2) % 2 ? '#ff6a3a' : '#7a2a1a', -8, -16, 2, 1)
-  // Torso
-  r(c, pal.ink, -5, -18, 11, 12)
-  r(c, '#f0893c', -4, -17, 9, 10)
-  r(c, '#ffb468', -4, -17, 9, 1)
-  r(c, '#b9562b', -4, -10, 9, 2)
-  r(c, '#3a3346', -4, -14, 9, 1)
-  r(c, '#d8d0e0', 2, -13, 2, 2) // badge
-  // Arms
-  if (k.carrying) {
-    r(c, pal.ink, -5, -30, 3, 14)
-    r(c, pal.ink, 3, -30, 3, 14)
-    r(c, '#d9742f', -4, -29, 1, 12)
-    r(c, '#d9742f', 4, -29, 1, 12)
-  } else if (k.pose === 'work') {
-    const reach = Math.floor(k.t * 8) % 2
-    r(c, pal.ink, 3, -16, 7 + reach, 3)
-    r(c, '#d9742f', 4, -15, 5 + reach, 1)
+  disk(c, x, y, 1, white)
+}
+function limb(
+  c: Ctx,
+  x: number,
+  y: number,
+  k: number,
+  l: number,
+  u: number,
+  v: number,
+  color: string,
+  w: number,
+) {
+  for (const [a, b, d, e] of [
+    [x, y, k, l],
+    [k, l, u, v],
+  ]) {
+    line(c, a - w / 2, b - w / 2, d - w / 2, e - w / 2, ink, w + 2)
+    line(c, a - w / 2 + 1, b - w / 2 + 1, d - w / 2 + 1, e - w / 2 + 1, color, w)
+    line(c, a - 1, b - 1, d - 1, e - 1, color === steel ? '#334555' : white)
+  }
+  disk(c, k, l, 1, ink)
+}
+function paint(c: Ctx, kind: Kind, frame: number) {
+  const tint = machines[kind].color
+  const colors: Record<string, string> = {
+    '#': ink,
+    i: '#233647',
+    s: steel,
+    w: white,
+    a: tint,
+    o: orange,
+    c: cyan,
+  }
+  const t = (frame * Math.PI) / 4
+  const stride = Math.sin(t)
+  const bob = Math.round(Math.abs(stride) * 2)
+  const droid = kind === 'Runner',
+    heavy = kind === 'Demolisher'
+  let top = -19,
+    left = -14
+  if (droid || heavy) {
+    top = heavy ? -34 + bob : -32 + bob
+    left = heavy ? -17 : -6
+    for (const side of [-1, 1]) {
+      const stretch = side * stride
+      const hip = heavy ? side * 6 : -2
+      const foot = hip + stretch * (heavy ? 6 : 12) - 2
+      const y = -3 - Math.max(0, side * Math.cos(t)) * (heavy ? 3 : 8)
+      const shade = side === 1 ? tint : steel
+      limb(c, hip, top + 13, hip + stretch * 6 + 4, -11 + bob, foot, y, shade, heavy ? 7 : 3)
+      box(c, foot - 2, y, heavy ? 11 : 8, 3, ink)
+      box(c, foot - 1, y, heavy ? 9 : 6, 1, orange)
+    }
+    if (droid) limb(c, 5, top + 6, 8 + stride * 5, top + 11, 10 + stride * 7, top + 7, steel, 3)
+  } else if (kind === 'Racer') {
+    left = -20
+    top = -21 + bob * 0.5
+    wheel(c, -13, -8, 8, t, tint)
+    wheel(c, 14, -8, 8, t, tint)
+    line(c, 6, -11, 14, -9, steel, 2)
+    line(c, -14, -9, -1, -8, steel, 2)
+  } else if (kind === 'Drone') {
+    top = -14
+    left = -14
+    for (const x of [-9, 9]) {
+      box(c, x - 1, top - 2, 2, 4, ink)
+      const r = 3 + Math.abs(stride) * 6
+      box(c, x - r, top - 3, 2 * r, 1, white)
+      box(c, x - 1, -5, 2, 2 + bob, cyan)
+    }
   } else {
-    const sw = k.pose === 'walk' ? [1, 0, -1, 0][frame] : 0
-    r(c, pal.ink, -1 + sw, -17, 3, 9)
-    r(c, '#d9742f', 0 + sw, -16, 1, 7)
+    top = -23
+    wheel(c, -6, -6, 6, t, tint)
+    wheel(c, 6, -6, 6, t, tint)
   }
-  // Helmet bubble with a face inside
-  disc(c, pal.ink, 1, -24, 7)
-  disc(c, '#8fd3e6', 1, -24, 6)
-  r(c, '#5ba9c4', -4, -21, 11, 3)
-  r(c, '#f4c7a1', -1, -27, 6, 6)
-  r(c, '#5a3a2a', -1, -28, 6, 2)
-  r(c, pal.ink, 3, -25, 1, 2)
-  r(c, pal.ink, 1, -25, 1, 2)
-  r(c, k.panic ? pal.ink : '#c0705a', 2, -22, k.panic ? 2 : 2, 1)
-  if (k.panic && Math.floor(k.t * 3) % 2) r(c, '#9fe8ff', -2, -27, 1, 2)
-  r(c, '#ffffff', -3, -28, 2, 2)
-  r(c, '#d8f6ff', -4, -26, 1, 1)
-  // Collar ring
-  r(c, pal.ink, -4, -19, 10, 2)
-  r(c, '#b8b2c8', -3, -19, 8, 1)
-  c.restore()
-}
-
-function climbing(c: Ctx, k: CourierLook) {
-  const f = Math.floor(k.step) % 2
-  // Back view: legs, backpack, helmet back
-  r(c, pal.ink, -5, -7 - f * 2, 4, 7)
-  r(c, pal.ink, 1, -7 - (1 - f) * 2, 4, 7)
-  r(c, '#36324a', -4, -6 - f * 2, 2, 5)
-  r(c, '#36324a', 2, -6 - (1 - f) * 2, 2, 5)
-  r(c, pal.ink, -6, -19, 12, 13)
-  r(c, '#d9742f', -5, -18, 10, 11)
-  r(c, pal.ink, -4, -18, 8, 9)
-  r(c, '#6d6c85', -3, -17, 6, 7)
-  // Arms up on rungs
-  r(c, pal.ink, -7, -24 + f * 3, 3, 8)
-  r(c, pal.ink, 4, -24 + (1 - f) * 3, 3, 8)
-  disc(c, pal.ink, 0, -24, 7)
-  disc(c, '#8fd3e6', 0, -24, 6)
-  r(c, '#5a3a2a', -3, -27, 6, 5)
-  r(c, '#ffffff', -4, -28, 2, 2)
-  if (k.carrying) void 0
-}
-
-export interface OfficerLook {
-  x: number
-  y: number
-  face: 1 | -1
-  step: number
-  walking: boolean
-  scanning: boolean
-  t: number
-}
-
-/** Cinder Gate customs officer: navy greatcoat, peaked cap, red goggles, scanner wand. */
-export function officer(c: Ctx, k: OfficerLook) {
-  c.save()
-  c.translate(Math.round(k.x), Math.round(k.y))
-  if (k.face < 0) c.scale(-1, 1)
-  const frame = Math.floor(k.step) % 4
-  const legA = k.walking ? [0, 2, 0, -2][frame] : 0
-  r(c, 'rgba(0,0,0,0.35)', -8, -1, 16, 2)
-  for (const [x, dx] of [[-4, -legA], [1, legA]]) {
-    r(c, pal.ink, x + dx - 1, -8, 5, 8)
-    r(c, '#1a1e34', x + dx, -8, 3, 6)
-    r(c, '#0c0c14', x + dx - 1, -2, 5, 2)
+  plates[kind].forEach((row, y) =>
+    [...row].forEach((key, x) => {
+      if (colors[key]) box(c, x + left, y + top, 1, 1, colors[key])
+    }),
+  )
+  if (droid)
+    limb(
+      c,
+      1,
+      top + 6,
+      -3 - stride * 7,
+      top + 10,
+      1 - stride * 9,
+      top + 12 - 5 * Math.max(0, -stride),
+      white,
+      3,
+    )
+  if (heavy) {
+    box(c, 12, top + 13, 7, 4, ink)
+    box(c, 13, top + 13, 6, 2, tint)
   }
-  // Greatcoat
-  r(c, pal.ink, -7, -24, 14, 18)
-  r(c, '#2a3566', -6, -23, 12, 16)
-  r(c, '#3e4c8a', -6, -23, 12, 1)
-  r(c, '#ffd25a', -1, -20, 1, 1)
-  r(c, '#ffd25a', -1, -16, 1, 1)
-  r(c, '#ffd25a', -1, -12, 1, 1)
-  r(c, '#1c2244', -6, -10, 12, 3)
-  r(c, '#c8a040', 2, -21, 3, 2) // badge
-  // Arm + scanner wand
-  r(c, pal.ink, 2, -20, 9, 3)
-  r(c, '#2a3566', 3, -19, 7, 1)
-  r(c, pal.ink, 10, -22, 6, 4)
-  r(c, '#5a5f7a', 11, -21, 4, 2)
-  r(c, k.scanning && Math.floor(k.t * 10) % 2 ? '#ffffff' : pal.red, 15, -21, 2, 2)
-  // Head, goggles, cap
-  r(c, pal.ink, -4, -32, 10, 9)
-  r(c, '#c9a58a', -3, -31, 8, 7)
-  r(c, pal.ink, -3, -29, 9, 3)
-  r(c, '#ff4a5a', 0, -28, 5, 1)
-  r(c, '#8a5a4a', -1, -25, 5, 1)
-  r(c, pal.ink, -6, -35, 13, 4)
-  r(c, '#1c2244', -5, -34, 11, 2)
-  r(c, pal.ink, -3, -37, 9, 3)
-  r(c, '#2a3566', -2, -36, 7, 2)
-  r(c, '#ffd25a', 1, -36, 2, 1)
-  r(c, pal.ink, 4, -32, 5, 2)
-  c.restore()
-  if (k.scanning) glow(c, k.x + k.face * 16, k.y - 20, 16, '#ff3a4a', 0.5)
 }
-
-// ── Cargo ────────────────────────────────────────────────────────────────
-export function cargoSprite(c: Ctx, id: CargoId, x: number, y: number, live = false) {
-  c.save()
-  c.translate(Math.round(x), Math.round(y))
-  switch (id) {
-    case 'drums':
-      for (const at of [-11, 0]) {
-        r(c, '#1c1510', at, -18, 12, 18)
-        r(c, '#936b42', at + 1, -17, 10, 16)
-        r(c, '#d4ae73', at + 2, -16, 3, 14)
-        for (const h of [-16, -5]) r(c, '#4f422d', at, h, 12, 2)
-        r(c, '#eee0ac', at + 3, -12, 6, 4)
-        r(c, '#5b3e29', at + 6, -11, 1, 2)
-      }
-      break
-    case 'bales':
-      r(c, '#262822', -12, -14, 24, 14)
-      r(c, '#909686', -11, -13, 22, 12)
-      r(c, '#c3c6ad', -10, -13, 20, 2)
-      r(c, '#6d7566', -11, -7, 22, 1)
-      for (const at of [-8, 5]) r(c, '#534e3f', at, -14, 3, 14)
-      r(c, '#ece0bd', -3, -6, 7, 3)
-      break
-    case 'relays':
-      r(c, '#101c1e', -12, -17, 24, 17)
-      r(c, '#426a65', -11, -16, 22, 15)
-      r(c, '#77958b', -10, -15, 20, 2)
-      for (const at of [-8, -3, 2, 7]) r(c, '#253839', at, -12, 2, 7)
-      r(c, '#d29f66', -9, -4, 4, 2)
-      r(c, '#ab7d6b', 4, -4, 5, 2)
-      break
-    case 'cask':
-      r(c, '#1b1720', -10, -27, 20, 27)
-      r(c, '#44464d', -8, -25, 16, 24)
-      r(c, '#777980', -7, -25, 4, 24)
-      r(c, '#26252d', -6, -20, 13, 13)
-      r(c, live ? '#ff9aca' : '#8c5373', -5, -15, 11, 1)
-      r(c, live ? '#ffb3db' : '#ac688a', -1, -17, 3, 5)
-      for (const h of [-25, -5]) r(c, '#9c9285', -9, h, 18, 2)
-      r(c, '#e4c99c', 3, -9, 4, 5)
-      break
+export const sheet = document.createElement('canvas')
+sheet.width = 8 * 52
+sheet.height = kinds.length * 40
+const brush = sheet.getContext('2d')!
+kinds.forEach((kind, row) => {
+  for (let frame = 0; frame < 8; frame++) {
+    brush.save()
+    brush.translate(frame * 52 + 26, row * 40 + 39)
+    paint(brush, kind, frame)
+    brush.restore()
   }
-  c.restore()
-}
-
-/** An open hull breach on the back wall: torn plating with space showing through. */
-export function breachHole(c: Ctx, x: number, floorY: number, t: number) {
-  const cx = Math.round(x),
-    cy = floorY - 30
-  c.save()
-  c.translate(cx, cy)
-  // Torn edge
-  const pts: [number, number][] = [[-9, -6], [-4, -11], [2, -9], [8, -12], [10, -3], [7, 5], [9, 10], [0, 8], [-6, 11], [-10, 4]]
-  c.fillStyle = '#d0d8e8'
-  c.beginPath()
-  pts.forEach(([px, py], i) => (i ? c.lineTo(px * 1.25, py * 1.25) : c.moveTo(px * 1.25, py * 1.25)))
-  c.closePath()
-  c.fill()
-  c.fillStyle = '#05030c'
-  c.beginPath()
-  pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)))
-  c.closePath()
-  c.fill()
-  // Stars through the hole
-  r(c, '#ffffff', -3, -4, 1, 1)
-  r(c, '#9ab0ff', 4, 2, 1, 1)
-  // Frost rim flicker
-  if (Math.floor(t * 6) % 2) r(c, '#bfe8ff', -10, 3, 2, 1)
-  c.restore()
-}
-
-/** A welded patch plate left behind after a sealed breach. */
-export function patchPlate(c: Ctx, x: number, floorY: number) {
-  const cx = Math.round(x),
-    cy = floorY - 30
-  r(c, pal.ink, cx - 12, cy - 12, 24, 22)
-  r(c, '#6a7088', cx - 11, cy - 11, 22, 20)
-  r(c, '#8a90a8', cx - 11, cy - 11, 22, 1)
-  for (const [dx, dy] of [[-8, -8], [7, -8], [-8, 6], [7, 6]]) r(c, '#c8ccd8', cx + dx, cy + dy, 2, 2)
-  r(c, '#ff9a2a', cx - 11, cy + 8, 22, 1)
+})
+export function sprite(c: Ctx, k: Kind, x: number, y: number, frame: number) {
+  c.drawImage(
+    sheet,
+    Math.floor(frame % 8) * 52,
+    kinds.indexOf(k) * 40,
+    52,
+    40,
+    Math.round(x) - 26,
+    Math.round(y) - 39,
+    52,
+    40,
+  )
 }

@@ -1,31 +1,31 @@
-# Project Protocol
+# BODY//HOP
 
-**The Cinder Run** is a playable smuggling contract set aboard the industrial freighter Mule–07. Use legal freight to cover an unlicensed relay bank. Keep the Choir Cask contained through a power cut, then get past the customs officer at Cinder Gate.
+One consciousness. Five machines. Three sectors between you and the exit.
 
-## Run locally
+Run, boost, fly and tear through a factory by transferring into the machines ahead. An abandoned Racer keeps its boost. Jump into the Drone and watch the bike smash through a shutter below you.
 
-Use Node 24.x to match the tested runtime.
+## Play locally
+
+Use Node 24 and npm. From the repository root run
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local address Vite prints. The first delivery offers a guided run that can be skipped or replayed.
+Open the URL printed by Vite and select **Play**. The first stretch always begins with a red block. Vault just before it, hop into the orange Racer, hit boost and transfer into the Drone. Hold thrust to get over the live gate.
 
-| Action | Keyboard | Mouse and touch |
+| Input | Desktop | Touch |
 | --- | --- | --- |
-| Walk and climb | A/D and W/S, or arrows | Click or tap a deck, or use the touch controls |
-| Grab, stow, or use a station | E or Space | Click or tap the object, or press USE |
-| Drop | Q | Click the carried freight or press DROP |
-| Repair | E to lock the needle. Arrows or WASD for rivets. Esc to leave. | Click or tap the gauge or rivet arrows |
-| Customs | E to allow the search or file at the marker. F to walk and file during a hold. | Choose a response, then walk to the marker or use the walk button |
-| Next run or replay | R or T | Use the receipt buttons |
-| Sound | M | Use the speaker button |
+| Use body | Space | Left thumb button |
+| Possess cyan target | E | Possess |
+| Choose another body | Q or Tab, then E, or click | Tap a bracketed machine |
+| Pause or resume | Esc | Pause, then Resume |
+| Sound | M or speaker | Speaker |
 
-Stow the **relays in the rear rack** and the **heated drums in front**. Keep the bales in the visible berth and the cask in its powered cradle. Four continuous seconds without containment leave an echo for customs. Your layout and the evidence it leaves determine whether the officer accepts a surface check, opens a fixture, or adds another stop.
+Adjust Music and Effects in Audio settings. Machine archive shows each ability, discovery history, best chain and escape statistics. Use Replay route after a run or replay the last seed from the archive. Progress is local to the browser and origin.
 
-## Verify and deploy
+## Check the static build
 
 ```sh
 npm run typecheck
@@ -34,6 +34,13 @@ npm run build
 npm run preview
 ```
 
-The build writes a static game to `dist/`. For Vercel use the Vite preset, Node 24.x, `npm ci` for installation, and `npm run build` for the build. Assets and fonts are bundled.
+Vite builds a static site in `dist/`. For Vercel, the Vite preset, Node 24, `npm ci`, and `npm run build` are sufficient. Serve from the domain root. All art, fonts and audio ship with the build.
 
-[High-level game design](docs/HIGH_LEVEL_GAME_DESIGN_DOCUMENT.md) · [Mechanics](docs/MECHANICS.md) · [Architecture](docs/ARCHITECTURE.md) · [Development status](docs/DEVELOPMENT_STATUS.md)
+## Project notes
+
+- [Game design](docs/GAME_DESIGN.md)
+- [Mechanics and balance](docs/MECHANICS.md)
+- [Visual direction](docs/VISUAL_DIRECTION.md)
+- [Architecture and extension points](docs/ARCHITECTURE.md)
+- [Verification and limitations](docs/DEVELOPMENT_STATUS.md)
+- [Music and sound licences](docs/AUDIO_LICENSES.md)

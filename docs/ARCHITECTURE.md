@@ -1,26 +1,33 @@
-# Project Protocol — Implementation architecture
+# Architecture
 
-The game is a self-contained React, TypeScript, and Vite build with a Canvas ship cutaway, local fonts, and original Web Audio cues. There is no backend.
+React mounts a persistent Canvas 2D view and publishes menus and HUD readouts. The mutable run advances outside React. The renderer and simulation share logical coordinates. No external services are needed.
 
-## Simulation
+## Responsibilities
 
-| File | Responsibility |
+| Module under src/ | Responsibility |
 | --- | --- |
-| [content.ts](../src/game/content.ts) | Typed cargo declarations, signatures, compatible fixtures, rooms, and tuning |
-| [simulation.ts](../src/game/simulation.ts) | Immutable snapshots, validated commands, physical movement, cargo location, repair, exposure, and phase changes |
-| [hazards.ts](../src/game/hazards.ts) | Seeded schedule, impact site, rivet order, and next route seed |
-| [customs.ts](../src/game/customs.ts) | Room evidence, briefing, search route and timing, proximity-validated responses, and the settlement ledger |
+| game/content.ts | Host characteristics, sector parameters, mods, terrain, entity constructors |
+| game/course.ts | Deterministic shuffle, encounter parts, sector pools and offers |
+| game/simulation.ts | Run state, time, commands, scoring, body lifetime and stage transitions |
+| game/physics.ts | Abilities, gravity, ground contact, rails, belts, impacts and clearance |
+| game/possession.ts | Eligibility, selection priority, handoff and momentum |
+| app/controller.ts | Input, pause, frame accumulator, event dispatch and screen navigation |
+| app/storage.ts | Local record loading, validation and settlement |
+| render/sprites.ts | Pixel primitives and shared machine sheet |
+| render/factory.ts | Parallax layers, industrial equipment and hazards |
+| render/renderer.ts | Camera, host markers, effects and pointer picking |
+| audio/sound.ts | Audio activation, music, filters, effects and mixing |
+| components/App.tsx | React menus, archive, prompts, HUD and touch controls |
 
-`initial(seed)` creates a contract. `command` applies a discrete action and returns the same snapshot when the action is ineligible. `tick` advances the simulation at 30 Hz. Cargo has one location: loose, held, stowed, surrendered, or confiscated. The echo belongs to a room and survives changes to cargo location or power. Inspection records the route, stop, stage, carried suspicion, and any pending response. Officer travel, holds, and scan resolution are deterministic. The same evidence function powers the briefing and the actual search.
+## Time and persistence
 
-## Input and presentation
+The controller accumulates up to 100 ms per frame and spends it in 1/60 s steps. A nearby wreck or smash holds the accumulator for about 44 ms. Simulation time excludes pauses, mod selection and these hit stops. The camera follows with exponential easing and extra forward visibility at speed. HUD updates are throttled between discrete actions.
 
-[runner.ts](../src/app/runner.ts) banks frame time, processes held input and click-to-walk targets, and publishes snapshots to React. [autopilot.ts](../src/app/autopilot.ts) chooses movement and a single arrival action. It still goes through the normal commands. [events.ts](../src/app/events.ts) derives sound and visual cues from snapshot changes. [tutorial.ts](../src/app/tutorial.ts) uses normal commands and training hooks and pauses the runner while a lesson panel is open.
+The run publishes effects that the controller drains into sound and short-lived rendering events. Collision logic stays independent of playback. The controller pauses on focus loss. Browser storage uses `body-hop:v1`. Starting saves the last seed. First possessions save discoveries immediately. A result settles completed attempts, wins, best score, longest chain and fastest successful simulation time. Restarting mid-run abandons that attempt. Blocked storage falls back to memory for the session.
 
-[renderer.ts](../src/render/renderer.ts) draws a cached ship and live sprites on a low-resolution world canvas. A separate overlay draws crisp labels, prompts, repair gauges, and the response marker. Active play uses a clamped horizontal camera with a short dead zone. Rendering, overlay placement, and pointer input share the same transform. The officer’s animation is visual; gameplay resolves by fixed ticks. The renderer caps drawing around 30 fps and React updates at most 10 times per second between discrete events. Reduced motion disables camera look-ahead and strobing.
+## Extension points
 
-React owns the job ticket, telemetry and room strip, customs panel, receipt, and touch controls. Overlay measurements reserve screen space for the camera. The receipt appears after a presentation delay, independent of settlement.
-
-## Verification
-
-Simulation and presentation suites cover cargo constraints, both live repairs, echo persistence, room search, physical responses, settlement, replay, and the guided route. The fairness test drives the real movement and repair commands over 150 seeded runs. Development builds expose the runner and renderer via `window.__pp` for controlled browser checks. Production builds omit that hook. See [Development status](DEVELOPMENT_STATUS.md) for browser and build results.
+- Add a machine to the typed definitions, its action and physical interactions, sprite row and cue. Add a host slot to at least one encounter and cover its input and failure cases.
+- Define each pattern relative to its primary wall. The builder shuffles sector pools and shifts the hosts together by at most nine pixels. Add a conservative solution to the run driver in src/tests/run.test.ts and check its approach at the speed cap.
+- New mods need a description and a rule at the point where their effect applies. The offer builder filters owned mods. A future unlock system could filter these pools before shuffling.
+- The music source feeds a low-pass filter and a separate music gain. Additional synchronized material can share its AudioContext start time. Effects have their own gain.

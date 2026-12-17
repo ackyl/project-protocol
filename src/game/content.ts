@@ -1,138 +1,101 @@
-export type Floor = 0 | 1
-export type Point = { x: number; floor: Floor }
-export const rules = {
-  hz: 30,
-  maxFrameMs: 150,
-  speed: 90,
-  reach: 13,
-  ladderReach: 12,
-  climbTicks: 15,
-  highway: 90,
-  prep: 20,
-  hull: 100,
-  // Power surge
-  surgeDamagePerSecond: 2,
-  repairPeriod: 54,
-  targetStart: 0.38,
-  targetEnd: 0.69,
-  echoSeconds: 4,
-  // Hull breach
-  impactDamage: 8,
-  breachDamagePerSecond: 1,
-  slipDamage: 3,
-  patchLength: 4,
-  // Customs
-  suspicionLimit: 3,
-  deepSearch: 2,
-  declarationPoints: 1,
-  ambiguousPoints: 1,
-  unmatchedPoints: 2,
-  anomalyPoints: 2,
-  falseClaimPoints: 1,
-  holdSeconds: 8,
-  scanSeconds: 0.9,
-  officerSpeed: 85,
-  dutyFine: 15,
-  impoundFee: 30,
-  wreckFee: 100,
-  startingCash: 40,
-  repairCostPerHull: 1,
-  debtTarget: 60,
-  seed: 7402,
-  // Training run: highway seconds left once the guided emergencies are done
-  trainingRemaining: 12,
-} as const
-
-/**
- * Highway hazard director. Every run schedules one power surge and one hull
- * impact from the run seed. Times are highway seconds.
- */
-export const director = {
-  surge: [28, 46],
-  impactWindow: [16, 74],
-  /** Chance the impact lands shortly after the surge, forcing a choice. */
-  overlapChance: 0.35,
-  overlapGap: [1, 4],
-  /** Otherwise hazards are at least this far apart, leaving time to recover. */
-  minGap: 16,
-} as const
-
-export const ship = {
-  min: 88,
-  max: 460,
-  ladder: 239,
-  station: { x: 138, floor: 1 } as Point,
-  start: { x: 213, floor: 0 } as Point,
-}
-export const rooms = {
-  engineering: { name: 'Engineering', short: 'ENGINE', post: { x: 156, floor: 1 } },
-  airlock: { name: 'Airlock', short: 'AIRLOCK', post: { x: 411, floor: 1 } },
-  freight: { name: 'Freight Hold', short: 'FREIGHT', post: { x: 188, floor: 0 } },
-  containment: { name: 'Containment', short: 'CONTAIN', post: { x: 367, floor: 0 } },
-} as const
-export type RoomId = keyof typeof rooms
-export const roomIds = Object.keys(rooms) as RoomId[]
-export function roomAt(p: Point): RoomId {
-  if (p.floor === 1) return p.x < ship.ladder ? 'engineering' : 'airlock'
-  return p.x < ship.ladder ? 'freight' : 'containment'
-}
-
-export const slots = {
-  front: { name: 'Front rack', x: 125, floor: 0, room: 'freight' },
-  rear: { name: 'Rear rack', x: 163, floor: 0, room: 'freight' },
-  berth: { name: 'Open berth', x: 213, floor: 0, room: 'freight' },
-  cradle: { name: 'Powered cradle', x: 403, floor: 0, room: 'containment' },
-} as const
-export type SlotId = keyof typeof slots
-export const slotIds = Object.keys(slots) as SlotId[]
-
-/** Hull sections an impact can open. Each is a walkable patch point. */
-export const breachSites = {
-  aft: { name: 'Aft plating', x: 104, floor: 0 },
-  keel: { name: 'Keel seam', x: 292, floor: 0 },
-  bow: { name: 'Bow plating', x: 430, floor: 1 },
-} as const
-export type SiteId = keyof typeof breachSites
-export const siteIds = Object.keys(breachSites) as SiteId[]
-export type Dir = 'up' | 'down' | 'left' | 'right'
-export const dirs: Dir[] = ['up', 'right', 'down', 'left']
-
-type CargoDefinition = {
-  name: string
-  value: number
-  category: 'legal' | 'gray' | 'forbidden'
-  signature: 'heat' | 'acoustic' | null
-  declaration: string | null
-  start: Point | SlotId
-  color: string
-  detail: string
-}
-
-export const cargo = {
-  drums: {
-    name: 'Heated Bearing Drums', value: 20, category: 'legal', signature: 'heat',
-    declaration: 'Heated lubricant', start: { x: 91, floor: 0 }, color: '#d8af6c',
-    detail: 'Put in the front rack to explain heat from behind it.',
+export const machines = {
+  Runner: {
+    ability: 'Vault',
+    speed: 108,
+    inherit: 0.68,
+    height: 31,
+    color: '#fff2d9',
+    detail: 'Jump over red blocks. Land on lifts for a higher line.',
   },
-  bales: {
-    name: 'Gasket Bales', value: 15, category: 'legal', signature: null,
-    declaration: 'Gasket stock', start: 'berth', color: '#bdcabc',
-    detail: 'Declared freight. Keep visible in the open berth.',
+  Drone: {
+    ability: 'Thrust',
+    speed: 104,
+    inherit: 0.8,
+    height: 17,
+    color: '#bcfa5e',
+    detail: 'Hold to climb. Release to cool the jets and dive under presses.',
   },
-  relays: {
-    name: 'Unlicensed Relay Bank', value: 40, category: 'gray', signature: 'heat',
-    declaration: null, start: { x: 193, floor: 0 }, color: '#7eb9b2',
-    detail: 'Warm and missing its duty plate. Hide in the rear rack.',
+  Racer: {
+    ability: 'Boost',
+    speed: 141,
+    inherit: 0.94,
+    height: 20,
+    color: '#ff7135',
+    detail: 'Boost through amber shutters. Hop out and let the bike hit for you.',
   },
-  cask: {
-    name: 'Choir Cask', value: 90, category: 'forbidden', signature: 'acoustic',
-    declaration: null, start: 'cradle', color: '#d58cae',
-    detail: 'Keep in the powered cradle. It remembers a power cut.',
+  Demolisher: {
+    ability: 'Charge',
+    speed: 90,
+    inherit: 0.59,
+    height: 36,
+    color: '#ffc03e',
+    detail: 'Shrug off low blocks. Charge to shatter red blast doors.',
   },
-} as const satisfies Record<string, CargoDefinition>
-export type CargoId = keyof typeof cargo
-export const cargoIds = Object.keys(cargo) as CargoId[]
-export function accepts(slot: SlotId, id: CargoId) {
-  return slot === 'cradle' ? id === 'cask' : slot !== 'front' || cargo[id].category === 'legal'
+  Magnet: {
+    ability: 'Latch',
+    speed: 117,
+    inherit: 0.76,
+    height: 24,
+    color: '#f59bff',
+    detail: 'Snap up to pink rails. Tap again to release before a press.',
+  },
 }
-export const deckName = (floor: Floor) => floor === 1 ? 'Upper deck' : 'Lower deck'
+export type Kind = keyof typeof machines
+export const kinds = Object.keys(machines) as Kind[]
+export const limit = 222
+export const dt = 1 / 60
+export const sectors = [
+  { name: 'Assembly Line', color: '#36faff', speed: 0, gap: 485, count: 5 },
+  { name: 'Transport Network', color: '#ff9344', speed: 12, gap: 451, count: 8 },
+  { name: 'Security Perimeter', color: '#ff4566', speed: 22, gap: 412, count: 10 },
+]
+export const mods = {
+  Relay: 'Reach machines 42 pixels farther away.',
+  Inertia: 'Carry more speed into every new body.',
+  Lifeline: 'Gain an extra second to escape a wreck.',
+  Flywheel: 'Boosts and charges last 40% longer.',
+  Capacitor: 'Recover drone thrust twice as fast.',
+  Feedback: 'Keep Overclock twice as long between hops.',
+  Cascade: 'Double the points for chained transfers.',
+}
+export type Mod = keyof typeof mods
+export const terrain = {
+  block: { w: 24, h: 26 },
+  shutter: { w: 18, h: 63 },
+  armor: { w: 26, h: 91 },
+  gate: { w: 22, h: 76 },
+  crusher: { w: 52, h: 112 },
+  rail: { w: 308, h: 128 },
+  lift: { w: 96, h: 48 },
+  belt: { w: 172, h: 0 },
+}
+export type Tile = keyof typeof terrain
+export function body(kind: Kind, x: number, y = 0, traffic = false) {
+  return {
+    kind,
+    x,
+    y,
+    v: 0,
+    vy: 0,
+    fuel: 1,
+    drive: 0,
+    cool: 0,
+    dead: false,
+    spent: 0,
+    ground: y === 0,
+    latched: false,
+    traffic,
+    used: false,
+    life: 0,
+  }
+}
+export type Body = ReturnType<typeof body>
+export function object(type: Tile, x: number) {
+  return { type, x, ...terrain[type], broken: false, passed: false }
+}
+export type Obstacle = ReturnType<typeof object>
+export function height(o: Obstacle, time: number) {
+  if (o.type === 'lift') return 50 + Math.sin(time * 2 + o.x) * 23
+  if (o.type === 'crusher') return 77 + Math.cos(time * 3 + o.x) * 32
+  return o.h
+}

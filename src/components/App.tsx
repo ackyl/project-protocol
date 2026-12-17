@@ -1,150 +1,373 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { Runner } from '../app/runner'
-import { sfx } from '../audio/sfx'
-import { Renderer } from '../render/renderer'
-import { mobile } from '../game/simulation'
-import { Hud } from './Hud'
-import { Title } from './Title'
-import { Customs } from './Customs'
-import { Ledger } from './Ledger'
-import { TouchControls } from './TouchControls'
-import { ReserveContext, type Side } from './reserve'
-import { Tutorial, steps, tutorialDone } from '../app/tutorial'
-import { TutorialPanel } from './TutorialPanel'
+import { useEffect, useRef, useState, useReducer } from 'react'
+import { Controller } from '../app/controller'
+import { machines, kinds, mods, sectors, type Kind } from '../game/content'
+import { rail } from '../game/physics'
+import type { Run } from '../game/simulation'
+import { sprite } from '../render/sprites'
 
-/** Each page load starts on a fresh, reproducible route. */
-const bootSeed = () => (Math.floor(Math.random() * 0xfffffff) + 1) >>> 0
-
-export function App() {
-  const runner = useMemo(() => new Runner(bootSeed()), [])
-  const tutorial = useMemo(() => new Tutorial(runner), [runner])
-  const ui = useSyncExternalStore(runner.subscribe, runner.getUi)
-  const tut = useSyncExternalStore(tutorial.subscribe, tutorial.get)
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const world = useRef<HTMLCanvasElement>(null)
-  const [renderer, setRenderer] = useState<Renderer | null>(null)
-  const [touch, setTouch] = useState(() => matchMedia('(pointer: coarse)').matches)
-  const [muted, setMuted] = useState(sfx.muted)
-  const g = ui.game
-
+type Props = { app: Controller }
+const score = (n: number) => Math.floor(n).toLocaleString('en-US')
+const seedCode = (seed: number) => seed.toString(16).padStart(6, '0').toUpperCase()
+function Machine({ kind }: { kind: Kind }) {
+  const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
-    const r = new Renderer(world.current!, canvas.current!, runner)
-    r.focus = () => tutorial.focus
-    setRenderer(r)
-    runner.start()
-    if (import.meta.env.DEV) Object.assign(window, { __pp: { runner, renderer: r, tutorial } })
-    return () => {
-      runner.stop()
-      r.destroy()
-    }
-  }, [runner, tutorial])
-
-  useEffect(() => {
-    if (renderer) renderer.touch = touch
-  }, [renderer, touch])
-
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      sfx.unlock()
-      if (e.key.toLowerCase() === 'm' && !e.repeat && !e.metaKey && !e.ctrlKey) {
-        setMuted(sfx.toggleMute())
-        return
-      }
-      const k = e.key.toLowerCase()
-      const onButton = (e.target as HTMLElement | null)?.closest?.('button')
-      if (tutorial.state.panel) {
-        if (!e.repeat && (k === 'e' || ((k === 'enter' || k === ' ') && !onButton))) {
-          e.preventDefault()
-          tutorial.dismiss()
-        }
-        return
-      }
-      if (runner.game.phase === 'contract' && !tutorialDone() && !e.repeat && (k === 'e' || ((k === 'enter' || k === ' ') && !onButton))) {
-        e.preventDefault()
-        tutorial.start()
-        return
-      }
-      if (runner.keydown(e)) e.preventDefault()
-    }
-    const pointer = (e: PointerEvent) => {
-      sfx.unlock()
-      if (e.pointerType === 'touch') setTouch(true)
-      else if (e.pointerType === 'mouse') setTouch(false)
-    }
-    window.addEventListener('keydown', down)
-    window.addEventListener('keyup', runner.keyup)
-    window.addEventListener('pointerdown', pointer, true)
-    return () => {
-      window.removeEventListener('keydown', down)
-      window.removeEventListener('keyup', runner.keyup)
-      window.removeEventListener('pointerdown', pointer, true)
-    }
-  }, [runner, tutorial])
-
-  const firstTime = useMemo(() => !tutorialDone(), [tut, g.phase]) // eslint-disable-line react-hooks/exhaustive-deps
-  const reserve = useMemo(() => {
-    const sizes = new Map<string, { side: Side; px: number }>()
-    return (key: string, side: Side, px: number | null) => {
-      if (px === null) sizes.delete(key)
-      else sizes.set(key, { side, px })
-      if (!renderer) return
-      const out = { top: 0, right: 0, bottom: 0, left: 0 }
-      for (const v of sizes.values()) out[v.side] = Math.max(out[v.side], v.px)
-      renderer.insets = out
-    }
-  }, [renderer])
-
+    const c = ref.current!.getContext('2d')!
+    c.clearRect(0, 0, 52, 40)
+    sprite(c, kind, 26, 38, 2)
+  }, [kind])
+  return <canvas ref={ref} width="52" height="40" aria-hidden />
+}
+function Speaker({ app }: Props) {
   return (
-    <ReserveContext.Provider value={reserve}>
-      <main className={`game phase-${g.phase} ${touch ? 'is-touch' : 'is-desk'}`}>
-        <canvas ref={world} className="world" aria-hidden="true" />
-        <canvas
-          ref={canvas}
-          className="stage"
-          aria-label="Mule-07 ship cutaway"
-          onPointerDown={(e) => {
-            if (e.button !== 0) return
-            const rect = e.currentTarget.getBoundingClientRect()
-            renderer?.pointer(e.clientX - rect.left, e.clientY - rect.top)
-          }}
-        />
-        {g.phase !== 'contract' && (
-          <Hud
-            ui={ui}
-            muted={muted}
-            onMute={() => setMuted(sfx.toggleMute())}
-            touch={touch}
-            training={tut.active ? { objective: tut.objective, step: tut.index + 1, total: steps.length } : null}
+    <button className="speaker" aria-label={app.book.muted ? 'Unmute' : 'Mute'} onClick={app.mute}>
+      <i />
+      {app.book.muted ? '×' : '))'}
+    </button>
+  )
+}
+function Title({ app }: Props) {
+  const book = app.book
+  return (
+    <section className="home">
+      <div className="sparks" aria-hidden>
+        {Array.from({ length: 24 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: ((i * 37) % 100) + '%',
+              top: 36 + ((i * 21) % 64) + '%',
+              animationDelay: -i * 0.23 + 's',
+            }}
           />
-        )}
-        {g.phase === 'contract' && (
-          <Title
-            runner={runner}
-            touch={touch}
-            muted={muted}
-            onMute={() => setMuted(sfx.toggleMute())}
-            firstTime={firstTime}
-            onTraining={() => tutorial.start()}
-            onSkipTraining={() => tutorial.skip()}
-          />
-        )}
-        {g.phase === 'search' && <Customs ui={ui} runner={runner} touch={touch} />}
-        {g.phase === 'result' && ui.resultShown && <Ledger g={g} runner={runner} touch={touch} />}
-        {touch && mobile(g) && !tut.panel && <TouchControls g={g} runner={runner} />}
-        {tut.panel && (
-          <TutorialPanel
-            step={tut.panel}
-            index={tut.index}
-            total={steps.length}
-            touch={touch}
-            onContinue={tutorial.dismiss}
-            onSkip={() => tutorial.skip()}
-          />
-        )}
-        <p className="sr-only" role="status" aria-live="polite">
-          {g.note}
+        ))}
+      </div>
+      <div className="mast">
+        <h1>
+          BODY<span>//</span>HOP
+        </h1>
+        <div className="best">
+          PERSONAL BEST <b>{score(book.best)}</b>
+        </div>
+      </div>
+      <nav>
+        <button className="primary" onClick={() => app.start()}>
+          Play <span aria-hidden>❯❯</span>
+        </button>
+        <button onClick={() => app.show('help')}>How to play</button>
+        <button onClick={() => app.show('archive')}>Machine archive</button>
+        <button onClick={() => app.show('audio')}>Audio settings</button>
+      </nav>
+    </section>
+  )
+}
+function Menu({ app }: Props) {
+  const g = app.game,
+    b = app.book,
+    s = app.screen
+  const back = (
+    <button className="return" onClick={() => app.show(app.back)}>
+      ‹ Back
+    </button>
+  )
+  if (s === 'help')
+    return (
+      <>
+        <h2>How to play</h2>
+        <p>Escape three sectors. You run automatically. The cyan core is you.</p>
+        <dl>
+          <dt>Space · Action</dt>
+          <dd>Use your body’s ability. Hold for Drone thrust. Release to descend.</dd>
+          <dt>E · Possess</dt>
+          <dd>
+            Jump straight into the cyan target. Q or Tab cycles brackets. Click or tap a machine to pick it
+            directly.
+          </dd>
+          <dt>Read the factory</dt>
+          <dd>
+            Boost through amber. Charge armored doors. Fly or ride a pink rail over electricity. Stay low
+            under presses.
+          </dd>
+          <dt>Chain hops</dt>
+          <dd>
+            Link fresh bodies within 4.4 seconds to build speed and score. A wreck gives you one last hop.
+          </dd>
+          <dt>Esc · Pause</dt>
+          <dd>On touchscreens, use the two thumb buttons and the pause icon.</dd>
+        </dl>
+        {back}
+      </>
+    )
+  if (s === 'audio')
+    return (
+      <>
+        <h2>Audio settings</h2>
+        {(['music', 'effects'] as const).map((key) => (
+          <label key={key}>
+            {key} <b>{Math.round(b[key] * 100)}%</b>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={b[key] * 100}
+              onChange={(e) => {
+                b[key] = Number(e.target.value) / 100
+                app.changeSound()
+              }}
+            />
+          </label>
+        ))}
+        <button onClick={app.mute}>{b.muted ? 'Unmute all' : 'Mute all'}</button>
+        {back}
+      </>
+    )
+  if (s === 'archive')
+    return (
+      <>
+        <h2>Machine archive</h2>
+        <div className="history">
+          {b.seen.length}/5 linked · {b.wins}/{b.runs} escaped · Best chain {b.chain} · Fastest{' '}
+          {b.fastest ? b.fastest.toFixed(1) + 's' : '—'}
+        </div>
+        {kinds.map((k) => (
+          <article key={k}>
+            <Machine kind={k} />
+            <div>
+              <strong style={{ color: machines[k].color }}>
+                {k} / {machines[k].ability}
+              </strong>{' '}
+              {b.seen.includes(k) && <small>LINKED</small>}
+              <p>{machines[k].detail}</p>
+            </div>
+          </article>
+        ))}
+        {back}
+        {b.last > 0 && <button onClick={() => app.start(b.last)}>Replay #{seedCode(b.last)}</button>}
+      </>
+    )
+  if (s === 'pause')
+    return (
+      <>
+        <h2>Paused</h2>
+        <p>
+          {g.sector.name} · #{seedCode(g.seed)}
         </p>
-      </main>
-    </ReserveContext.Provider>
+        <button className="primary" onClick={app.pause}>
+          Resume
+        </button>
+        <button onClick={() => app.start(g.seed)}>Restart route</button>
+        <button onClick={() => app.show('audio')}>Audio settings</button>
+        <button
+          onClick={() => {
+            app.sound.stop()
+            app.show('title')
+          }}
+        >
+          Main menu
+        </button>
+      </>
+    )
+  if (s === 'select')
+    return (
+      <>
+        <small>{g.sector.name} cleared</small>
+        <h2>Choose a mod</h2>
+        <p>Next up // {sectors[g.stage + 1].name}</p>
+        {g.offers.map((m) => (
+          <button
+            className="mod"
+            key={m}
+            onClick={() => {
+              g.choose(m)
+              app.show('play')
+            }}
+          >
+            {m}
+            <span>{mods[m]}</span>
+          </button>
+        ))}
+      </>
+    )
+  return (
+    <>
+      <small>
+        Route #{seedCode(g.seed)} · {g.time.toFixed(1)}s
+      </small>
+      <h2 className={s}>{s === 'escape' ? 'Escaped' : 'Signal lost'}</h2>
+      {g.crash && <p className="cause">{g.crash}</p>}
+      <div className="total">
+        {score(g.score)}{' '}
+        <small>
+          {Math.floor(g.score) > app.previous
+            ? 'New best' + (app.previous ? ' · +' + score(g.score - app.previous) : '')
+            : 'Best · ' + score(b.best)}
+        </small>
+      </div>
+      <div className="stats">
+        {Object.entries({
+          Distance: g.distance + ' m',
+          Possessions: g.hops,
+          'Longest chain': g.longest,
+          'Peak Overclock': Math.round(g.peak) + '%',
+        }).map(([k, v]) => (
+          <div key={k}>
+            {k} <b>{v}</b>
+          </div>
+        ))}
+      </div>
+      <div className="used">
+        {[...g.seen].map((kind) => (
+          <div key={kind}>
+            <Machine kind={kind} />
+            {kind}
+          </div>
+        ))}
+      </div>
+      <button className="primary" onClick={() => app.start(g.seed)}>
+        Replay route
+      </button>
+      <button onClick={() => app.start()}>New run</button>
+      <button onClick={() => app.show('title')}>Main menu</button>
+    </>
+  )
+}
+function guide(g: Run) {
+  const p = g.player
+  if (p.dead) return g.target ? 'WRECKED  //  POSSESS NOW' : 'SIGNAL FADING'
+  if (g.stage === 0 && p.x < 770) {
+    if (p.kind === 'Runner' && p.x < 229)
+      return p.x < 172 ? 'Vault the red block' : p.ground ? 'Vault now' : ''
+    if (p.kind === 'Runner') return 'Possess the Racer'
+    if (p.kind === 'Racer')
+      return g.targets.some((b) => b.kind === 'Drone') && p.drive ? 'Hop to Drone' : 'Boost through amber'
+    if (p.kind === 'Drone') return p.x > 604 ? 'Chain to Runner' : 'Hold thrust above red gates'
+  }
+  if (
+    p.kind === 'Drone' &&
+    p.y > 90 &&
+    g.map.walls.some((o) => o.type === 'crusher' && o.x - p.x > 0 && o.x - p.x < 185)
+  )
+    return 'Dive or hop to ground'
+  if (
+    p.kind === 'Racer' &&
+    !p.drive &&
+    g.map.walls.some((o) => !o.broken && o.type === 'shutter' && o.x - p.x > 0 && o.x - p.x < 165)
+  )
+    return 'Boost through amber'
+  if (p.kind === 'Magnet' && !p.latched && rail(g, p)) return 'Latch onto pink rail'
+  if (
+    p.kind === 'Demolisher' &&
+    !p.drive &&
+    g.map.walls.some((o) => !o.broken && o.type === 'armor' && o.x > p.x && o.x - p.x < 152)
+  )
+    return 'Charge the blast door'
+  return ''
+}
+function Hud({ app }: Props) {
+  const g = app.game,
+    p = g.player,
+    d = machines[p.kind],
+    target = g.target
+  const ready =
+    p.kind === 'Drone'
+      ? p.fuel
+      : p.cool
+        ? 1 - p.cool / 1.8
+        : (p.kind === 'Runner' && !p.ground) || (p.kind === 'Magnet' && !rail(g, p))
+          ? 0
+          : 1
+  const hint = guide(g)
+  return (
+    <section className={'hud' + (p.dead ? ' danger' : '')}>
+      <header>
+        <div className="body-name" style={{ color: d.color }}>
+          {p.kind}
+          <small>{p.latched ? 'Release' : d.ability}</small>
+          <meter aria-label="Ability readiness" min={0} max={1} value={ready} />
+        </div>
+        <div className="route">
+          <small>
+            0{g.stage + 1} / {g.sector.name}
+          </small>
+          <div>
+            <i style={{ width: (g.frontier / g.map.end) * 100 + '%', background: g.sector.color }} />
+          </div>
+        </div>
+        <div className="points">
+          {score(g.score)}
+          <small>{g.chain > 1 ? '×' + g.chain + ' chain' : g.distance + ' m'}</small>
+        </div>
+        <Speaker app={app} />
+        <button className="pause" aria-label="Pause" onClick={app.pause}>
+          Ⅱ
+        </button>
+      </header>
+      <div className={'heat' + (g.heat >= 75 ? ' hot' : '')}>
+        <i style={{ width: g.heat + '%' }} />
+        Overclock {Math.floor(g.heat)}%
+      </div>
+      {hint && (
+        <div className="hint">
+          {hint}
+          {p.dead && ' · ' + g.emergency.toFixed(1)}
+        </div>
+      )}
+      <footer>
+        <button
+          className="act"
+          aria-label="Action"
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId)
+            app.press()
+          }}
+          onPointerUp={app.release}
+          onLostPointerCapture={app.release}
+          onPointerCancel={app.release}
+        >
+          <kbd>Space</kbd> {p.latched ? 'Release' : d.ability}
+          <small>Action</small>
+        </button>
+        {g.targets.length > 1 && (
+          <span>
+            <kbd>Q</kbd> Cycle
+          </span>
+        )}
+        <button className="hop" aria-label="Possess" disabled={!target} onPointerDown={app.possess}>
+          <kbd>E</kbd> Possess<small>{target?.kind ?? 'Scanning'}</small>
+        </button>
+      </footer>
+    </section>
+  )
+}
+export function App() {
+  const [app] = useState(() => new Controller())
+  const [, redraw] = useReducer((n) => n + 1, 0)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    app.publish = redraw
+    return app.attach(canvas.current!)
+  }, [app])
+  const s = app.screen
+  const home = s === 'title' || s === 'archive' || s === 'help' || (s === 'audio' && app.back === 'title')
+  return (
+    <main>
+      <canvas
+        className="game"
+        ref={canvas}
+        aria-label="BODY//HOP factory"
+        style={{ visibility: home ? 'hidden' : 'visible' }}
+      />
+      {home && <div className="cover" />}
+      {s === 'title' ? (
+        <Title app={app} />
+      ) : s === 'play' ? (
+        <Hud app={app} />
+      ) : (
+        <div className="veil">
+          <section key={s} className={'panel ' + s}>
+            <Menu app={app} />
+          </section>
+        </div>
+      )}
+    </main>
   )
 }
