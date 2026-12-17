@@ -18,6 +18,7 @@ React mounts a persistent Canvas 2D view and publishes menus and HUD readouts. T
 | app/storage.ts | Local record loading, validation and settlement |
 | render/sprites.ts | Pixel primitives and shared machine sheet |
 | render/factory.ts | Parallax layers, industrial equipment and hazards |
+| render/setpieces.ts | Sector props, finale scenes, foreground and title banner |
 | render/renderer.ts | Camera, host markers, effects and pointer picking |
 | audio/sound.ts | Audio activation, music, filters, effects and mixing |
 | tests/driver.ts | Route driver shared by the simulation suite and browser checks. Its throwing option arms every body it leaves |

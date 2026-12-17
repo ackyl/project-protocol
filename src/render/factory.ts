@@ -131,6 +131,11 @@ export function factory(c: Ctx, cam: number, ground: number, stage: number, t: n
     c.fillText('0' + (stage + 1), x + 13, ground - 98)
     for (let i = 0; i < 3; i++) box(c, x + 49 + i * 6, ground - 157, 4, 5, steel)
   }
+}
+// The near fog, guard rail and service deck sit in front of the set pieces.
+export function deck(c: Ctx, cam: number, ground: number, stage: number) {
+  const { width: w, height: h } = c.canvas
+  const accent = [orange, '#ffb649', red][stage]
   const fog = c.createLinearGradient(0, ground - 199, 0, ground)
   fog.addColorStop(0, '#08142424')
   fog.addColorStop(1, '#040916ed')

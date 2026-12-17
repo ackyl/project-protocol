@@ -1,7 +1,8 @@
 import { machines, type Body } from '../game/content'
 import type { Effect, Run } from '../game/simulation'
-import { box, cyan, disk, ink, line, orange, red, sprite, white, type Ctx } from './sprites'
-import { factory, obstacle } from './factory'
+import { box, cyan, disk, ink, line, orange, red, shards, sprite, white, type Ctx } from './sprites'
+import { banner, finale, foreground, props } from './setpieces'
+import { deck, factory, obstacle } from './factory'
 import { securityArt } from './security'
 type Burst = Effect & { age: number }
 type Callout = { text: string; points: number; x: number; y: number; age: number; hot: boolean }
@@ -13,6 +14,9 @@ export class Renderer {
   callouts: Callout[] = []
   trail: { b: Body; x: number; y: number; frame: number }[] = []
   stage = -1
+  // Seconds since the last sector or finale title, and the ease into a finale.
+  private title = 9
+  private closing = 0
   reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   constructor(public canvas: HTMLCanvasElement) {
     this.c = canvas.getContext('2d', { alpha: false })!
@@ -69,6 +73,8 @@ export class Renderer {
       this.bursts = []
       this.callouts = []
       this.trail = []
+      this.title = 0
+      this.closing = 0
     }
     this.cam = Math.max(p.x - w * 0.58, this.cam + (aim - this.cam) * (1 - Math.exp(-delta * 27)))
     this.floor = Math.round(
@@ -84,6 +90,14 @@ export class Renderer {
     if (shock && !this.reduced)
       c.translate(Math.round(Math.sin(shock.age * 87) * 2), Math.round(Math.cos(shock.age * 63) * 2))
     factory(c, cam, floor, g.stage, t)
+    const ending = g.frontier >= g.map.finale
+    if (ending && !this.closing) this.title = 0
+    if (ending) this.closing = Math.min(1, this.closing + delta * 0.9 + 0.0001)
+    props(c, cam, floor, g.stage, t)
+    // The convoy drives on the near side of the fog. The other two stay behind it.
+    if (ending && g.stage !== 1) finale(c, g, cam, floor, t, this.closing, this.reduced)
+    deck(c, cam, floor, g.stage)
+    if (ending && g.stage === 1) finale(c, g, cam, floor, t, this.closing, this.reduced)
     for (const o of g.map.walls) obstacle(c, o, cam, floor, t)
     const goal = Math.round(g.map.end - cam)
     if (goal < w) {
@@ -228,6 +242,7 @@ export class Renderer {
           box(c, x + Math.cos(a) * r, y + Math.sin(a) * r * (big ? 1 : 0.6), big ? 5 : 3, big ? 5 : 2, tone)
         }
       }
+      if (e.cue === 'wreck' && e.kind) shards(c, e.kind, x, y, e.age, floor)
       const impact = e.cue === 'smash' || e.cue === 'wreck' || e.cue === 'blast'
       const color = impact ? orange : cyan
       const age = e.age
@@ -256,6 +271,16 @@ export class Renderer {
       c.globalAlpha = 1
     }
     this.callouts = this.callouts.filter((e) => e.age < 0.93)
+    foreground(c, cam, floor)
+    this.title += delta
+    if (this.title < 2)
+      banner(
+        c,
+        this.title,
+        ending ? g.sector.finale : g.sector.name,
+        ending ? 'FINAL STRETCH' : 'SECTOR 0' + (g.stage + 1),
+        g.sector.color,
+      )
     c.restore()
   }
 }

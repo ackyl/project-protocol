@@ -29,6 +29,7 @@ export type Effect = {
   from?: { x: number; y: number }
   text?: string
   points?: number
+  kind?: Kind
 }
 export class Run {
   phase: 'play' | 'select' | 'escape' | 'fail' = 'play'
@@ -103,7 +104,7 @@ export class Run {
     return Math.round((this.completed + this.frontier) / 10)
   }
   emit(cue: Cue, b: Body, from?: Body) {
-    this.events.push({ cue, x: b.x, y: b.y + 13, from: from && { x: from.x, y: from.y + 13 } })
+    this.events.push({ cue, x: b.x, y: b.y + 13, from: from && { x: from.x, y: from.y + 13 }, kind: b.kind })
   }
   // Emit a cue with a labelled award for the renderer to print in the world.
   award(cue: Cue, b: Body, text: string, points: number) {

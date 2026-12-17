@@ -1,6 +1,6 @@
 # BODY//HOP action sprint
 
-Current work — 07. Art and audio.
+Current work — 08. Balance and QA.
 
 ## Baseline at 38a2ea1
 
@@ -45,3 +45,9 @@ Added a Runner slam, Magnet pulse, ramps, fuel tanks, armed chassis and an escal
 ## 06 · Pair fourteen mods in five families with nine sector contracts
 
 Doubled the mod pool with changes to how abandoned bodies, hops and Overclock behave. Every card now carries the next sector's contract, and fulfilling one grants a second pick. Goals came from sector tallies over 128 seeds. The reference line meets Demolition in 46%, 11% and 31% of sectors while the throwing line meets it in 100%, 91% and 61%. Thief needs a hijack and neither line attempts one. Both lines still cleared 256 of 256. Preview checks at 1280×720 and 667×375 touch covered the cards, bonus pick and contract line. Typecheck, 34 tests and build passed.
+
+
+
+## 07 · Stage the three finales and lock layered percussion to the track
+
+Added sector props, finale scenes, a title banner, a foreground layer, sprite shards and positional audio with a limiter. The first banner covered the Drone lane, so it now sits above it. Sixteen-second offline renders of the opening and the first finale peaked at 0.69 and 0.79 with no clipped samples, and 0.79 with both sliders at full. Nobody has listened to the new layers through speakers. Drawing a 580×326 frame took 2.6 to 4.1 ms across all sectors and finales in desktop Chromium. Typecheck, 34 tests and build passed.

@@ -12,4 +12,8 @@ The renderer assembles an eight-frame sprite sheet once from authored pixel rows
 
 The title illustration and distant factory panorama are original generated artwork in public/escape.png and public/foundry.png. The renderer samples the panorama into a cached pixel layer. Tanks, hanging cables, cooling fans, deck rails and moving equipment scroll at separate speeds. Transport adds a train behind the play surface. Security adds scanning lights. Hazard colors stay consistent across sector lighting changes.
 
-A handoff draws short branching arcs between endpoints. Speed extends exhaust and streaks. Impacts kick out fragments while the world keeps moving. Reduced-motion settings suppress screen shake, title embers, speed streaks and afterimages. Electrical arcs, hazard animation and hit feedback stay visible.
+Each sector has working props behind the deck. Assembly has welding arms, Transport has container stacks and Security has ceiling turrets and alert monitors. The finales change the scene. Line collapse pours molten metal and drops girders, Convoy raid adds haulers and a gunship searchlight, and Full lockdown closes blast shutters under red strobes. Dark pipework passes in front of the play surface, clear of every lane. Sector and finale titles appear for two seconds between the HUD and the highest flight lane.
+
+Orange means a live abandoned body or a payback. Awards print where they were earned and merge when one blast pays several times. A wrecked machine breaks into pieces of its own sprite.
+
+A handoff draws short branching arcs between endpoints. Speed extends exhaust and streaks. Impacts kick out fragments while the world keeps moving. Reduced-motion settings suppress screen shake, title embers, speed streaks, afterimages and the lockdown strobe. Electrical arcs, hazard animation and hit feedback stay visible.

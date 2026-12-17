@@ -213,6 +213,18 @@ kinds.forEach((kind, row) => {
     brush.restore()
   }
 })
+// Throw a machine's own pixels outward as rigid 7 px pieces.
+export function shards(c: Ctx, k: Kind, x: number, y: number, age: number, floor: number) {
+  const row = kinds.indexOf(k) * 40
+  for (let i = 0; i < 30; i++) {
+    const u = (i % 6) * 8 + 2,
+      v = Math.floor(i / 6) * 8
+    const side = u - 23 + ((i * 13) % 11)
+    const px = x + u - 26 + side * age * 5 + age * 90
+    const py = y + v - 26 - age * (90 + ((i * 29) % 110)) + age * age * 420
+    c.drawImage(sheet, u, row + v, 7, 7, Math.round(px), Math.round(Math.min(py, floor - 6)), 7, 7)
+  }
+}
 export function sprite(c: Ctx, k: Kind, x: number, y: number, frame: number) {
   c.drawImage(
     sheet,

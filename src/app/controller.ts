@@ -162,8 +162,7 @@ export class Controller {
           this.bank -= dt
         }
         for (const event of g.events) {
-          this.sound.cue(event.cue)
-
+          this.sound.cue(event, g)
           if (event.cue === 'hop') {
             for (const k of g.seen)
               if (!this.book.seen.includes(k)) {

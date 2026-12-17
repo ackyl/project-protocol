@@ -1,4 +1,4 @@
-import type { Cue, Run } from '../game/simulation'
+import type { Cue, Effect, Run } from '../game/simulation'
 import type { RecordBook } from '../app/storage'
 const tones: Record<Cue, [number, number, number, number]> = {
   alarm: [870, 480, 0.23, 0.1],
@@ -23,16 +23,21 @@ const tones: Record<Cue, [number, number, number, number]> = {
   payback: [523, 1046, 0.22, 0.13],
   contract: [440, 1760, 0.5, 0.16],
 }
+// The 96 s loop holds exactly 256 beats, so layers can count from its start.
+const step = 60 / 160 / 4
+const scale = [0, 2, 4, 7, 9, 12]
 export class Sound {
   context?: AudioContext
   private filter?: BiquadFilterNode
   private music?: GainNode
   private effects?: GainNode
+  private duck?: GainNode
+  private riser = -1
   private source?: AudioBufferSourceNode
   private loading?: Promise<AudioBuffer>
   private noise?: AudioBuffer
   private playing = false
-  private pulse = -1
+  private next = 0
   private downbeat = 0
   constructor(private book: RecordBook) {}
   unlock() {
@@ -44,8 +49,16 @@ export class Sound {
       this.filter = ctx.createBiquadFilter()
       this.filter.type = 'lowpass'
       this.filter.frequency.value = 13200
-      this.filter.connect(this.music).connect(ctx.destination)
-      this.effects.connect(ctx.destination)
+      const master = ctx.createDynamicsCompressor()
+      master.threshold.value = -9
+      master.knee.value = 6
+      master.ratio.value = 14
+      master.attack.value = 0.002
+      master.release.value = 0.12
+      master.connect(ctx.destination)
+      this.duck = ctx.createGain()
+      this.filter.connect(this.duck).connect(this.music).connect(master)
+      this.effects.connect(master)
       this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
       const data = this.noise.getChannelData(0)
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
@@ -64,7 +77,8 @@ export class Sound {
     const ctx = this.context
     if (!ctx) return
     this.playing = true
-    this.pulse = -1
+    this.next = 0
+    this.riser = -1
     try {
       this.loading ??= fetch('/drive.mp3')
         .then((r) => r.arrayBuffer())
@@ -98,34 +112,94 @@ export class Sound {
       ctx.currentTime,
       0.07,
     )
-    const beat = Math.floor(((ctx.currentTime - this.downbeat) * 160) / 30)
-    if (this.pulse !== beat && g.heat >= 75) this.hiss(0.046, 0.068, 6500)
-    this.pulse = beat
+    // Queue sixteenths slightly ahead so a slow frame cannot smear the rhythm.
+    const now = (ctx.currentTime - this.downbeat) / step
+    if (this.next < now) this.next = Math.ceil(now)
+    for (; this.next < now + 0.12 / step; this.next++)
+      this.layer(g, this.next % 16, this.downbeat + this.next * step)
+    if (g.frontier > g.map.end - 800 && this.riser !== g.stage) {
+      this.riser = g.stage
+      this.sweep(2.6)
+    }
   }
-  private hiss(duration: number, volume: number, freq: number) {
+  private layer(g: Run, n: number, at: number) {
+    if (g.player.dead) return
+    const final = g.frontier >= g.map.finale
+    if (g.heat >= 75 && n % 2 === 0) this.hiss(0.046, 0.068, 6500, at)
+    else if (g.heat >= 25 && n % 4 === 2) this.hiss(0.04, 0.045, 7800, at)
+    if (g.heat >= 50 && n % 2 === 1) this.hiss(0.02, 0.022, 9200, at)
+    if (!final) return
+    if (n % 4 === 0) this.thump(at, 0.34)
+    if (n === 14) this.thump(at, 0.2)
+    if (n % 8 === 4) this.hiss(0.11, 0.12, 1900, at)
+  }
+  private thump(at: number, volume: number) {
     const ctx = this.context!
+    const osc = ctx.createOscillator(),
+      env = ctx.createGain()
+    osc.frequency.setValueAtTime(142, at)
+    osc.frequency.exponentialRampToValueAtTime(43, at + 0.09)
+    env.gain.setValueAtTime(volume, at)
+    env.gain.exponentialRampToValueAtTime(0.0001, at + 0.16)
+    osc.connect(env).connect(this.music!)
+    osc.start(at)
+    osc.stop(at + 0.17)
+  }
+  // Filtered noise that opens up toward a sector exit.
+  private sweep(length: number) {
+    const ctx = this.context!
+    const src = ctx.createBufferSource(),
+      filter = ctx.createBiquadFilter(),
+      env = ctx.createGain()
+    src.buffer = this.noise!
+    src.loop = true
+    filter.type = 'bandpass'
+    filter.Q.value = 2.5
+    filter.frequency.setValueAtTime(280, ctx.currentTime)
+    filter.frequency.exponentialRampToValueAtTime(6800, ctx.currentTime + length)
+    env.gain.setValueAtTime(0.001, ctx.currentTime)
+    env.gain.exponentialRampToValueAtTime(0.24, ctx.currentTime + length * 0.92)
+    env.gain.linearRampToValueAtTime(0, ctx.currentTime + length)
+    src.connect(filter).connect(env).connect(this.music!)
+    src.start()
+    src.stop(ctx.currentTime + length)
+  }
+  private hiss(duration: number, volume: number, freq: number, at?: number, out: AudioNode = this.effects!) {
+    const ctx = this.context!
+    const t = at ?? ctx.currentTime
     const src = ctx.createBufferSource(),
       filter = ctx.createBiquadFilter(),
       env = ctx.createGain()
     src.buffer = this.noise!
     filter.type = 'bandpass'
     filter.frequency.value = freq
-    src.connect(filter).connect(env).connect(this.effects!)
-    env.gain.value = volume
-    env.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration)
-    src.start()
-    src.stop(ctx.currentTime + duration)
+    src.connect(filter).connect(env).connect(out)
+    env.gain.setValueAtTime(volume, t)
+    env.gain.exponentialRampToValueAtTime(0.0001, t + duration)
+    // A random offset keeps repeated hits from sounding like copies.
+    src.start(t, Math.random() * 0.5)
+    src.stop(t + duration)
   }
-  cue(key: Cue) {
+  cue({ cue: key, x }: Effect, g: Run) {
     const ctx = this.context
     if (!ctx || this.book.muted) return
     const [from, to, length, amp] = tones[key]
+    const lift = key === 'payback' ? 2 ** (scale[Math.min(5, Math.max(0, g.streak - 1))] / 12) : 1
+    const out = ctx.createStereoPanner()
+    out.pan.value = Math.max(-0.75, Math.min(0.75, (x - g.player.x) / 340))
+    out.connect(this.effects!)
+    if (key === 'blast' || key === 'wreck') {
+      const { gain } = this.duck!
+      gain.cancelScheduledValues(ctx.currentTime)
+      gain.setValueAtTime(0.38, ctx.currentTime)
+      gain.linearRampToValueAtTime(1, ctx.currentTime + 0.4)
+    }
     if (key === 'hop') {
-      this.hiss(0.06, 0.36, 5900)
-      this.hiss(0.16, 0.32, 180)
+      this.hiss(0.06, 0.36, 5900, undefined, out)
+      this.hiss(0.16, 0.32, 180, undefined, out)
     }
     const heavy = key === 'wreck' || key === 'smash' || key === 'Demolisher' || key === 'blast'
-    this.hiss(length, heavy ? 0.69 : 0.19, heavy ? 580 : 3100)
+    this.hiss(length, heavy ? 0.69 : 0.19, heavy ? 580 : 3100, undefined, out)
     const voices =
       key === 'escape' || key === 'contract'
         ? [1, 1.25, 1.5, 2]
@@ -137,12 +211,12 @@ export class Sound {
         env = ctx.createGain()
       const t = ctx.currentTime + i * (key === 'escape' ? 0.14 : key === 'contract' ? 0.08 : 0.038)
       osc.type = heavy ? 'sine' : i ? 'square' : 'triangle'
-      osc.frequency.setValueAtTime(from * ratio, t)
-      osc.frequency.exponentialRampToValueAtTime(to * ratio, t + length * 0.74)
+      osc.frequency.setValueAtTime(from * ratio * lift, t)
+      osc.frequency.exponentialRampToValueAtTime(to * ratio * lift, t + length * 0.74)
       env.gain.setValueAtTime(0.0001, t)
       env.gain.exponentialRampToValueAtTime(amp / (1 + i * 2), t + 0.006)
       env.gain.exponentialRampToValueAtTime(0.0001, t + length)
-      osc.connect(env).connect(this.effects!)
+      osc.connect(env).connect(out)
       osc.start(t)
       osc.stop(t + length)
     })
