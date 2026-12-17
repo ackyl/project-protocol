@@ -12,9 +12,11 @@ The high route avoids the deck and exposes the player to overhead presses. The l
 
 | Sector | What the player learns | Generated encounters |
 | --- | --- | --- |
-| Assembly Line | Opening vault, boost, transfer, electrical gate, then single hazards and rail routes | 5 after the fixed opening |
-| Transport Network | Choose a low or high line around presses, vehicles, belts and live gates | 8 from 10 patterns |
-| Security Perimeter | Link bodies across paired hazards with shorter approaches | 10 from 12 patterns |
+| Assembly Line | Opening vault, boost, transfer, electrical gate, then single hazards and rail routes | 23 including Line collapse |
+| Transport Network | Choose a low or high line around presses, vehicles, belts and live gates | 28 including Convoy raid |
+| Security Perimeter | Link bodies across paired hazards with shorter approaches | 32 including Full lockdown |
+
+Shuffled waves avoid repeating a pattern within four draws. Three fixed finales concentrate the sector's signature mechanics. A collapsing production line ends in paired presses and blast doors. The convoy strings moving hosts together under Interceptor pressure. Lockdown doubles up security locks on the final five obstacles.
 
 Each sector starts with a Runner. The exit pauses the run for a choice of one of three mods. Two choices carry through the final sector. The score, chain and Overclock carry between sectors. The last exit completes the escape. A failed run shows the impact that ended it and a countermeasure.
 

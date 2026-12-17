@@ -303,7 +303,7 @@ function Hud({ app }: Props) {
         </div>
         <div className="route">
           <small>
-            0{g.stage + 1} / {g.sector.name}
+            0{g.stage + 1} / {g.frontier >= g.map.finale ? g.sector.finale : g.sector.name}
           </small>
           <div>
             <i style={{ width: (g.frontier / g.map.end) * 100 + '%', background: g.sector.color }} />

@@ -113,10 +113,26 @@ function drive(g: Run) {
       relay: 'Drone',
       split: 'Magnet',
       underpass: 'Drone',
+      kiln: 'Demolisher',
+      foundry: 'Demolisher',
+      rivets: 'Racer',
+      spill: 'Magnet',
+      gantry: 'Drone',
+      collapse: 'Demolisher',
+      slipstream: 'Racer',
+      skyway: 'Drone',
+      overtake: 'Racer',
+      freight: 'Demolisher',
+      bypassLift: 'Magnet',
+      toll: 'Racer',
+      squeeze: 'Demolisher',
+      blackout: 'Magnet',
+      decoy: 'Drone',
+      lockdown: 'Demolisher',
     } as const
   )[name]
   const machine = g.targets.find(
-    (b) => !b.lock && !b.used && b.kind === target && Math.abs(anchor - b.x) < 170,
+    (b) => !b.lock && !b.used && b.kind === target && anchor - b.x > 20 && anchor - b.x < 175,
   )
   if (machine) {
     g.hop(machine)
@@ -155,7 +171,7 @@ it('clears every encounter in 64 complete generated runs without losing a body',
     expect(g.phase).toBe('escape')
     expect(g.mods).toHaveLength(2)
   }
-  expect(covered.size).toBe(13)
+  expect(covered.size).toBe(29)
 })
 it('allows an intact body to be reused without farming chain points', () => {
   const g = new Run(2)

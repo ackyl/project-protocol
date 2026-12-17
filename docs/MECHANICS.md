@@ -2,7 +2,7 @@
 
 ## Possession
 
-The simulation uses 60 steps per second. Position is measured in logical pixels with height above the deck positive. Ten horizontal pixels count as one displayed metre. All three sectors together cover roughly 1,170 m.
+The simulation uses 60 steps per second. Position is measured in logical pixels with height above the deck positive. Ten horizontal pixels count as one displayed metre. All three sectors together cover roughly 4,100 m.
 
 A destination must be intact, clear of solid obstacles and within 44 pixels behind or 248 ahead. Height does not restrict transfers. A wreck adds 22 forward pixels during a 1.35 s rescue window. Movement freezes in that window. Missing the rescue ends the run.
 

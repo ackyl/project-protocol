@@ -125,11 +125,227 @@ export const chunks = {
       ['gate', 78],
     ],
   },
+  kiln: {
+    wall: 'shutter',
+    hosts: [
+      ['Demolisher', -149],
+      ['Drone', -61, 110],
+    ],
+    parts: [
+      ['armor', 64],
+      ['belt', -38],
+    ],
+  },
+  foundry: {
+    wall: 'block',
+    hosts: [
+      ['Runner', -130],
+      ['Demolisher', -82],
+    ],
+    parts: [
+      ['block', 58],
+      ['lift', 92],
+    ],
+  },
+  rivets: {
+    wall: 'shutter',
+    hosts: [
+      ['Racer', -149, 0, true],
+      ['Runner', 67],
+    ],
+    parts: [
+      ['shutter', 76],
+      ['belt', -30],
+    ],
+  },
+  spill: {
+    wall: 'gate',
+    hosts: [
+      ['Drone', -146, 96, true],
+      ['Magnet', -101],
+    ],
+    parts: [
+      ['rail', -5],
+      ['gate', 98],
+    ],
+  },
+  gantry: {
+    wall: 'armor',
+    hosts: [
+      ['Drone', -118, 119],
+      ['Demolisher', -71],
+    ],
+    parts: [
+      ['lift', -54],
+      ['block', 86],
+    ],
+  },
+  collapse: {
+    wall: 'crusher',
+    hosts: [
+      ['Demolisher', -132],
+      ['Racer', 82],
+    ],
+    parts: [
+      ['block', -57],
+      ['armor', 80],
+    ],
+  },
+  slipstream: {
+    wall: 'shutter',
+    hosts: [
+      ['Racer', -159, 0, true],
+      ['Drone', -73, 100, true],
+    ],
+    parts: [
+      ['crusher', 85],
+      ['belt', 89],
+    ],
+  },
+  skyway: {
+    wall: 'gate',
+    hosts: [
+      ['Drone', -148, 106, true],
+      ['Drone', 48, 124, true],
+    ],
+    parts: [
+      ['armor', -61],
+      ['gate', 109],
+    ],
+  },
+  overtake: {
+    wall: 'crusher',
+    hosts: [
+      ['Racer', -148, 0, true],
+      ['Racer', 72, 0, true],
+    ],
+    parts: [
+      ['crusher', 96],
+      ['belt', -54],
+    ],
+  },
+  freight: {
+    wall: 'armor',
+    hosts: [
+      ['Demolisher', -145],
+      ['Drone', -75, 107, true],
+    ],
+    parts: [
+      ['shutter', -68],
+      ['crusher', 94],
+    ],
+  },
+  bypassLift: {
+    wall: 'gate',
+    hosts: [
+      ['Magnet', -148],
+      ['Drone', -42, 110],
+    ],
+    parts: [
+      ['rail', -22],
+      ['lift', 64],
+      ['armor', 82],
+    ],
+  },
+  toll: {
+    wall: 'shutter',
+    hosts: [
+      ['Racer', -145, 0, true],
+      ['Drone', -68, 102],
+      ['Runner', 111],
+    ],
+    parts: [
+      ['shutter', -32],
+      ['shutter', 48],
+      ['belt', 18],
+    ],
+  },
+  squeeze: {
+    wall: 'crusher',
+    hosts: [
+      ['Demolisher', -148],
+      ['Racer', -88],
+    ],
+    parts: [
+      ['armor', -47],
+      ['armor', 68],
+    ],
+  },
+  blackout: {
+    wall: 'gate',
+    hosts: [
+      ['Magnet', -123],
+      ['Drone', -76, 94],
+    ],
+    parts: [
+      ['armor', -44],
+      ['rail', 4],
+      ['armor', 95],
+    ],
+  },
+  decoy: {
+    wall: 'armor',
+    hosts: [
+      ['Racer', -159],
+      ['Drone', -74, 110],
+      ['Magnet', 41],
+    ],
+    parts: [
+      ['shutter', -40],
+      ['rail', 89],
+      ['gate', 94],
+    ],
+  },
+  lockdown: {
+    wall: 'armor',
+    hosts: [
+      ['Demolisher', -145],
+      ['Magnet', -95],
+      ['Drone', 56, 109],
+    ],
+    parts: [
+      ['rail', -16],
+      ['armor', 82],
+      ['shutter', -51],
+    ],
+  },
 } satisfies Record<string, Chunk>
 type Name = keyof typeof chunks
 const pools: Name[][] = [
-  ['breaker', 'bridge', 'lift', 'press', 'express'],
-  ['express', 'launch', 'press', 'bypass', 'arc', 'breaker', 'tunnel', 'lift', 'underpass', 'bridge'],
+  [
+    'breaker',
+    'bridge',
+    'lift',
+    'press',
+    'express',
+    'launch',
+    'kiln',
+    'foundry',
+    'rivets',
+    'spill',
+    'gantry',
+    'breach',
+    'collapse',
+    'bypass',
+  ],
+  [
+    'express',
+    'launch',
+    'bypass',
+    'arc',
+    'tunnel',
+    'lift',
+    'underpass',
+    'slipstream',
+    'skyway',
+    'overtake',
+    'freight',
+    'bypassLift',
+    'toll',
+    'rivets',
+    'spill',
+    'press',
+  ],
   [
     'relay',
     'arc',
@@ -140,11 +356,39 @@ const pools: Name[][] = [
     'express',
     'lift',
     'bridge',
-    'press',
     'underpass',
     'split',
+    'squeeze',
+    'blackout',
+    'decoy',
+    'lockdown',
+    'skyway',
+    'toll',
+    'gantry',
+    'collapse',
+    'freight',
   ],
 ]
+const finales: Name[][] = [
+  ['foundry', 'kiln', 'collapse'],
+  ['overtake', 'skyway', 'slipstream', 'toll'],
+  ['squeeze', 'relay', 'blackout', 'decoy', 'lockdown'],
+]
+function sequence(seed: number, stage: number) {
+  const end = finales[stage]
+  const order: Name[] = []
+  const length = sectors[stage].count - end.length
+  while (order.length < length) {
+    const wave = shuffle(pools[stage], seed + stage * 9277 + order.length * 731)
+    for (const pattern of wave) {
+      if (order.slice(-4).includes(pattern)) continue
+      if (order.length >= length - 2 && pattern === end[0]) continue
+      order.push(pattern)
+      if (order.length === length) break
+    }
+  }
+  return order.concat(end)
+}
 export function shuffle<T>(items: T[], seed: number) {
   const copy = items.slice()
   for (let i = copy.length - 1; i > 0; i--) {
@@ -172,12 +416,15 @@ export function course(seed: number, stage: number) {
     bodies.push(body('Racer', 237, 0, true), body('Drone', 453, 104), body('Runner', 761))
   }
   const sector = sectors[stage]
-  const order = shuffle(pools[stage], seed + stage * 9277).slice(0, sector.count)
+  const order = sequence(seed, stage)
   let x = stage ? 416 : 1110
   const deployments: Deployment[] = []
   for (const [index, name] of order.entries()) {
-    const threat = patrol(stage, index, x)
+    const final = index >= order.length - finales[stage].length
+    const threat = patrol(stage, index, x, final)
     if (threat) deployments.push(threat)
+    if (final && stage === 2)
+      deployments.push({ at: x - 345, type: threat?.type === 'Hunter' ? 'Enforcer' : 'Hunter' })
     const chunk: Chunk = chunks[name]
     walls.push(object(chunk.wall, x))
     for (const [type, offset] of chunk.parts ?? []) walls.push(object(type, x + offset))
@@ -187,5 +434,12 @@ export function course(seed: number, stage: number) {
     }
     x += sector.gap
   }
-  return { deployments, walls: walls.sort((a, b) => a.x - b.x), bodies, end: x - sector.gap + 300, order }
+  return {
+    finale: x - sector.gap * finales[stage].length - 350,
+    deployments,
+    walls: walls.sort((a, b) => a.x - b.x),
+    bodies,
+    end: x - sector.gap + 300,
+    order,
+  }
 }

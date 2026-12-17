@@ -29,6 +29,6 @@ The run publishes effects that the controller drains into sound and short-lived 
 ## Extension points
 
 - Add a machine to the typed definitions, its action and physical interactions, sprite row and cue. Add a host slot to at least one encounter and cover its input and failure cases.
-- Define each pattern relative to its primary wall. The builder shuffles sector pools and shifts the hosts together by at most nine pixels. Add a conservative solution to the run driver in src/tests/run.test.ts and check its approach at the speed cap.
+- Define each pattern relative to its primary wall. The builder shuffles sector pools in waves, appends a fixed finale and shifts the hosts together by at most nine pixels. Add a conservative solution to the run driver in src/tests/run.test.ts and check its approach at the speed cap.
 - New mods need a description and a rule at the point where their effect applies. The offer builder filters owned mods. A future unlock system could filter these pools before shuffling.
 - The music source feeds a low-pass filter and a separate music gain. Additional synchronized material can share its AudioContext start time. Effects have their own gain.

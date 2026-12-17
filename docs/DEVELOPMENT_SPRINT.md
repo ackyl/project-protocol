@@ -1,6 +1,6 @@
 # BODY//HOP action sprint
 
-Current work — 04. Add alternate encounters, sector finales and longer escape routes.
+Current work — 05. Expand traversal and make abandoned-body impacts pay off.
 
 ## Baseline at 38a2ea1
 
@@ -27,3 +27,9 @@ On 64 identical seeds, baseline mean speed was 179 px/s with 42.40 s runs. Raisi
 ## 03 · Add five security threats with chassis locks, ramming and hijacks
 
 Pursuit, Interceptor and Enforcer can be hijacked. Hunters punish staying in one body. Jammers suppress rear reuse without removing the forward path. The pressure schedule escalates by sector. Chrome preview touch play stole the first pursuer during its dive. Added lock, decoy, ramming and interference checks. All 14 tests, typecheck and build passed.
+
+
+
+## 04 · Build 16 new encounters and three pursuit finales into 4 km escape routes
+
+83 chunks per escape. All 64 reference seeds and a separate 64-run alternate strategy cleared. A normal-speed automated Chrome run using keyboard events and live decision data escaped route 18554D in 93.8 simulation seconds, 89 hops, 1,078,644 points. Typecheck, 14 tests and build passed. In a 32-run sample, the reference line stayed hot for 92 of 94 seconds and scored zero decoy kills. Address trap opportunities in 05 and Overclock saturation in 08.

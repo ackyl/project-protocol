@@ -45,9 +45,9 @@ export const kinds = Object.keys(machines) as Kind[]
 export const limit = 332
 export const dt = 1 / 60
 export const sectors = [
-  { name: 'Assembly Line', color: '#36faff', speed: 0, gap: 510, count: 5 },
-  { name: 'Transport Network', color: '#ff9344', speed: 12, gap: 478, count: 8 },
-  { name: 'Security Perimeter', color: '#ff4566', speed: 22, gap: 452, count: 10 },
+  { name: 'Assembly Line', color: '#36faff', speed: 0, gap: 510, count: 23, finale: 'Line collapse' },
+  { name: 'Transport Network', color: '#ff9344', speed: 12, gap: 478, count: 28, finale: 'Convoy raid' },
+  { name: 'Security Perimeter', color: '#ff4566', speed: 22, gap: 452, count: 32, finale: 'Full lockdown' },
 ]
 export const mods = {
   Relay: 'Reach machines 42 pixels farther away.',

@@ -17,10 +17,10 @@ const squads: Unit[][] = [
   ['Interceptor', 'Pursuit', 'Hunter'],
   ['Enforcer', 'Jammer', 'Interceptor', 'Hunter', 'Pursuit'],
 ]
-export function patrol(stage: number, index: number, anchor: number): Deployment | undefined {
-  if (!stage && index % 2) return
+export function patrol(stage: number, index: number, anchor: number, final = false): Deployment | undefined {
+  if (!final && (!stage ? index % 2 === 1 : stage === 1 && index % 4 === 2)) return
   const roster = squads[stage]
-  return { at: anchor - 359, type: roster[index % roster.length] }
+  return { at: anchor - 359, type: final && stage === 1 ? 'Interceptor' : roster[index % roster.length] }
 }
 export function deploy(g: Run, type: Unit) {
   const p = g.player,

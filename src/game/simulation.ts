@@ -151,6 +151,9 @@ export class Run {
         }
       }
     }
+    // Retain a trailing window for decoys and security. Static geometry
+    // behind that window cannot be reached through backward hops.
+    while (this.map.walls.length && this.map.walls[0].x < p.x - 610) this.map.walls.shift()
     this.map.bodies = this.map.bodies.filter((b) => b === p || (!b.dead && b.x > p.x - 380))
     if (this.selected && !this.targets.includes(this.selected)) this.selected = undefined
     this.score += Math.max(0, p.x - this.frontier) * (1 + this.heat / 50)
