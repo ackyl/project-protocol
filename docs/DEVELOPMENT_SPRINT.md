@@ -1,6 +1,6 @@
 # BODY//HOP action sprint
 
-Current work — 09. Targeted polish.
+Current work — 10. Reasons to replay.
 
 ## Baseline at 38a2ea1
 
@@ -8,7 +8,7 @@ Normal-speed Chrome opening with keyboard input. Runner starts at 96 px/s and cr
 
 ## Sequence
 
-01 landscape • 02 velocity • 03 pursuit • 04 encounters and pacing • 05 bodies • 06 builds and contracts • 07 art and audio • 08 balance and QA • 09 targeted polish. Entries below record completed work. Unlisted later chunks are pending. Test screens are browser emulations on Windows. Physical devices and perceived difficulty need human review.
+01 landscape • 02 velocity • 03 pursuit • 04 encounters and pacing • 05 bodies • 06 builds and contracts • 07 art and audio • 08 balance and QA • 09 targeted polish • 10 reasons to replay. Entries below record completed work. Unlisted later chunks are pending. Test screens are browser emulations on Windows. Physical devices and perceived difficulty need human review.
 
 
 
@@ -73,3 +73,9 @@ The scripted lines now spend 21% and 29% of a run above 75, down from 98%, and t
 ## 09a · Add one-key replays, gamepad play, daily routes and shared links
 
 R replays, N starts a new route and 1 to 3 pick a mod, with a short guard against keys mashed during a crash. The HUD shows time left on the chain and the payback streak. The first five runs get hints about throwing bodies. Results use two columns on wide screens because the longer sheet had started to scroll at 720p. Keyboard shortcuts, daily start and a mocked standard gamepad were exercised on the production preview. No physical controller or phone vibration was tested. Typecheck, 41 tests and build passed.
+
+
+
+## 09b · Copy repeating scenery from painted tiles
+
+Foundry blocks, pillars and deck plates are painted once per sector and then copied. On the same three frames, drawing fell from 1.5, 1.7 and 2.0 ms to 1.1, 0.9 and 1.0 ms. A pixel comparison found at most 0.7% of pixels changed, at the top edge of the pillars and in the antialiasing of their numbers. Checked at 1280×720 and 667×375. Typecheck, 41 tests and build passed.

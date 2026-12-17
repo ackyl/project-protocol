@@ -28,6 +28,93 @@ function stripes(c: Ctx, x: number, y: number, w: number, color: string) {
   box(c, x, y, w, 5, ink)
   for (let j = 0; j < w - 6; j += 8) line(c, x + j, y + 3, x + j + 3, y, color, 2)
 }
+function foundry(c: Ctx, x: number, ground: number, accent: string) {
+  const y = ground - 106
+  box(c, x, y, 111, 145, dark)
+  for (let i = 0; i < 3; i++) {
+    const u = x + 5 + i * 35
+    girder(c, u, y - 16 - 12 * i, 30, 120)
+    for (let j = 0; j < 7; j++) box(c, u + 4, y + 4 * j, 22, 2, ink)
+    box(c, u + 13, y - 20 - i * 12, 3, 3, red)
+    box(c, u + 5, y + 39, 18, 2, accent)
+    for (let j = 0; j < 5; j++) {
+      box(c, u + 5 + j * 4, y + 26, 2, 4, (i + j) % 3 ? steel : accent)
+      box(c, u + 4 + j * 4, y - 11, 2, 3, ink)
+    }
+    box(c, u + 1, y - 15 - i * 12, 2, 104, steel)
+    for (let j = 0; j < 3; j++) box(c, u + 6, y + 46 + j * 6, 18, 2, ink)
+  }
+  for (let i = 0; i < 260; i += 3) {
+    const sag = Math.round(42 * Math.sin((i * Math.PI) / 260))
+    box(c, x + i, ground - 215 + sag, 4, 2, ink)
+  }
+}
+function pillar(c: Ctx, x: number, ground: number, stage: number, accent: string) {
+  girder(c, x, 0, 44, ground)
+  for (let y = ground - 38; y > 0; y -= 48) {
+    box(c, x + 3, y, 38, 42, ink)
+    line(c, x + 2, y, x + 36, y + 37, steel2, 4)
+    line(c, x + 38, y, x + 3, y + 37, steel2, 4)
+  }
+  girder(c, x - 6, ground - 182, 56, 68)
+  for (let i = 0; i < 3; i++) {
+    box(c, x + 48 + i * 6, 0, 5, ground, ink)
+    box(c, x + 49 + i * 6, 0, 1, ground, steel)
+  }
+  box(c, x - 2, ground - 182, 49, 2, accent)
+  for (let y = ground - 236; y > 0; y -= 42) {
+    girder(c, x - 2, y, 48, 9)
+    stripes(c, x + 4, y + 3, 32, steel)
+    box(c, x + 40, y + 3, 3, 2, accent)
+  }
+  for (const u of [x + 1, x + 40]) {
+    box(c, u, 0, 2, ground, steel2)
+    box(c, u, ground - 170, 2, 44, accent)
+  }
+  box(c, x + 5, ground - 113, 34, 21, ink)
+  c.font = '900 14px monospace'
+  c.fillStyle = accent
+  c.fillText('0' + (stage + 1), x + 13, ground - 98)
+  for (let i = 0; i < 3; i++) box(c, x + 49 + i * 6, ground - 157, 4, 5, steel)
+}
+function plate(c: Ctx, x: number, ground: number, accent: string) {
+  girder(c, x, ground, 103, 12)
+  box(c, x, ground, 102, 1, '#afc6c9')
+  box(c, x + 5, ground + 3, 54, 2, accent)
+  box(c, x + 5, ground + 3, 42, 1, lamp)
+  for (let j = 0; j < 3; j++) {
+    line(c, x + 71 + j * 7, ground + 3, x + 74 + j * 7, ground + 6, orange)
+    line(c, x + 74 + j * 7, ground + 6, x + 71 + j * 7, ground + 9, orange)
+  }
+  for (let j = 0; j < 6; j++) box(c, x + 5, ground + 16 + j * 4, 57, 2, steel2)
+  girder(c, x + 66, ground + 12, 33, 38)
+  stripes(c, x + 69, ground + 17, 29, steel)
+  box(c, x + 74, ground + 30, 15, 3, ink)
+  box(c, x + 76, ground + 30, 6, 2, red)
+  girder(c, x, ground + 44, 104, 9)
+  for (let j = 0; j < 5; j++) box(c, x, ground + 66 + j * 11, 104, 6, dark)
+  box(c, x + 45, ground + 53, 14, 120, dark)
+}
+// Repeating scenery is painted once per sector, then copied. `rise` is how far it reaches above the floor.
+const tiles = new Map<string, HTMLCanvasElement>()
+function stamp(
+  c: Ctx,
+  name: string,
+  x: number,
+  ground: number,
+  [left, width, rise, drop]: readonly [number, number, number, number],
+  paint: (c: Ctx, x: number, ground: number) => void,
+) {
+  let tile = tiles.get(name)
+  if (!tile) {
+    tile = document.createElement('canvas')
+    tile.width = width
+    tile.height = rise + drop
+    paint(tile.getContext('2d')!, left, rise)
+    tiles.set(name, tile)
+  }
+  c.drawImage(tile, x - left, ground - rise)
+}
 export function factory(c: Ctx, cam: number, ground: number, stage: number, t: number) {
   const { width: w, height: h } = c.canvas
   box(c, 0, 0, w, h, dark)
@@ -57,27 +144,8 @@ export function factory(c: Ctx, cam: number, ground: number, stage: number, t: n
   }
   box(c, 0, 0, w, h, ['#03172452', '#441a1770', '#36092974'][stage])
   const accent = [orange, '#ffb649', red][stage]
-  for (let x = (-Math.round(cam * 0.34) % 260) - 100; x < w; x += 260) {
-    const y = ground - 106
-    box(c, x, y, 111, 145, dark)
-    for (let i = 0; i < 3; i++) {
-      const u = x + 5 + i * 35
-      girder(c, u, y - 16 - 12 * i, 30, 120)
-      for (let j = 0; j < 7; j++) box(c, u + 4, y + 4 * j, 22, 2, ink)
-      box(c, u + 13, y - 20 - i * 12, 3, 3, red)
-      box(c, u + 5, y + 39, 18, 2, accent)
-      for (let j = 0; j < 5; j++) {
-        box(c, u + 5 + j * 4, y + 26, 2, 4, (i + j) % 3 ? steel : accent)
-        box(c, u + 4 + j * 4, y - 11, 2, 3, ink)
-      }
-      box(c, u + 1, y - 15 - i * 12, 2, 104, steel)
-      for (let j = 0; j < 3; j++) box(c, u + 6, y + 46 + j * 6, 18, 2, ink)
-    }
-    for (let i = 0; i < 260; i += 3) {
-      const sag = Math.round(42 * Math.sin((i * Math.PI) / 260))
-      box(c, x + i, ground - 215 + sag, 4, 2, ink)
-    }
-  }
+  for (let x = (-Math.round(cam * 0.34) % 260) - 100; x < w; x += 260)
+    stamp(c, 'foundry' + stage, x, ground, [0, 264, 220, 40], (c, x, ground) => foundry(c, x, ground, accent))
   if (stage === 1) {
     const y = ground - 171
     for (let x = -Math.round(cam * 0.45 + t * 148) % 360; x < w; x += 360) {
@@ -103,33 +171,10 @@ export function factory(c: Ctx, cam: number, ground: number, stage: number, t: n
     }
   }
   for (let x = (-Math.round(cam * 0.67) % 318) - 90; x < w; x += 318) {
-    girder(c, x, 0, 44, ground)
-    for (let y = ground - 38; y > 0; y -= 48) {
-      box(c, x + 3, y, 38, 42, ink)
-      line(c, x + 2, y, x + 36, y + 37, steel2, 4)
-      line(c, x + 38, y, x + 3, y + 37, steel2, 4)
-    }
-    girder(c, x - 6, ground - 182, 56, 68)
+    stamp(c, 'pillar' + stage, x, ground, [6, 72, 640, 0], (c, x, ground) =>
+      pillar(c, x, ground, stage, accent),
+    )
     fan(c, x + 22, ground - 147, t * 1.5)
-    for (let i = 0; i < 3; i++) {
-      box(c, x + 48 + i * 6, 0, 5, ground, ink)
-      box(c, x + 49 + i * 6, 0, 1, ground, steel)
-    }
-    box(c, x - 2, ground - 182, 49, 2, accent)
-    for (let y = ground - 236; y > 0; y -= 42) {
-      girder(c, x - 2, y, 48, 9)
-      stripes(c, x + 4, y + 3, 32, steel)
-      box(c, x + 40, y + 3, 3, 2, accent)
-    }
-    for (const u of [x + 1, x + 40]) {
-      box(c, u, 0, 2, ground, steel2)
-      box(c, u, ground - 170, 2, 44, accent)
-    }
-    box(c, x + 5, ground - 113, 34, 21, ink)
-    c.font = '900 14px monospace'
-    c.fillStyle = accent
-    c.fillText('0' + (stage + 1), x + 13, ground - 98)
-    for (let i = 0; i < 3; i++) box(c, x + 49 + i * 6, ground - 157, 4, 5, steel)
   }
 }
 // The near fog, guard rail and service deck sit in front of the set pieces.
@@ -149,24 +194,8 @@ export function deck(c: Ctx, cam: number, ground: number, stage: number) {
   }
   // Service deck with exposed drainage, inlaid directional lighting and cable trunks.
   box(c, 0, ground, w, h - ground, ink)
-  for (let x = (-Math.round(cam) % 104) - 104; x < w; x += 104) {
-    girder(c, x, ground, 103, 12)
-    box(c, x, ground, 102, 1, '#afc6c9')
-    box(c, x + 5, ground + 3, 54, 2, accent)
-    box(c, x + 5, ground + 3, 42, 1, lamp)
-    for (let j = 0; j < 3; j++) {
-      line(c, x + 71 + j * 7, ground + 3, x + 74 + j * 7, ground + 6, orange)
-      line(c, x + 74 + j * 7, ground + 6, x + 71 + j * 7, ground + 9, orange)
-    }
-    for (let j = 0; j < 6; j++) box(c, x + 5, ground + 16 + j * 4, 57, 2, steel2)
-    girder(c, x + 66, ground + 12, 33, 38)
-    stripes(c, x + 69, ground + 17, 29, steel)
-    box(c, x + 74, ground + 30, 15, 3, ink)
-    box(c, x + 76, ground + 30, 6, 2, red)
-    girder(c, x, ground + 44, 104, 9)
-    for (let j = 0; j < 5; j++) box(c, x, ground + 66 + j * 11, 104, 6, dark)
-    box(c, x + 45, ground + 53, 14, 120, dark)
-  }
+  for (let x = (-Math.round(cam) % 104) - 104; x < w; x += 104)
+    stamp(c, 'plate' + stage, x, ground, [0, 104, 0, 173], (c, x, ground) => plate(c, x, ground, accent))
 }
 function hazard(c: Ctx, x: number, y: number, color: string) {
   for (let i = 0; i < 9; i++) box(c, x - i, y + i, 1 + i * 2, 1, color)
