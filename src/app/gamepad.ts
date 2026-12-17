@@ -40,6 +40,14 @@ export class Pad {
     const items = [...document.querySelectorAll<HTMLElement>('nav button, .panel button, .panel input')]
     const at = items.indexOf(document.activeElement as HTMLElement)
     const step = i === 12 || i === 14 ? -1 : i === 13 || i === 15 ? 1 : 0
+    const slider = document.activeElement
+    if (step && i > 13 && slider instanceof HTMLInputElement && items[at] === slider) {
+      // Left and right move a focused slider. The event lets React see the change.
+      if (step > 0) slider.stepUp(5)
+      else slider.stepDown(5)
+      slider.dispatchEvent(new Event('input', { bubbles: true }))
+      return
+    }
     if (step) {
       const next = at < 0 ? 0 : (at + step + items.length) % items.length
       items[next]?.focus({ focusVisible: true } as FocusOptions)
