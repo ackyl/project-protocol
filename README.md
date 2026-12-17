@@ -17,15 +17,19 @@ Use landscape orientation. Rotate back to landscape to resume a suspended run. F
 
 Open the URL printed by Vite and select **Play**. The moving Racer is in range from the start. Hop into it, hit boost and transfer into the Drone before the shutter. Hold thrust to get over the live gate.
 
-| Input | Desktop | Touch |
-| --- | --- | --- |
-| Use body | Space | Left thumb button |
-| Possess cyan target | E | Possess |
-| Choose another body | Q or Tab, then E, or click | Tap a bracketed machine |
-| Pause or resume | Esc | Pause, then Resume |
-| Sound | M or speaker | Speaker |
+| Input | Desktop | Touch | Gamepad |
+| --- | --- | --- | --- |
+| Use body | Space | Left thumb button | A |
+| Possess cyan target | E | Possess | X, B or right bumper |
+| Choose another body | Q or Tab, then E, or click | Tap a bracketed machine | Y or left bumper |
+| Pause or resume | Esc | Pause, then Resume | Start |
+| Pick a mod | 1, 2 or 3 | Tap a card | D-pad, then A |
+| Replay route, new run | R, N | Buttons | D-pad, then A |
+| Sound | M or speaker | Speaker | — |
 
-Adjust Music and Effects in Audio settings. Machine archive shows each ability, discovery history, best chain and escape statistics. Use Replay route after a run or replay the last seed from the archive. Progress is local to the browser and origin.
+Leave a machine in the middle of its ability and it carries on as a weapon. Whatever it destroys pays you back with score, Overclock and speed. Each sector also has an optional contract that earns a second mod.
+
+Daily route gives everyone the same route for the calendar day. Copy route link on the results sheet shares any route, and opening such a link adds a Shared route button to the title screen. Settings has music, effects and, on phones that support it, vibration. Machine archive shows each ability and your statistics. Progress is local to the browser and origin.
 
 ## Check the static build
 

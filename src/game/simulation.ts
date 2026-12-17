@@ -49,6 +49,13 @@ export class Run {
   streak = 0
   bestStreak = 0
   private streakUntil = 0
+  // 0 to 1 time left before the chain or payback streak lapses.
+  get chainLeft() {
+    return this.chain ? Math.max(0, 1 - (this.time - this.lastHop) / 4.4) : 0
+  }
+  get streakLeft() {
+    return Math.max(0, (this.streakUntil - this.time) / 1.8)
+  }
   jammed = false
   contract: Contract
   deal: 'open' | 'done' | 'lost' = 'open'

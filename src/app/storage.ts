@@ -14,6 +14,9 @@ export const empty = {
   music: 0.58,
   effects: 0.76,
   muted: false,
+  haptics: true,
+  day: '',
+  daily: 0,
 }
 export type RecordBook = typeof empty
 const key = 'body-hop:v1'
@@ -32,13 +35,16 @@ export function read(): RecordBook {
       'last',
       'contracts',
       'payback',
+      'daily',
       'music',
       'effects',
     ] as const) {
       if (Number.isFinite(data[k]) && data[k] >= 0) book[k] = data[k]
     }
     if (data.rules !== rules) book.best = 0
+    if (typeof data.day === 'string') book.day = data.day
     book.muted = data.muted === true
+    book.haptics = data.haptics !== false
     book.seen = kinds.filter((k) => Array.isArray(data.seen) && data.seen.includes(k))
     return book
   } catch {
@@ -52,7 +58,12 @@ export function save(book: RecordBook) {
     /* Private browsing can limit storage. */
   }
 }
-export function finish(book: RecordBook, g: Run) {
+export function finish(book: RecordBook, g: Run, day?: string) {
+  if (day) {
+    if (book.day !== day) book.daily = 0
+    book.day = day
+    book.daily = Math.max(book.daily, Math.floor(g.score))
+  }
   book.runs++
   book.last = g.seed
   book.best = Math.max(book.best, Math.floor(g.score))

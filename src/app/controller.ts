@@ -1,8 +1,18 @@
 import { dt, type Mod } from '../game/content'
-import { Run } from '../game/simulation'
+import { Run, type Cue } from '../game/simulation'
 import { Renderer } from '../render/renderer'
 import { Sound } from '../audio/sound'
 import { finish, read, save } from './storage'
+import { Pad } from './gamepad'
+import { dailySeed, parseCode, routeLink, today } from './routes'
+const buzz: Partial<Record<Cue, number | number[]>> = {
+  hop: 8,
+  payback: 16,
+  blast: 28,
+  hijack: 22,
+  contract: [12, 40, 12],
+  wreck: [45, 30, 70],
+}
 export type Screen = 'title' | 'play' | 'pause' | 'select' | 'escape' | 'fail' | 'help' | 'audio' | 'archive'
 export class Controller {
   book = read()
@@ -30,19 +40,41 @@ export class Controller {
   game = new Run(1)
   view!: Renderer
   previous = 0
+  private pad = new Pad()
+  private shown = 0
   private bank = 0
   private bufferedHop = 0
   publish = () => {}
   show(screen: Screen) {
     if (screen === 'audio' || screen === 'help' || screen === 'archive') this.back = this.screen
     this.bufferedHop = 0
+    this.shown = performance.now()
     this.screen = screen
     this.game.held = false
     this.sound.pause(this.portrait || screen === 'pause' || (this.back === 'pause' && screen === 'audio'))
     this.publish()
   }
-  start(seed = 1 + Math.floor(Math.random() * 0xffffff)) {
+  // A route opened from a shared link, and the date when playing the daily.
+  shared = parseCode(location.hash)
+  day?: string
+  copied = false
+  startDaily() {
+    const day = today()
+    this.start(dailySeed(day), day)
+  }
+  async copyLink() {
+    try {
+      await navigator.clipboard.writeText(routeLink(this.game.seed))
+      this.copied = true
+      this.publish()
+    } catch {
+      /* The route code stays visible on the results sheet. */
+    }
+  }
+  start(seed = 1 + Math.floor(Math.random() * 0xffffff), day?: string) {
     this.sound.stop()
+    this.day = day
+    this.copied = false
     this.previous = this.book.best
     this.game = new Run(seed)
     this.book.last = seed
@@ -80,6 +112,23 @@ export class Controller {
   release = () => {
     this.game.held = false
   }
+  cycle() {
+    this.game.cycle()
+    this.publish()
+  }
+  replay = () => this.start(this.game.seed, this.day)
+  // Single-key menu actions. A short guard absorbs keys mashed during a crash.
+  private shortcut(code: string) {
+    if (performance.now() - this.shown < 300) return
+    const { screen, game } = this
+    if (screen === 'select' && /^(Digit|Numpad)[123]$/.test(code)) {
+      const mod = game.offers[Number(code.slice(-1)) - 1]
+      if (mod) this.choose(mod)
+    } else if (screen === 'fail' || screen === 'escape' || screen === 'pause') {
+      if (code === 'KeyR') this.replay()
+      else if (code === 'KeyN' && screen !== 'pause') this.start()
+    }
+  }
   possess = () => {
     if (this.active) {
       if (this.game.target) this.game.hop()
@@ -107,17 +156,17 @@ export class Controller {
         else if (!e.repeat) this.pause()
         return
       }
-      if (!this.active) return
+      if (!this.active) {
+        if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) this.shortcut(e.code)
+        return
+      }
       if (!['Space', 'KeyE', 'Tab', 'KeyQ', 'KeyM'].includes(e.code)) return
       e.preventDefault()
       if (e.repeat) return
       if (e.code === 'Space') this.press()
       else if (e.code === 'KeyE') this.possess()
       else if (e.code === 'KeyM') this.mute()
-      else {
-        this.game.cycle()
-        this.publish()
-      }
+      else this.cycle()
     }
     const up = (e: KeyboardEvent) => {
       if (e.code === 'Space') this.release()
@@ -141,12 +190,14 @@ export class Controller {
     window.addEventListener('blur', blur)
     document.addEventListener('visibilitychange', blur)
     canvas.addEventListener('pointerdown', tap)
+    const coarse = matchMedia('(pointer: coarse)').matches
     let id = 0,
       last = performance.now(),
       update = 0
     const frame = (now: number) => {
       const delta = Math.min(0.1, (now - last) / 1000)
       last = now
+      if (!this.portrait) this.pad.poll(this, now)
       if (this.active) {
         const g = this.game
         this.bank += delta
@@ -163,6 +214,8 @@ export class Controller {
         }
         for (const event of g.events) {
           this.sound.cue(event, g)
+          const pattern = buzz[event.cue]
+          if (pattern && this.book.haptics && coarse) navigator.vibrate?.(pattern)
           if (event.cue === 'hop') {
             for (const k of g.seen)
               if (!this.book.seen.includes(k)) {
@@ -177,7 +230,7 @@ export class Controller {
         view.draw(g, delta)
         if (g.phase !== 'play') {
           if (g.phase !== 'select') {
-            finish(this.book, g)
+            finish(this.book, g, this.day)
             save(this.book)
             this.sound.stop()
           }

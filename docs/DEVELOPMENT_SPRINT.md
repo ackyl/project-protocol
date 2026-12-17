@@ -67,3 +67,9 @@ The scripted driver knows every answer, so it could not show which encounters we
 | Novice | 0.34 s, 15% | 3 | 63k | 7% |
 
 The scripted lines now spend 21% and 29% of a run above 75, down from 98%, and throwing bodies scores 24% more than leaving them cold, up from 7%. The chain bonus stops growing at 20 links. Contract goals were reset so the casual pilot meets most of them between a third and two thirds of the time. Scripted lines cleared 1,024 of 1,024. The pilots are a model. Real players may differ.
+
+
+
+## 09a · Add one-key replays, gamepad play, daily routes and shared links
+
+R replays, N starts a new route and 1 to 3 pick a mod, with a short guard against keys mashed during a crash. The HUD shows time left on the chain and the payback streak. The first five runs get hints about throwing bodies. Results use two columns on wide screens because the longer sheet had started to scroll at 720p. Keyboard shortcuts, daily start and a mocked standard gamepad were exercised on the production preview. No physical controller or phone vibration was tested. Typecheck, 41 tests and build passed.

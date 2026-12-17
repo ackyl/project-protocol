@@ -15,6 +15,8 @@ React mounts a persistent Canvas 2D view and publishes menus and HUD readouts. T
 | game/physics.ts | Abilities, gravity, ground contact, rails, belts, ramps, impacts, explosions and clearance |
 | game/possession.ts | Eligibility, selection priority, handoff and momentum |
 | app/controller.ts | Input, pause, frame accumulator, event dispatch and screen navigation |
+| app/gamepad.ts | Standard gamepad polling for play and menus |
+| app/routes.ts | Route codes, shared links and the daily seed |
 | app/storage.ts | Local record loading, validation and settlement |
 | render/sprites.ts | Pixel primitives and shared machine sheet |
 | render/factory.ts | Parallax layers, industrial equipment and hazards |

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useReducer } from 'react'
 import { Controller } from '../app/controller'
+import { seedCode, today } from '../app/routes'
 import { machines, kinds, mods, sectors, type Kind } from '../game/content'
 import { rail, ready, verb } from '../game/physics'
 import { contracts, progress } from '../game/contracts'
@@ -8,7 +9,7 @@ import { sprite } from '../render/sprites'
 
 type Props = { app: Controller }
 const score = (n: number) => Math.floor(n).toLocaleString('en-US')
-const seedCode = (seed: number) => seed.toString(16).padStart(6, '0').toUpperCase()
+
 function Machine({ kind }: { kind: Kind }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -62,9 +63,17 @@ function Title({ app }: Props) {
         <button className="primary" onClick={() => app.start()}>
           Play <span aria-hidden>❯❯</span>
         </button>
+        {app.shared && (
+          <button className="gold" onClick={() => app.start(app.shared)}>
+            Shared route <small>#{seedCode(app.shared)}</small>
+          </button>
+        )}
+        <button onClick={() => app.startDaily()}>
+          Daily route <small>{book.day === today() ? score(book.daily) : 'New today'}</small>
+        </button>
         <button onClick={() => app.show('help')}>How to play</button>
         <button onClick={() => app.show('archive')}>Machine archive</button>
-        <button onClick={() => app.show('audio')}>Audio settings</button>
+        <button onClick={() => app.show('audio')}>Settings</button>
       </nav>
     </section>
   )
@@ -136,7 +145,7 @@ function Menu({ app }: Props) {
   if (s === 'audio')
     return (
       <>
-        <h2>Audio settings</h2>
+        <h2>Settings</h2>
         {(['music', 'effects'] as const).map((key) => (
           <label key={key}>
             {key} <b>{Math.round(b[key] * 100)}%</b>
@@ -153,6 +162,17 @@ function Menu({ app }: Props) {
           </label>
         ))}
         <button onClick={app.mute}>{b.muted ? 'Unmute all' : 'Mute all'}</button>
+        {'vibrate' in navigator && matchMedia('(pointer: coarse)').matches && (
+          <button
+            aria-pressed={b.haptics}
+            onClick={() => {
+              b.haptics = !b.haptics
+              app.changeSound()
+            }}
+          >
+            Vibration {b.haptics ? 'on' : 'off'}
+          </button>
+        )}
         {back}
       </>
     )
@@ -195,8 +215,10 @@ function Menu({ app }: Props) {
         <button className="primary" onClick={app.pause}>
           Resume
         </button>
-        <button onClick={() => app.start(g.seed)}>Restart route</button>
-        <button onClick={() => app.show('audio')}>Audio settings</button>
+        <button onClick={app.replay}>
+          Restart route <kbd>R</kbd>
+        </button>
+        <button onClick={() => app.show('audio')}>Settings</button>
         <button
           onClick={() => {
             app.sound.stop()
@@ -222,9 +244,9 @@ function Menu({ app }: Props) {
           </p>
           <Build g={g} />
         </div>
-        {g.offers.map((m) => (
+        {g.offers.map((m, i) => (
           <button className={'mod ' + mods[m].family} key={m} onClick={() => app.choose(m)}>
-            {m} <small>{mods[m].family}</small>
+            <kbd>{i + 1}</kbd> {m} <small>{mods[m].family}</small>
             <span>{mods[m].text}</span>
             {!g.pending && <em>Contract // {g.terms(m).text}</em>}
           </button>
@@ -235,7 +257,7 @@ function Menu({ app }: Props) {
     <>
       <div className="report">
         <small>
-          Route #{seedCode(g.seed)} · {g.time.toFixed(1)}s
+          {app.day ? 'Daily ' + app.day : 'Route'} #{seedCode(g.seed)} · {g.time.toFixed(1)}s
         </small>
         <h2 className={s}>{s === 'escape' ? 'Escaped' : 'Signal lost'}</h2>
         {g.crash && <p className="cause">{g.crash}</p>}
@@ -272,16 +294,24 @@ function Menu({ app }: Props) {
             </div>
           ))}
         </div>
-        <button className="primary" onClick={() => app.start(g.seed)}>
-          Replay route
+        <button className="primary" onClick={app.replay}>
+          Replay route <kbd>R</kbd>
         </button>
-        <button onClick={() => app.start()}>New run</button>
+        <button onClick={() => app.start()}>
+          New run <kbd>N</kbd>
+        </button>
+        {'clipboard' in navigator && (
+          <button onClick={() => void app.copyLink()}>
+            {app.copied ? 'Link copied' : 'Copy route link'}
+          </button>
+        )}
         <button onClick={() => app.show('title')}>Main menu</button>
       </div>
     </>
   )
 }
-function guide(g: Run) {
+// Early runs get one extra line about throwing bodies.
+function guide(g: Run, learning: boolean) {
   const p = g.player
   if (p.dead) return g.target ? 'WRECKED  //  POSSESS NOW' : 'SIGNAL FADING'
   const lock = g.map.bodies.find((b) => b.lock?.victim === p)?.lock
@@ -289,6 +319,7 @@ function guide(g: Run) {
     return lock.type === 'Jammer'
       ? 'Jammer // Rear links blocked'
       : lock.type + (lock.type === 'Hunter' ? ' // Switch body' : ' // Hop or evade')
+  if (learning && g.streakLeft > 0.2) return 'Payback // Your old body did that'
   if (g.stage === 0 && p.x < 770 && !g.hijacks) {
     if (p.kind === 'Runner' && p.x < 410) return 'Possess the Racer'
     if (p.kind === 'Racer')
@@ -328,6 +359,10 @@ function guide(g: Run) {
     g.map.walls.some((o) => !o.broken && o.type === 'armor' && o.x > p.x && o.x - p.x < 152)
   )
     return 'Charge the blast door'
+  if (learning && (p.kind === 'Racer' || p.kind === 'Demolisher') && p.x > 900 && g.target) {
+    if (p.drive) return 'Hop now to throw this body'
+    if (!p.cool) return machines[p.kind].ability + ', then hop to throw it'
+  }
   return ''
 }
 function Terms({ g }: { g: Run }) {
@@ -348,7 +383,7 @@ function Hud({ app }: Props) {
     d = machines[p.kind],
     target = g.target
   const action = verb(g)
-  const hint = guide(g)
+  const hint = guide(g, app.book.runs < 5)
   return (
     <section className={'hud' + (p.dead ? ' danger' : '')}>
       <header>
@@ -369,6 +404,13 @@ function Hud({ app }: Props) {
         <div className="points">
           {score(g.score)}
           <small>{g.chain > 1 ? '×' + g.chain + ' chain' : g.distance + ' m'}</small>
+          {g.chain > 1 && <i className="fuse" style={{ width: g.chainLeft * 100 + '%' }} />}
+          {g.streakLeft > 0 && (
+            <small className="streak">
+              Payback ×{g.streak}
+              <i className="fuse" style={{ width: g.streakLeft * 100 + '%' }} />
+            </small>
+          )}
         </div>
         <Speaker app={app} />
         <button className="pause" aria-label="Pause" onClick={app.pause}>

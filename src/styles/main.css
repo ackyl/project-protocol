@@ -460,6 +460,46 @@ meter::-webkit-meter-optimum-value {
 .points small {
   color: var(--cyan);
 }
+.points {
+  position: relative;
+}
+nav small {
+  margin-left: 8px;
+}
+nav .gold {
+  color: #ffd98a;
+}
+.fuse {
+  display: block;
+  height: 2px;
+  margin: 3px 0 0 auto;
+  background: currentColor;
+}
+.points > .fuse {
+  color: var(--cyan);
+}
+.points .streak {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  color: #ff9a4d;
+  white-space: nowrap;
+}
+.panel kbd {
+  font: 700 12px var(--mono);
+  padding: 1px 6px;
+  margin-left: 6px;
+  border: 1px solid currentColor;
+  opacity: 0.65;
+}
+.mod kbd {
+  margin: 0 4px 0 0;
+}
+@media (pointer: coarse) {
+  .panel kbd {
+    display: none;
+  }
+}
 header button {
   background: #02161acd;
   width: 44px;
@@ -677,6 +717,19 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
+  }
+}
+@media (min-width: 700px) {
+  .panel:is(.escape, .fail) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    column-gap: 34px;
+    width: min(94vw, 860px);
+  }
+  .exits .used {
+    order: 1;
+    margin-top: 18px;
   }
 }
 .exits {
