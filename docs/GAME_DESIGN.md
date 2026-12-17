@@ -6,6 +6,8 @@ The player is a rogue signal moving through an industrial complex. The cyan core
 
 You can vault the first obstacle or immediately hijack a moving Racer. The next pair lets the player boost a bike into an amber shutter, jump out and take a high line across an electrical gate. Each machine can also be a stepping stone to reach the next one. A crash changes the question from “Which route pays most?” to “What can I still reach?”
 
+What you leave behind matters as much as where you go. Fire an ability and hop out, and the empty chassis carries on as a weapon. It can open the next door, set off fuel or meet the patrol that was chasing it. Cashing in several bodies in a row is the expert line.
+
 The high route avoids the deck and exposes the player to overhead presses. The low route collects speed from belts and gives the Demolisher and Racer destructive opportunities. The signal can cross solid machinery directly if its destination is clear. Crossing by possession often sacrifices a chance to score for a close pass or a smash.
 
 ## Run structure

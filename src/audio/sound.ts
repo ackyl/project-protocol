@@ -16,6 +16,11 @@ const tones: Record<Cue, [number, number, number, number]> = {
   escape: [220, 880, 0.78, 0.18],
   sector: [330, 660, 0.32, 0.14],
   fail: [160, 42, 0.92, 0.18],
+  ramp: [180, 720, 0.2, 0.09],
+  slam: [640, 60, 0.17, 0.16],
+  pulse: [1900, 90, 0.32, 0.15],
+  blast: [90, 24, 0.6, 0.34],
+  payback: [523, 1046, 0.22, 0.13],
 }
 export class Sound {
   context?: AudioContext
@@ -118,9 +123,14 @@ export class Sound {
       this.hiss(0.06, 0.36, 5900)
       this.hiss(0.16, 0.32, 180)
     }
-    const heavy = key === 'wreck' || key === 'smash' || key === 'Demolisher'
+    const heavy = key === 'wreck' || key === 'smash' || key === 'Demolisher' || key === 'blast'
     this.hiss(length, heavy ? 0.69 : 0.19, heavy ? 580 : 3100)
-    const voices = key === 'escape' ? [1, 1.25, 1.5, 2] : key === 'hop' || key === 'sync' ? [1, 1.5, 2] : [1]
+    const voices =
+      key === 'escape'
+        ? [1, 1.25, 1.5, 2]
+        : key === 'hop' || key === 'sync' || key === 'payback'
+          ? [1, 1.5, 2]
+          : [1]
     voices.forEach((ratio, i) => {
       const osc = ctx.createOscillator(),
         env = ctx.createGain()

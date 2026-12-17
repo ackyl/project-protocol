@@ -167,7 +167,7 @@ export class Controller {
                 save(this.book)
               }
           }
-          view.bursts.push({ ...event, age: 0 })
+          view.add(event)
         }
         g.events.length = 0
         this.sound.intensity(g)

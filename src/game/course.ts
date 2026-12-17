@@ -309,6 +309,89 @@ export const chunks = {
       ['shutter', -51],
     ],
   },
+  // Ramps need a boosted Racer. Everything else has a high or braced line.
+  jumpgate: {
+    wall: 'gate',
+    hosts: [
+      ['Racer', -212],
+      ['Drone', -64, 104],
+    ],
+    parts: [['ramp', -140]],
+  },
+  overpass: {
+    wall: 'armor',
+    hosts: [
+      ['Racer', -220],
+      ['Drone', -76, 112],
+    ],
+    parts: [
+      ['ramp', -148],
+      ['tank', 98],
+    ],
+  },
+  powder: {
+    wall: 'armor',
+    hosts: [
+      ['Racer', -165],
+      ['Drone', -104, 108],
+    ],
+    parts: [
+      ['tank', -50],
+      ['belt', -120],
+    ],
+  },
+  chainReaction: {
+    wall: 'shutter',
+    hosts: [
+      ['Demolisher', -168],
+      ['Racer', -124],
+      ['Drone', -84, 112],
+    ],
+    parts: [
+      ['tank', -54],
+      ['tank', 54],
+      ['armor', 102],
+    ],
+  },
+  hurdles: {
+    wall: 'block',
+    hosts: [
+      ['Runner', -136],
+      ['Racer', 124, 0, true],
+    ],
+    parts: [['tank', 36]],
+  },
+  longjump: {
+    wall: 'gate',
+    hosts: [
+      ['Racer', -216],
+      ['Drone', -66, 108],
+    ],
+    parts: [
+      ['ramp', -146],
+      ['gate', 40],
+    ],
+  },
+  scrapline: {
+    wall: 'tank',
+    hosts: [
+      ['Demolisher', -148],
+      ['Drone', -92, 110],
+    ],
+    parts: [
+      ['block', -58],
+      ['armor', 62],
+      ['crusher', 128],
+    ],
+  },
+  pylon: {
+    wall: 'gate',
+    hosts: [
+      ['Magnet', -146],
+      ['Drone', -78, 102],
+    ],
+    parts: [['crusher', 92]],
+  },
 } satisfies Record<string, Chunk>
 type Name = keyof typeof chunks
 const pools: Name[][] = [
@@ -327,6 +410,10 @@ const pools: Name[][] = [
     'breach',
     'collapse',
     'bypass',
+    'jumpgate',
+    'powder',
+    'hurdles',
+    'pylon',
   ],
   [
     'express',
@@ -345,6 +432,12 @@ const pools: Name[][] = [
     'rivets',
     'spill',
     'press',
+    'jumpgate',
+    'overpass',
+    'chainReaction',
+    'hurdles',
+    'pylon',
+    'powder',
   ],
   [
     'relay',
@@ -367,12 +460,17 @@ const pools: Name[][] = [
     'gantry',
     'collapse',
     'freight',
+    'longjump',
+    'overpass',
+    'chainReaction',
+    'scrapline',
+    'pylon',
   ],
 ]
 const finales: Name[][] = [
-  ['foundry', 'kiln', 'collapse'],
-  ['overtake', 'skyway', 'slipstream', 'toll'],
-  ['squeeze', 'relay', 'blackout', 'decoy', 'lockdown'],
+  ['powder', 'kiln', 'collapse'],
+  ['overtake', 'overpass', 'slipstream', 'chainReaction'],
+  ['squeeze', 'longjump', 'blackout', 'scrapline', 'lockdown'],
 ]
 function sequence(seed: number, stage: number) {
   const end = finales[stage]

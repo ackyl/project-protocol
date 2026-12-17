@@ -615,6 +615,10 @@ kbd {
     animation: none !important;
   }
 }
+.exits {
+  display: flex;
+  flex-direction: column;
+}
 .used {
   display: flex;
   justify-content: space-between;
@@ -673,18 +677,12 @@ kbd {
   .panel.select .mod:nth-of-type(3) {
     grid-row: 3;
   }
-  .panel:is(.escape, .fail) > :is(small, h2, .total, .stats, .used) {
-    grid-column: 1;
+  .panel:is(.escape, .fail) {
+    align-items: start;
   }
-  .panel:is(.escape, .fail) button {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .panel:is(.escape, .fail) button:nth-of-type(2) {
-    grid-row: 3;
-  }
-  .panel:is(.escape, .fail) button:nth-of-type(3) {
-    grid-row: 4;
+  .exits .used {
+    order: 1;
+    margin-top: 14px;
   }
   .used canvas {
     width: 42px;

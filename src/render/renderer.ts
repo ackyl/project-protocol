@@ -4,11 +4,13 @@ import { box, cyan, disk, ink, line, orange, red, sprite, white, type Ctx } from
 import { factory, obstacle } from './factory'
 import { securityArt } from './security'
 type Burst = Effect & { age: number }
+type Callout = { text: string; points: number; x: number; y: number; age: number; hot: boolean }
 export class Renderer {
   c: Ctx
   cam = -110
   floor = 0
   bursts: Burst[] = []
+  callouts: Callout[] = []
   trail: { b: Body; x: number; y: number; frame: number }[] = []
   stage = -1
   reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -38,6 +40,22 @@ export class Renderer {
       .filter((b) => distance(b) < Math.max(e.pointerType === 'touch' ? 46 : 26, 30 * sx))
       .sort((a, b) => distance(a) - distance(b))[0]
   }
+  add(e: Effect) {
+    this.bursts.push({ ...e, age: 0 })
+    if (!e.text) return
+    const hot = e.cue === 'payback'
+    const points = e.points ?? 0
+    // One blast can pay several times. Fold those into a single readable total.
+    const recent = this.callouts.find((o) => o.hot === hot && o.age < 0.25 && Math.abs(o.x - e.x) < 130)
+    if (recent) {
+      recent.text = e.text
+      recent.points += points
+      recent.age = 0
+      return
+    }
+    this.callouts.push({ text: e.text, points, x: e.x, y: e.y, age: 0, hot })
+    if (this.callouts.length > 4) this.callouts.shift()
+  }
   draw(g: Run, delta: number) {
     const c = this.c,
       w = this.canvas.width,
@@ -49,6 +67,7 @@ export class Renderer {
       this.cam = aim
       this.stage = g.stage
       this.bursts = []
+      this.callouts = []
       this.trail = []
     }
     this.cam = Math.max(p.x - w * 0.58, this.cam + (aim - this.cam) * (1 - Math.exp(-delta * 27)))
@@ -58,7 +77,9 @@ export class Renderer {
     )
     const cam = Math.round(this.cam),
       floor = this.floor
-    const shock = this.bursts.find((e) => e.age < 0.14 && (e.cue === 'smash' || e.cue === 'wreck'))
+    const shock = this.bursts.find(
+      (e) => e.age < 0.14 && (e.cue === 'smash' || e.cue === 'wreck' || e.cue === 'blast'),
+    )
     c.save()
     if (shock && !this.reduced)
       c.translate(Math.round(Math.sin(shock.age * 87) * 2), Math.round(Math.cos(shock.age * 63) * 2))
@@ -119,7 +140,12 @@ export class Renderer {
           for (const side of [-1, 1]) box(c, x + side * 9 - 1, y - 4, 3, 9 + Math.sin(50 * t) * 4, cyan)
         }
       }
-      if (!live && !b.lock && !available.includes(b)) c.globalAlpha = b.used ? 0.56 : 0.76
+      if (!live && b.armed > 0) {
+        // A live, abandoned chassis: orange outline and a shrinking fuse.
+        c.globalAlpha = 1
+        for (const s of [-1, 1]) box(c, x + s * 18, y - 22, 2, 20, (t * 14) % 2 < 1 ? orange : white)
+        box(c, x - 14, top - 6, Math.min(28, b.armed * 20), 2, orange)
+      } else if (!live && !b.lock && !available.includes(b)) c.globalAlpha = b.used ? 0.56 : 0.76
       sprite(c, b.kind, x, y, frame)
       c.globalAlpha = 1
       if (b.lock) securityArt(c, x, y, b.lock, b.lock.victim === p, b.x, b.y)
@@ -191,7 +217,18 @@ export class Renderer {
           }
         }
       }
-      const impact = e.cue === 'smash' || e.cue === 'wreck'
+      if (e.cue === 'payback') continue
+      if (e.cue === 'slam' || e.cue === 'pulse' || e.cue === 'blast') {
+        const big = e.cue === 'blast'
+        const r = Math.round(e.age * (e.cue === 'pulse' ? 420 : big ? 330 : 200))
+        const tone = big ? orange : e.cue === 'pulse' ? '#f59bff' : white
+        if (big && e.age < 0.1) disk(c, x, y, 34, e.age < 0.05 ? white : '#ffd27a')
+        for (let i = 0; i < 40; i++) {
+          const a = (i * Math.PI) / 20
+          box(c, x + Math.cos(a) * r, y + Math.sin(a) * r * (big ? 1 : 0.6), big ? 5 : 3, big ? 5 : 2, tone)
+        }
+      }
+      const impact = e.cue === 'smash' || e.cue === 'wreck' || e.cue === 'blast'
       const color = impact ? orange : cyan
       const age = e.age
       if (age < 0.065) disk(c, x, y, impact ? 14 : 7, white)
@@ -203,6 +240,22 @@ export class Renderer {
       }
     }
     this.bursts = this.bursts.filter((e) => e.age < 0.46)
+    let last = Infinity
+    for (const e of this.callouts.slice().reverse()) {
+      e.age += delta
+      c.font = `bold ${e.hot ? 13 : 10}px monospace`
+      const text = `${e.text} +${e.points.toLocaleString('en-US')}`
+      const size = Math.ceil(c.measureText(text).width)
+      const x = Math.round(Math.min(w - size - 6, Math.max(6, e.x - cam - size / 2)))
+      const y = Math.round(Math.min(last - 17, Math.max(72, floor - e.y - 34 - e.age * 26)))
+      last = y
+      c.globalAlpha = Math.min(1, (0.95 - e.age) * 5)
+      box(c, x - 3, y - (e.hot ? 11 : 9), size + 6, e.hot ? 15 : 12, e.hot ? orange : '#03101bd0')
+      c.fillStyle = e.hot ? ink : white
+      c.fillText(text, x, y)
+      c.globalAlpha = 1
+    }
+    this.callouts = this.callouts.filter((e) => e.age < 0.93)
     c.restore()
   }
 }

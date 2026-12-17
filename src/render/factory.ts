@@ -190,6 +190,38 @@ export function obstacle(c: Ctx, o: Obstacle, cam: number, floor: number, t: num
       box(c, l, y - 2, w, 2, '#ff6de9')
       for (let j = 0; j < w - 10; j += 14) box(c, l + j, y - 6, 6, 2, '#ffb6ff')
       break
+    case 'ramp':
+      for (let i = 0; i < w; i += 2) {
+        const rise = Math.round((o.h * i) / w)
+        box(c, l + i, floor - rise - 1, 2, rise + 2, i % 8 ? steel2 : ink)
+        box(c, l + i, floor - rise - 1, 2, 2, '#61ffb0')
+      }
+      for (let i = 0; i < 3; i++) {
+        const u = l + ((i * 20 + Math.round(t * 70)) % 60),
+          v = floor - Math.round((o.h * (u - l)) / w) - 8
+        for (let j = 0; j < 4; j++) {
+          box(c, u + j, v + j, 2, 1, '#b8ffd9')
+          box(c, u + j, v + 6 - j, 2, 1, '#b8ffd9')
+        }
+      }
+      box(c, l + w - 3, y, 3, h, ink)
+      break
+    case 'tank': {
+      box(c, l, y, w, h, ink)
+      box(c, l + 1, y + 2, w - 2, h - 3, '#a3361c')
+      box(c, l + 3, y + 2, 4, h - 3, '#ff8b45')
+      box(c, l + w - 7, y + 2, 5, h - 3, '#6a1f16')
+      for (const band of [y, y + 12, y + h - 5]) {
+        box(c, l - 1, band, w + 2, 4, ink)
+        box(c, l, band + 1, w, 2, steel)
+      }
+      box(c, x - 4, y - 5, 8, 5, steel2)
+      // The fuse light blinks so tanks read differently from red blocks.
+      box(c, x - 2, y - 8, 4, 3, (t * 5) % 1 < 0.5 ? lamp : orange)
+      for (let i = 0; i < 4; i++) box(c, x - i, y + 18 + i, 1 + i * 2, 1, lamp)
+      for (let i = 0; i < 4; i++) box(c, x - 3 + i, y + 22 + i, 7 - i * 2, 1, lamp)
+      break
+    }
     case 'lift':
       girder(c, l, y, w, 11)
       box(c, l, y, w, 2, '#61b4ff')

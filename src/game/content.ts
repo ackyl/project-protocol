@@ -5,7 +5,7 @@ export const machines = {
     inherit: 0.82,
     height: 31,
     color: '#fff2d9',
-    detail: 'Jump over red blocks. Land on lifts for a higher line.',
+    detail: 'Jump red blocks. Press again in the air to slam patrols, blocks and fuel.',
   },
   Drone: {
     ability: 'Thrust',
@@ -21,7 +21,7 @@ export const machines = {
     inherit: 0.94,
     height: 20,
     color: '#ff7135',
-    detail: 'Boost through amber shutters. Hop out and let the bike hit for you.',
+    detail: 'Boost through amber or off a ramp. Hop out and let the bike hit for you.',
   },
   Demolisher: {
     ability: 'Charge',
@@ -37,7 +37,7 @@ export const machines = {
     inherit: 0.76,
     height: 24,
     color: '#f59bff',
-    detail: 'Snap up to pink rails. Tap again to release before a press.',
+    detail: 'Snap up to pink rails. Elsewhere, pulse to short gates and drop flyers.',
   },
 }
 export type Kind = keyof typeof machines
@@ -68,6 +68,8 @@ export const terrain = {
   rail: { w: 308, h: 128 },
   lift: { w: 96, h: 48 },
   belt: { w: 172, h: 0 },
+  ramp: { w: 64, h: 22 },
+  tank: { w: 26, h: 34 },
 }
 export type Tile = keyof typeof terrain
 export function body(kind: Kind, x: number, y = 0, traffic = false) {
@@ -88,6 +90,9 @@ export function body(kind: Kind, x: number, y = 0, traffic = false) {
     traffic,
     used: false,
     life: 0,
+    // Seconds an abandoned chassis stays live after a mid-ability exit.
+    armed: 0,
+    slam: false,
   }
 }
 export type Body = ReturnType<typeof body>

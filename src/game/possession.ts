@@ -27,6 +27,14 @@ export function targets(g: Run) {
     return (b.lock ? 260 : 0) + (b.used ? 500 : 0) + (b.x < p.x - 10 ? 300 : 0) + Math.abs(b.x - p.x)
   }
 }
+// Leaving in the middle of an ability arms the empty chassis. Its fuse outlasts
+// most locks so a patrol can be baited into the body it was chasing.
+export function fuse(g: Run, b: Body) {
+  if (b.drive) return b.drive + 0.6
+  if (b.latched) return 1.4
+  if (b.kind === 'Runner' && !b.ground) return 1.2
+  return b.kind === 'Drone' && g.held && b.fuel > 0 ? 1.4 : 0
+}
 export function hop(g: Run, b?: Body) {
   if (!b || g.phase !== 'play' || !targets(g).includes(b)) return
   const old = g.player
@@ -38,6 +46,8 @@ export function hop(g: Run, b?: Body) {
     b.lock = undefined
     b.ground = b.y === 0
   }
+  if (!old.dead) old.armed = fuse(g, old)
+  old.slam = false
   old.spent = 0.68
   old.life = 2.65
   const { speed, inherit } = machines[b.kind]
@@ -59,6 +69,7 @@ export function hop(g: Run, b?: Body) {
     g.reward(old.v >= 248 ? 27 : 19, 100 * combo + 35 * g.chain)
   }
   b.used = true
+  b.armed = 0
   b.traffic = false
   g.emit('hop', b, old)
 }

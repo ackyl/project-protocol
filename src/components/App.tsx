@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useReducer } from 'react'
 import { Controller } from '../app/controller'
 import { machines, kinds, mods, sectors, type Kind } from '../game/content'
-import { rail } from '../game/physics'
+import { rail, ready, verb } from '../game/physics'
 import type { Run } from '../game/simulation'
 import { sprite } from '../render/sprites'
 
@@ -94,6 +94,11 @@ function Menu({ app }: Props) {
           <dd>
             Boost through amber. Charge armored doors. Fly or ride a pink rail over electricity. Stay low
             under presses.
+          </dd>
+          <dt>Payback</dt>
+          <dd>
+            Leave a body in the middle of its ability and it stays live. Let it break doors, hit fuel tanks or
+            meet the patrol chasing it. Quick paybacks multiply.
           </dd>
           <dt>Security</dt>
           <dd>
@@ -203,44 +208,49 @@ function Menu({ app }: Props) {
     )
   return (
     <>
-      <small>
-        Route #{seedCode(g.seed)} · {g.time.toFixed(1)}s
-      </small>
-      <h2 className={s}>{s === 'escape' ? 'Escaped' : 'Signal lost'}</h2>
-      {g.crash && <p className="cause">{g.crash}</p>}
-      <div className="total">
-        {score(g.score)}{' '}
+      <div className="report">
         <small>
-          {Math.floor(g.score) > app.previous
-            ? 'New best' + (app.previous ? ' · +' + score(g.score - app.previous) : '')
-            : 'Best · ' + score(b.best)}
+          Route #{seedCode(g.seed)} · {g.time.toFixed(1)}s
         </small>
+        <h2 className={s}>{s === 'escape' ? 'Escaped' : 'Signal lost'}</h2>
+        {g.crash && <p className="cause">{g.crash}</p>}
+        <div className="total">
+          {score(g.score)}{' '}
+          <small>
+            {Math.floor(g.score) > app.previous
+              ? 'New best' + (app.previous ? ' · +' + score(g.score - app.previous) : '')
+              : 'Best · ' + score(b.best)}
+          </small>
+        </div>
+        <div className="stats">
+          {Object.entries({
+            Distance: g.distance + ' m',
+            Possessions: g.hops,
+            Paybacks: g.paybacks + (g.bestStreak > 1 ? ' (×' + g.bestStreak + ')' : ''),
+            'Longest chain': g.longest,
+            'Peak Overclock': Math.round(g.peak) + '%',
+          }).map(([k, v]) => (
+            <div key={k}>
+              {k} <b>{v}</b>
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="stats">
-        {Object.entries({
-          Distance: g.distance + ' m',
-          Possessions: g.hops,
-          'Longest chain': g.longest,
-          'Peak Overclock': Math.round(g.peak) + '%',
-        }).map(([k, v]) => (
-          <div key={k}>
-            {k} <b>{v}</b>
-          </div>
-        ))}
+      <div className="exits">
+        <div className="used">
+          {[...g.seen].map((kind) => (
+            <div key={kind}>
+              <Machine kind={kind} />
+              {kind}
+            </div>
+          ))}
+        </div>
+        <button className="primary" onClick={() => app.start(g.seed)}>
+          Replay route
+        </button>
+        <button onClick={() => app.start()}>New run</button>
+        <button onClick={() => app.show('title')}>Main menu</button>
       </div>
-      <div className="used">
-        {[...g.seen].map((kind) => (
-          <div key={kind}>
-            <Machine kind={kind} />
-            {kind}
-          </div>
-        ))}
-      </div>
-      <button className="primary" onClick={() => app.start(g.seed)}>
-        Replay route
-      </button>
-      <button onClick={() => app.start()}>New run</button>
-      <button onClick={() => app.show('title')}>Main menu</button>
     </>
   )
 }
@@ -272,6 +282,20 @@ function guide(g: Run) {
     return 'Boost through amber'
   if (p.kind === 'Magnet' && !p.latched && rail(g, p)) return 'Latch onto pink rail'
   if (
+    p.kind === 'Magnet' &&
+    !p.latched &&
+    !p.cool &&
+    g.map.walls.some((o) => !o.broken && o.type === 'gate' && o.x > p.x && o.x - p.x < 170)
+  )
+    return 'Pulse shorts the gate'
+  if (
+    p.kind === 'Racer' &&
+    p.ground &&
+    !p.drive &&
+    g.map.walls.some((o) => o.type === 'ramp' && o.x > p.x && o.x - p.x < 150)
+  )
+    return 'Boost off the ramp'
+  if (
     p.kind === 'Demolisher' &&
     !p.drive &&
     g.map.walls.some((o) => !o.broken && o.type === 'armor' && o.x > p.x && o.x - p.x < 152)
@@ -284,22 +308,15 @@ function Hud({ app }: Props) {
     p = g.player,
     d = machines[p.kind],
     target = g.target
-  const ready =
-    p.kind === 'Drone'
-      ? p.fuel
-      : p.cool
-        ? 1 - p.cool / (p.kind === 'Racer' ? 1.23 : 1.34)
-        : (p.kind === 'Runner' && !p.ground) || (p.kind === 'Magnet' && !rail(g, p))
-          ? 0
-          : 1
+  const action = verb(g)
   const hint = guide(g)
   return (
     <section className={'hud' + (p.dead ? ' danger' : '')}>
       <header>
         <div className="body-name" style={{ color: d.color }}>
           {p.kind}
-          <small>{p.latched ? 'Release' : d.ability}</small>
-          <meter aria-label="Ability readiness" min={0} max={1} value={ready} />
+          <small>{action}</small>
+          <meter aria-label="Ability readiness" min={0} max={1} value={ready(g)} />
         </div>
         <div className="route">
           <small>
@@ -340,7 +357,7 @@ function Hud({ app }: Props) {
           onLostPointerCapture={app.release}
           onPointerCancel={app.release}
         >
-          <kbd>Space</kbd> {p.latched ? 'Release' : d.ability}
+          <kbd>Space</kbd> {action}
           <small>Action</small>
         </button>
         {g.targets.length > 1 && (

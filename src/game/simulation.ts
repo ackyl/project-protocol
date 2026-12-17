@@ -1,11 +1,33 @@
-import { dt, sectors, type Body, type Mod, type Kind } from './content'
+import { dt, limit, sectors, type Body, type Mod, type Kind } from './content'
 import { course, choices } from './course'
 import { action, move, collisions } from './physics'
 import { targets, hop } from './possession'
 import { deploy, intercept } from './security'
 export type Cue =
-  'alarm' | 'hijack' | Kind | 'hop' | 'near' | 'smash' | 'wreck' | 'sync' | 'escape' | 'sector' | 'fail'
-export type Effect = { cue: Cue; x: number; y: number; from?: { x: number; y: number } }
+  | 'alarm'
+  | 'hijack'
+  | Kind
+  | 'hop'
+  | 'near'
+  | 'smash'
+  | 'wreck'
+  | 'sync'
+  | 'escape'
+  | 'sector'
+  | 'fail'
+  | 'slam'
+  | 'ramp'
+  | 'pulse'
+  | 'blast'
+  | 'payback'
+export type Effect = {
+  cue: Cue
+  x: number
+  y: number
+  from?: { x: number; y: number }
+  text?: string
+  points?: number
+}
 export class Run {
   phase: 'play' | 'select' | 'escape' | 'fail' = 'play'
   stage = 0
@@ -20,6 +42,10 @@ export class Run {
   hijacks = 0
   kills = 0
   traps = 0
+  paybacks = 0
+  streak = 0
+  bestStreak = 0
+  private streakUntil = 0
   jammed = false
   rescues = 0
   hops = 0
@@ -56,6 +82,10 @@ export class Run {
   emit(cue: Cue, b: Body, from?: Body) {
     this.events.push({ cue, x: b.x, y: b.y + 13, from: from && { x: from.x, y: from.y + 13 } })
   }
+  // Emit a cue with a labelled award for the renderer to print in the world.
+  award(cue: Cue, b: Body, text: string, points: number) {
+    this.events.push({ cue, x: b.x, y: b.y + 13, text, points })
+  }
   cycle() {
     const list = this.targets
     if (this.phase === 'play' && list.length > 1)
@@ -72,7 +102,21 @@ export class Run {
     this.heat = Math.min(100, this.heat + heat)
     if (previous < 75 && this.heat >= 75) this.emit('sync', this.player)
     this.peak = Math.max(this.peak, this.heat)
-    this.score += points * (1 + Math.floor(this.heat / 25))
+    const gain = points * (1 + Math.floor(this.heat / 25))
+    this.score += gain
+    return gain
+  }
+  // Damage done by a discarded body. Quick repeats escalate, the chain stays
+  // alive and the live body gets a shove.
+  payback(b: Body, points: number) {
+    this.streak = this.time < this.streakUntil ? this.streak + 1 : 1
+    this.streakUntil = this.time + 2.6
+    this.bestStreak = Math.max(this.bestStreak, this.streak)
+    this.paybacks++
+    const gain = this.reward(14, points * (1 + Math.min(5, this.streak)))
+    if (this.chain) this.lastHop = Math.max(this.lastHop, this.time - 0.6)
+    if (!this.player.dead) this.player.v = Math.min(limit, this.player.v + 22)
+    this.award('payback', b, this.streak > 1 ? 'PAYBACK x' + this.streak : 'PAYBACK', gain)
   }
   choose(mod: Mod) {
     if (this.phase !== 'select' || !this.offers.includes(mod)) return
@@ -131,6 +175,7 @@ export class Run {
       if (b !== p) {
         b.life -= dt
         b.spent -= dt
+        b.armed = Math.max(0, b.armed - dt)
         if (b.life <= 0) {
           b.dead = true
           continue
@@ -138,7 +183,7 @@ export class Run {
       }
       move(this, b)
       collisions(this, b)
-      if (b !== p && !b.dead && b.drive > 0) {
+      if (b !== p && !b.dead && (b.drive > 0 || b.armed > 0)) {
         for (const other of this.map.bodies) {
           if (other === p || other === b || other.lock || other.dead || other.used) continue
           if (Math.abs(other.x - b.x) < 22 && Math.abs(other.y - b.y) < 16) {
@@ -146,6 +191,7 @@ export class Run {
             other.life = 2
             other.v = b.v * 0.84
             other.vy = 156
+            other.armed = 1
             this.emit('smash', other)
           }
         }

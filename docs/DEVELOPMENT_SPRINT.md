@@ -1,6 +1,6 @@
 # BODY//HOP action sprint
 
-Current work — 05. Expand traversal and make abandoned-body impacts pay off.
+Current work — 06. Builds and contracts.
 
 ## Baseline at 38a2ea1
 
@@ -33,3 +33,9 @@ Pursuit, Interceptor and Enforcer can be hijacked. Hunters punish staying in one
 ## 04 · Build 16 new encounters and three pursuit finales into 4 km escape routes
 
 83 chunks per escape. All 64 reference seeds and a separate 64-run alternate strategy cleared. A normal-speed automated Chrome run using keyboard events and live decision data escaped route 18554D in 93.8 simulation seconds, 89 hops, 1,078,644 points. Typecheck, 14 tests and build passed. In a 32-run sample, the reference line stayed hot for 92 of 94 seconds and scored zero decoy kills. Address trap opportunities in 05 and Overclock saturation in 08.
+
+
+
+## 05 · Arm bodies left mid-ability and pay for what they destroy
+
+Added a Runner slam, Magnet pulse, ramps, fuel tanks, armed chassis and an escalating payback award with callouts in the world. Eight new encounters bring the pool to 37 and put fuel into each finale. On 256 identical seeds, the reference line averaged 19.1 paybacks and 10.6 decoy kills per run, up from zero decoy kills. Firing the current ability before each hop raised that to 30.6 and 18.9. Both lines cleared all 256 in about 95 s. Runs still sit above 75 Overclock 98% of the time, and the throwing line scores only 7% more. Both go to 08. Dev server checks at 1280×720 and 667×375 touch covered the blast, ramp, callouts, help and results. Typecheck, 23 tests and build passed.

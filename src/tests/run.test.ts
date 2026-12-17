@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { body, limit, object, dt } from '../game/content'
 import { Run } from '../game/simulation'
 import { course } from '../game/course'
+import { drive } from './driver'
 function advance(g: Run, n: number) {
   for (let i = 0; i < n; i++) g.tick()
 }
@@ -75,73 +76,6 @@ it('reproduces a seed and varies order', () => {
   expect(course(1, 2)).toEqual(course(1, 2))
   expect(course(1, 2).order).not.toEqual(course(212345, 2).order)
 })
-// Drive the same action and possession commands as the keyboard. Each chunk
-// has a conservative route with no emergency escapes or extended reach.
-function drive(g: Run) {
-  const p = g.player
-  const x = p.x
-  if (!g.stage && x < 900) {
-    if (x > 85 && x < 100 && p.kind === 'Runner' && p.ground) g.action()
-    if (x > 139 && p.kind === 'Runner' && x < 380) {
-      g.hop()
-      g.action()
-    }
-    if (p.kind === 'Racer' && x > 382) {
-      g.hop()
-      g.action()
-    }
-    if (p.kind === 'Drone' && x > 695) g.hop()
-    return
-  }
-  const start = g.stage ? 416 : 1110
-  const index = Math.max(0, Math.ceil((x - start - 145) / g.sector.gap))
-  const anchor = start + index * g.sector.gap
-  const name = g.map.order[index]
-  if (!name || x < anchor - 281) return
-  const target = (
-    {
-      launch: 'Runner',
-      express: 'Racer',
-      press: 'Racer',
-      breaker: 'Demolisher',
-      bridge: 'Magnet',
-      lift: 'Drone',
-      tunnel: 'Racer',
-      bypass: 'Magnet',
-      arc: 'Magnet',
-      breach: 'Demolisher',
-      relay: 'Drone',
-      split: 'Magnet',
-      underpass: 'Drone',
-      kiln: 'Demolisher',
-      foundry: 'Demolisher',
-      rivets: 'Racer',
-      spill: 'Magnet',
-      gantry: 'Drone',
-      collapse: 'Demolisher',
-      slipstream: 'Racer',
-      skyway: 'Drone',
-      overtake: 'Racer',
-      freight: 'Demolisher',
-      bypassLift: 'Magnet',
-      toll: 'Racer',
-      squeeze: 'Demolisher',
-      blackout: 'Magnet',
-      decoy: 'Drone',
-      lockdown: 'Demolisher',
-    } as const
-  )[name]
-  const machine = g.targets.find(
-    (b) => !b.lock && !b.used && b.kind === target && anchor - b.x > 20 && anchor - b.x < 175,
-  )
-  if (machine) {
-    g.hop(machine)
-    if (target !== 'Runner') g.action()
-  }
-  if (name === 'launch' && g.player.kind === 'Runner' && x > anchor - 84 && x < anchor && p.ground) g.action()
-  if (name === 'relay' && x > anchor + 16 && x < anchor + 65 && p.kind === 'Drone')
-    g.hop(g.targets.find((b) => !b.lock && b.kind === 'Runner'))
-}
 it('clears every encounter in 64 complete generated runs without losing a body', () => {
   const covered = new Set()
   for (let seed = 1; seed <= 64; seed++) {
@@ -171,7 +105,7 @@ it('clears every encounter in 64 complete generated runs without losing a body',
     expect(g.phase).toBe('escape')
     expect(g.mods).toHaveLength(2)
   }
-  expect(covered.size).toBe(29)
+  expect(covered.size).toBe(37)
 })
 it('allows an intact body to be reused without farming chain points', () => {
   const g = new Run(2)

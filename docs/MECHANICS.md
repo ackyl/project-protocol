@@ -12,18 +12,28 @@ On transfer the new speed is at least the destination's existing speed and its s
 
 | Body | Cruise | Excess carried | Action |
 | --- | ---: | ---: | --- |
-| Runner | 175 | 82% | Vault from a surface, launching at 408 px/s against gravity of 1,100 px/s² |
+| Runner | 175 | 82% | Vault from a surface, launching at 408 px/s against gravity of 1,100 px/s². Press again above 22 pixels to slam down at 640 px/s |
 | Drone | 165 | 80% | Hold to climb, release to glide down. Full fuel lasts about 1.64 s and takes about 2.38 s to replenish |
 | Racer | 211 | 94% | Boost toward 332 for 0.76 s, available again after 1.23 s |
 | Demolisher | 145 | 74% | Charge toward 292 for 0.94 s, available again after 1.34 s |
-| Magnet | 186 | 76% | Attach under a pink rail, then release on command or at its end |
+| Magnet | 186 | 76% | Attach under a pink rail, where cruise rises by 40. Releasing adds 45 speed. Off the rail, pulse every 1.5 s |
 
 A released machine coasts for up to 2.65 s. It becomes eligible again after 0.68 s if intact. A committed boost or charge can launch unused hosts forward. Reusing an old body adds a possession but earns no fresh-body chain bonus.
+
+## Abandoned bodies and paybacks
+
+Leaving a machine in the middle of its ability arms it. A boosting Racer or charging Demolisher stays live for the rest of its drive plus 0.6 s, a vaulting Runner for 1.2 s, a latched Magnet or a thrusting Drone for 1.4 s. An orange outline and a shrinking bar mark a live chassis. It destroys patrols on contact, including the one locked onto it, and takes out any single obstacle it hits. A boosted Racer or Demolisher still passes through what it could normally break. A machine left cold only coasts and wrecks.
+
+Destruction by an abandoned body is a payback. It adds 14 Overclock and 22 speed to the live body and holds the chain open. Paybacks within 2.6 s of each other escalate. The base award is multiplied by one plus the streak, up to six.
+
+A slam breaks red blocks, sets off fuel within 44 pixels, destroys grounded patrols within 62 and adds 40 speed on landing. A pulse destroys electrical gates from 40 pixels behind to 170 ahead and any Pursuit, Hunter or Jammer within 140.
 
 ## Shared interactions
 
 - Red blocks require clearance or a heavy chassis. Amber shutters break at 250 impact speed. A Demolisher adds 35 impact speed and needs an active charge for reinforced blast doors.
 - Electrical gates occupy the bottom 76 pixels. A Drone or latched Magnet can clear them. A press leaves a moving gap of 45–109 pixels below its teeth.
+- Ramps launch grounded machines at 1.35 times their speed, up to 440 px/s. A boosted Racer clears a blast door or a gate. A cruising one falls short.
+- Fuel tanks stand 34 pixels high. Anything that hits one sets it off, breaking blocks, shutters, blast doors and patrols nearby and chaining to tanks within 118 pixels. Only a boosting, charging or slamming body survives the contact.
 - One-way lifts move between 27 and 73 pixels. Belts add 110 px/s² while grounded. Some unoccupied Racers move at 63 px/s on approach.
 
 ## Scoring

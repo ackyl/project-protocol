@@ -66,9 +66,9 @@ export function intercept(g: Run, b: Body, lock: Lock) {
     if (
       friend.lock ||
       friend.dead ||
-      !friend.drive ||
-      Math.abs(friend.x - b.x) > 27 ||
-      Math.abs(friend.y - b.y) > 31
+      !(friend.drive || friend.armed > 0 || friend.slam) ||
+      Math.abs(friend.x - b.x) > (friend.armed > 0 ? 34 : 27) ||
+      Math.abs(friend.y - b.y) > (friend.armed > 0 ? 42 : 31)
     )
       continue
     destroyUnit(g, b, friend)
@@ -77,10 +77,13 @@ export function intercept(g: Run, b: Body, lock: Lock) {
   if (progress < 1) return
   b.dead = true
   if (type === 'Jammer' || victim.dead) return
+  if (victim.armed > 0) {
+    destroyUnit(g, b, victim)
+    return
+  }
   if (Math.abs(victim.y - b.y) > 32) {
     if (victim === g.player) {
-      g.reward(15, 220)
-      g.emit('near', victim)
+      g.award('near', victim, 'DODGE', g.reward(15, 220))
     }
     return
   }
@@ -93,7 +96,10 @@ export function intercept(g: Run, b: Body, lock: Lock) {
 export function destroyUnit(g: Run, enemy: Body, source: Body) {
   enemy.dead = true
   g.kills++
-  if (source !== g.player) g.traps++
-  g.reward(16, 340)
-  g.emit('smash', enemy)
+  if (source === g.player) g.award('smash', enemy, 'KILL', g.reward(16, 340))
+  else {
+    g.traps++
+    g.emit('smash', enemy)
+    g.payback(enemy, 340)
+  }
 }
