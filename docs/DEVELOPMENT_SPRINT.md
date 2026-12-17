@@ -143,3 +143,9 @@ Casual pilots wrecked in over 40% of their meetings with Blackout and Relay and 
 | Novice | 9 | 17 |
 
 Both scripted lines cleared 512 of 512. The mod table under 11 was measured before this change. A gamepad can now move the volume sliders. Blackout and Decoy were viewed at 1280×720. Typecheck, 57 tests and build passed.
+
+
+
+## 14 · Remove two browser-specific drawing paths
+
+Safari does not offer canvas filters, so the second and third sectors would have lost their backdrop colors there. The same color math now runs once per sector in every browser and matches the Chromium filter to within 1 of 255, in 2 to 6 ms. The ability bar no longer uses a meter element that each engine styles differently. A long press during play no longer opens a menu. No Safari or Firefox engine was available on this machine, so neither fix has been seen there. Typecheck, 57 tests and build passed.

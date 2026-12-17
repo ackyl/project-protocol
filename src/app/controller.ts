@@ -210,6 +210,11 @@ export class Controller {
     window.addEventListener('blur', blur)
     document.addEventListener('visibilitychange', blur)
     canvas.addEventListener('pointerdown', tap)
+    // A long press on the thrust button must not open a menu.
+    const menu = (e: Event) => {
+      if (this.active) e.preventDefault()
+    }
+    window.addEventListener('contextmenu', menu)
     const coarse = matchMedia('(pointer: coarse)').matches
     let id = 0,
       last = performance.now(),
@@ -278,6 +283,7 @@ export class Controller {
       cancelAnimationFrame(id)
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
+      window.removeEventListener('contextmenu', menu)
       window.removeEventListener('resize', resize)
       document.removeEventListener('fullscreenchange', resize)
       window.removeEventListener('blur', blur)

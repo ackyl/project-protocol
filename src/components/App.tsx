@@ -446,7 +446,16 @@ function Hud({ app }: Props) {
         <div className="body-name" style={{ color: d.color }}>
           {p.kind}
           <small>{action}</small>
-          <meter aria-label="Ability readiness" min={0} max={1} value={ready(g)} />
+          <div
+            className="ready"
+            role="meter"
+            aria-label="Ability readiness"
+            aria-valuemin={0}
+            aria-valuemax={1}
+            aria-valuenow={Math.round(ready(g) * 100) / 100}
+          >
+            <i style={{ width: Math.max(0, ready(g)) * 100 + '%' }} />
+          </div>
         </div>
         <div className="route">
           <small>

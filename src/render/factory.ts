@@ -95,6 +95,33 @@ function plate(c: Ctx, x: number, ground: number, accent: string) {
   for (let j = 0; j < 5; j++) box(c, x, ground + 66 + j * 11, 104, 6, dark)
   box(c, x + 45, ground + 53, 14, 120, dark)
 }
+// The same result as the CSS hue-rotate and saturate filters, which Safari does not offer on a canvas.
+export function tint(data: Uint8ClampedArray, degrees: number, amount: number) {
+  const c = Math.cos((degrees * Math.PI) / 180),
+    s = Math.sin((degrees * Math.PI) / 180),
+    a = amount
+  const matrices = [
+    [
+      [0.213 + c * 0.787 - s * 0.213, 0.715 - c * 0.715 - s * 0.715, 0.072 - c * 0.072 + s * 0.928],
+      [0.213 - c * 0.213 + s * 0.143, 0.715 + c * 0.285 + s * 0.14, 0.072 - c * 0.072 - s * 0.283],
+      [0.213 - c * 0.213 - s * 0.787, 0.715 - c * 0.715 + s * 0.715, 0.072 + c * 0.928 + s * 0.072],
+    ],
+    [
+      [0.213 + 0.787 * a, 0.715 - 0.715 * a, 0.072 - 0.072 * a],
+      [0.213 - 0.213 * a, 0.715 + 0.285 * a, 0.072 - 0.072 * a],
+      [0.213 - 0.213 * a, 0.715 - 0.715 * a, 0.072 + 0.928 * a],
+    ],
+  ]
+  for (const [red, green, blue] of matrices)
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i],
+        g = data[i + 1],
+        b = data[i + 2]
+      data[i] = red[0] * r + red[1] * g + red[2] * b
+      data[i + 1] = green[0] * r + green[1] * g + green[2] * b
+      data[i + 2] = blue[0] * r + blue[1] * g + blue[2] * b
+    }
+}
 // Repeating scenery is painted once per sector, then copied. `rise` is how far it reaches above the floor.
 const tiles = new Map<string, HTMLCanvasElement>()
 function stamp(
@@ -127,8 +154,12 @@ export function factory(c: Ctx, cam: number, ground: number, stage: number, t: n
       backdrop.height = bgHeight
       const layer = backdrop.getContext('2d')!
       layer.imageSmoothingEnabled = false
-      layer.filter = ['none', 'hue-rotate(201deg) saturate(1.28)', 'hue-rotate(132deg) saturate(1.55)'][stage]
       layer.drawImage(city, 0, 0, tile, bgHeight)
+      if (stage) {
+        const pixels = layer.getImageData(0, 0, tile, bgHeight)
+        tint(pixels.data, stage === 1 ? 201 : 132, stage === 1 ? 1.28 : 1.55)
+        layer.putImageData(pixels, 0, 0)
+      }
     }
     const shift = Math.round(cam * 0.105)
     for (let i = Math.floor(shift / tile); i <= (shift + w) / tile; i++) {

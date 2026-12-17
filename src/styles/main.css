@@ -25,6 +25,7 @@ body {
   user-select: none;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 main,
 .game,
@@ -424,17 +425,15 @@ header small {
 .body-name {
   min-width: 16%;
 }
-meter {
-  display: block;
-  height: 9px;
+.ready {
+  height: 4px;
+  margin-top: 3px;
   width: 96px;
-}
-meter::-webkit-meter-bar {
   background: #102530;
-  border: 0;
-  border-radius: 0;
 }
-meter::-webkit-meter-optimum-value {
+.ready i {
+  display: block;
+  height: 100%;
   background: var(--cyan);
 }
 .route {
