@@ -13,6 +13,8 @@ npm ci
 npm run dev
 ```
 
+Use landscape orientation. Rotate back to landscape to resume a suspended run. Fullscreen requests a landscape lock where supported.
+
 Open the URL printed by Vite and select **Play**. The first stretch always begins with a red block. Vault just before it, hop into the orange Racer, hit boost and transfer into the Drone. Hold thrust to get over the live gate.
 
 | Input | Desktop | Touch |
@@ -38,6 +40,7 @@ Vite builds a static site in `dist/`. For Vercel, the Vite preset, Node 24, `npm
 
 ## Project notes
 
+- [Sprint tracker](docs/DEVELOPMENT_SPRINT.md)
 - [Game design](docs/GAME_DESIGN.md)
 - [Mechanics and balance](docs/MECHANICS.md)
 - [Visual direction](docs/VISUAL_DIRECTION.md)

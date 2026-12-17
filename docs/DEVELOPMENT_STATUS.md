@@ -1,6 +1,8 @@
 # BODY//HOP development status
 
-## Playable build
+Follow [the active sprint](DEVELOPMENT_SPRINT.md) for the current build. The original release measurements below are historical.
+
+## Original playable build
 
 The local build runs from title to escape or signal loss. It includes five machines, a fixed opening, 13 reusable encounter patterns across three sectors, seven run modifiers, the machine archive and local records. The music uses one looping track with live filtering and an extra percussion layer. Effects are synthesized in the browser.
 

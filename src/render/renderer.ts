@@ -34,7 +34,7 @@ export class Renderer {
       return b === focus ? Math.min(center, Math.hypot(x, y - (h + 15) * sy)) : center
     }
     return g.targets
-      .filter((b) => distance(b) < Math.max(36, 31 * sx))
+      .filter((b) => distance(b) < Math.max(e.pointerType === 'touch' ? 46 : 26, 30 * sx))
       .sort((a, b) => distance(a) - distance(b))[0]
   }
   draw(g: Run, delta: number) {
@@ -51,7 +51,10 @@ export class Renderer {
       this.trail = []
     }
     this.cam = Math.max(p.x - w * 0.58, this.cam + (aim - this.cam) * (1 - Math.exp(-delta * 19)))
-    this.floor = Math.round(Math.min(h * 0.79, h * 0.51 + 90) + Math.max(0, p.y - 60) * 0.07)
+    this.floor = Math.round(
+      Math.min(h * (matchMedia('(pointer: coarse)').matches ? 0.74 : 0.79), h * 0.51 + 90) +
+        Math.max(0, p.y - 60) * 0.07,
+    )
     const cam = Math.round(this.cam),
       floor = this.floor
     const shock = this.bursts.find((e) => e.age < 0.14 && (e.cue === 'smash' || e.cue === 'wreck'))

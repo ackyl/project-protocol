@@ -25,6 +25,13 @@ function Speaker({ app }: Props) {
     </button>
   )
 }
+function Fullscreen({ app }: Props) {
+  return document.fullscreenEnabled ? (
+    <button className="full" onClick={() => void app.fullscreen()}>
+      {document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen'}
+    </button>
+  ) : null
+}
 function Title({ app }: Props) {
   const book = app.book
   return (
@@ -49,6 +56,7 @@ function Title({ app }: Props) {
           PERSONAL BEST <b>{score(book.best)}</b>
         </div>
       </div>
+      <Fullscreen app={app} />
       <nav>
         <button className="primary" onClick={() => app.start()}>
           Play <span aria-hidden>❯❯</span>
@@ -148,6 +156,7 @@ function Menu({ app }: Props) {
     return (
       <>
         <h2>Paused</h2>
+        <Fullscreen app={app} />
         <p>
           {g.sector.name} · #{seedCode(g.seed)}
         </p>
@@ -356,17 +365,34 @@ export function App() {
         aria-label="BODY//HOP factory"
         style={{ visibility: home ? 'hidden' : 'visible' }}
       />
-      {home && <div className="cover" />}
-      {s === 'title' ? (
-        <Title app={app} />
-      ) : s === 'play' ? (
-        <Hud app={app} />
+      {app.portrait ? (
+        <section className="rotate">
+          <div className="device" aria-hidden>
+            ↻
+          </div>
+          <h2>Rotate to play</h2>
+          <p>
+            {s === 'play'
+              ? 'Run paused. Turn sideways to resume.'
+              : 'Turn your device sideways for BODY//HOP.'}
+          </p>
+          <Fullscreen app={app} />
+        </section>
       ) : (
-        <div className="veil">
-          <section key={s} className={'panel ' + s}>
-            <Menu app={app} />
-          </section>
-        </div>
+        <>
+          {home && <div className="cover" />}
+          {s === 'title' ? (
+            <Title app={app} />
+          ) : s === 'play' ? (
+            <Hud app={app} />
+          ) : (
+            <div className="veil">
+              <section key={s} className={'panel ' + s}>
+                <Menu app={app} />
+              </section>
+            </div>
+          )}
+        </>
       )}
     </main>
   )

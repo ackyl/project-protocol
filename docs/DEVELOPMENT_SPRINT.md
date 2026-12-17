@@ -1,0 +1,17 @@
+# BODY//HOP action sprint
+
+Current work — 02. Compare speeds and tune engagement, reach and timing.
+
+## Baseline at 38a2ea1
+
+Normal-speed Chrome opening with keyboard input. Runner starts at 96 px/s and cruises at 108. The first host enters reach around 1.8 s. Vault at 1.82 s, first transfer at 2.44 s, boost, transfer, thrust and third transfer by roughly 4.1 s. The first block and shutter supply most of the action. The opening has a long lead-in and no active threats. The previous full reference route recorded 27 hops in 42.6 s (0.63/s). Speed cap 222. Portrait squeezed the approach view and landscape buttons fell to 44 px.
+
+## Sequence
+
+01 landscape • 02 velocity • 03 pursuit • 04 encounters and pacing • 05 bodies • 06 builds and contracts • 07 art and audio • 08 balance and QA • 09 targeted polish. Entries below record completed work. Unlisted later chunks are pending. Test screens are browser emulations on Windows. Physical devices and perceived difficulty need human review.
+
+
+
+## 01 · Make mobile play landscape-first with rotation pause and safe thumb controls
+
+Portrait suspends the simulation and audio without changing the underlying menu or manual pause. Chrome preview verified rotation during play and pause, restart, direct taps and Possess at 667×375, 844×390 and 932×430 plus 1280×720 desktop. Fullscreen entered in Chrome. Physical screen locking depends on browser support. Typecheck, 10 tests and build passed. Moving traffic targeting will be exercised in the speed pass.

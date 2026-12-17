@@ -7,6 +7,24 @@ export type Screen = 'title' | 'play' | 'pause' | 'select' | 'escape' | 'fail' |
 export class Controller {
   book = read()
   sound = new Sound(this.book)
+  portrait = innerHeight >= innerWidth
+  get active() {
+    return this.screen === 'play' && !this.portrait
+  }
+  async fullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen()
+        return
+      }
+      await document.documentElement.requestFullscreen()
+      const orientation = screen.orientation as ScreenOrientation & { lock?: (mode: string) => Promise<void> }
+      await orientation?.lock?.('landscape')
+    } catch {
+      /* Physical rotation remains available without screen lock. */
+    }
+    this.publish()
+  }
   screen: Screen = 'title'
   back: Screen = 'title'
   game = new Run(1)
@@ -19,7 +37,7 @@ export class Controller {
     if (screen === 'audio' || screen === 'help' || screen === 'archive') this.back = this.screen
     this.screen = screen
     this.game.held = false
-    this.sound.pause(screen === 'pause' || (this.back === 'pause' && screen === 'audio'))
+    this.sound.pause(this.portrait || screen === 'pause' || (this.back === 'pause' && screen === 'audio'))
     this.publish()
   }
   start(seed = 1 + Math.floor(Math.random() * 0xffffff)) {
@@ -37,7 +55,7 @@ export class Controller {
   }
   pause = () => {
     if (this.screen === 'pause') this.show('play')
-    else if (this.screen === 'play') this.show('pause')
+    else if (this.active) this.show('pause')
   }
   changeSound() {
     this.sound.mix()
@@ -49,7 +67,7 @@ export class Controller {
     this.changeSound()
   }
   press = () => {
-    if (this.screen === 'play') {
+    if (this.active) {
       this.game.action()
       this.publish()
     }
@@ -58,7 +76,7 @@ export class Controller {
     this.game.held = false
   }
   possess = () => {
-    if (this.screen === 'play') {
+    if (this.active) {
       this.game.hop()
       this.publish()
     }
@@ -66,16 +84,24 @@ export class Controller {
   attach(canvas: HTMLCanvasElement) {
     const view = (this.view = new Renderer(canvas))
     const resize = () => {
+      this.portrait = innerHeight >= innerWidth
+      if (this.portrait) this.release()
+      this.sound.pause(
+        this.portrait || this.screen === 'pause' || (this.screen === 'audio' && this.back === 'pause'),
+      )
+      this.publish()
+      if (this.portrait) return
       view.resize()
       if (this.screen !== 'title') view.draw(this.game, 0)
     }
     const down = (e: KeyboardEvent) => {
+      if (this.portrait) return
       if (e.code === 'Escape') {
         if (['audio', 'archive', 'help'].includes(this.screen)) this.show(this.back)
         else if (!e.repeat) this.pause()
         return
       }
-      if (this.screen !== 'play') return
+      if (!this.active) return
       if (!['Space', 'KeyE', 'Tab', 'KeyQ', 'KeyM'].includes(e.code)) return
       e.preventDefault()
       if (e.repeat) return
@@ -91,10 +117,10 @@ export class Controller {
       if (e.code === 'Space') this.release()
     }
     const blur = () => {
-      if (this.screen === 'play') this.pause()
+      if (this.active) this.pause()
     }
     const tap = (e: PointerEvent) => {
-      if (e.button || this.screen !== 'play') return
+      if (e.button || !this.active) return
       const b = view.pick(this.game, e)
       if (b) {
         this.game.hop(b)
@@ -104,6 +130,7 @@ export class Controller {
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     window.addEventListener('resize', resize)
+    document.addEventListener('fullscreenchange', resize)
     window.addEventListener('blur', blur)
     document.addEventListener('visibilitychange', blur)
     canvas.addEventListener('pointerdown', tap)
@@ -113,7 +140,7 @@ export class Controller {
     const frame = (now: number) => {
       const delta = Math.min(0.1, (now - last) / 1000)
       last = now
-      if (this.screen === 'play') {
+      if (this.active) {
         const g = this.game
         if (this.freeze > 0) this.freeze -= delta
         else this.bank += delta
@@ -157,6 +184,7 @@ export class Controller {
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
       window.removeEventListener('resize', resize)
+      document.removeEventListener('fullscreenchange', resize)
       window.removeEventListener('blur', blur)
       document.removeEventListener('visibilitychange', blur)
       canvas.removeEventListener('pointerdown', tap)
