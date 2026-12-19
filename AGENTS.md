@@ -36,4 +36,4 @@ A player can start a run, chain possessions through all three sectors and their 
 
 ## Deployment
 
-At each completed task or checkpoint, commit the task changes and push to `origin/master`, then verify the remote commit. Deploy only from commits pushed to `main` through the project's configured Git-based deployment pipeline. Never deploy directly to Vercel from a local checkout, temporary directory, CLI, API, or dashboard.
+At each completed task or checkpoint, commit the task changes and push to `origin/main`, then verify the remote commit. `main` is the only branch. Deploy only from commits pushed to `main` through the project's configured Git-based deployment pipeline. Never deploy directly to Vercel from a local checkout, temporary directory, CLI, API, or dashboard.
