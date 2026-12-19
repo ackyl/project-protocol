@@ -35,6 +35,8 @@
 
 ## Verification
 
+The production build has the browser title **Project Protocol - Signal Run** and the existing PNG favicon. Typecheck, all 68 tests, and the build passed.
+
 **Pilot escapes over 400 seeds** after chunk 13. Chunk 15 kept perfect, good and casual within noise at 400, 350 and 110.
 
 | Pilot | Timing error, misses | Escapes |
