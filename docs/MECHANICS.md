@@ -90,6 +90,22 @@ A wreck opens a 1.35 s rescue window. Missing the rescue ends the run, and the r
 - Menus, focus loss and portrait orientation suspend the simulation. Long frames are clamped to 100 ms.
 - Blocked browser storage falls back to memory for the session.
 
+## Highway run prototype
+
+Rules read from `src/chase/`. The road runs along x; y runs down the screen. The service road is 60–108, a walled verge 108–140 and four highway lanes of 26 pixels fill 140–244. Ramps open the verge for 120 pixels and close with a wall; each service road ends in a dead-end wall.
+
+| Vehicle | Cruise | Top | Action, speed | Steer | Integrity |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Car | 190 | 240 | Boost to 330 for 0.9 s, every 2.2 s | 120 | 3 |
+| Truck | 150 | 195 | Ram at 260 for 1.1 s, every 2.6 s; breaks barricades and wrecks patrols | 80 | 6 |
+| Bike | 210 | 270 | Nitro to 360 for 0.8 s, every 2.0 s | 165 | 1.5 |
+
+- **Hops** reach 40 pixels behind, 130 ahead and 100 across, or 170 ahead and 140 across during the 1.4 s after a wreck. Patrols cannot be taken. A hop waits 0.3 s after the last, and a vehicle just left waits 0.6 s. The new vehicle keeps at least 90% of the old speed. A vehicle left mid-action keeps its speed for 1.6 s and wrecks any patrol it touches.
+- **Patrols** arrive 300 pixels behind every 3.2 s, up to one, two after 3,300 and three after 7,600. They reach 285, ram for one integrity point at most every 1.6 s, then drop back. They always swerve around barricades and swerve around traffic with a skill of 0.7–0.98; a hard rear-end into traffic or a wreck takes them out.
+- **Sight.** Patrols see anything in the open within 420 pixels; cover hides everything under it. A patrol that has not seen its target for 3 s loses it. A hop seen by a patrol or the drone retargets the patrols; an unseen hop leaves them on the empty vehicle until they catch it at a stop. Using the action or crashing in sight reveals the signal. A searching patrol recognises any vehicle faster than 225. From 2,400 the drone's 42-pixel light follows the vehicle the patrols believe is the signal, or sweeps the road; 0.45 s in the light identifies the signal.
+- **Damage.** Barricades and walls cost 1 plus speed over 150 once per impact; rear-ending traffic costs relative speed over 300 above 70 px/s; a side-swipe at speed costs 0.25. At zero integrity the signal has 1.4 s to hop or is caught.
+- **Score.** Half a point per pixel of new ground, 150 per close pass under 5 pixels above 170, 500 per takedown near the signal (750 by an empty vehicle), 400 per ghosted hop, 200 per barricade smashed, and 3,000 plus 40 per second under 100 s for escaping at 12,900.
+
 ## Source reference
 
 The rules are in [src/game/](../src/game/). Machine and sector values are in [content.ts](../src/game/content.ts), encounter generation in [course.ts](../src/game/course.ts), contracts in [contracts.ts](../src/game/contracts.ts), and patrol roles in [security.ts](../src/game/security.ts).

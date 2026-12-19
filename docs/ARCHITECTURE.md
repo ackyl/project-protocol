@@ -31,6 +31,12 @@
 | `src/render/renderer.ts` | Camera, host markers, effects and pointer picking |
 | `src/audio/sound.ts` | Audio activation, music, filters, effects and mixing |
 | `src/components/App.tsx` | React menus, archive, prompts, HUD and touch controls |
+| `src/chase/content.ts` | Highway run prototype: vehicles, road bands, patrol and drone tuning, the authored stretch |
+| `src/chase/sim.ts` | Highway run deterministic 60 Hz chase: traffic, patrols, sight, hops, collisions and scoring |
+| `src/chase/render.ts` | Highway run top-down drawing, cover, drone light, markers and effects |
+| `src/chase/audio.ts` | Highway run music, siren and synthesized cues, using the main game's volume settings |
+| `src/chase/Highway.tsx` | Highway run screens, HUD, keyboard, touch stick, gamepad and loop. `main.tsx` shows it for `#highway` |
+| `src/tests/chaseBot.ts` | Autopilot for the Highway run used by its tests and escape study |
 | `src/tests/driver.ts` | Route driver shared by the simulation suite and browser checks. Its throwing option arms every body it leaves |
 | `src/tests/pilot.ts` | A player model that reads hazards with a set reaction error and miss rate. Used to find unfair encounters and compare skill levels |
 | `scripts/offline.mjs`, `scripts/worker.js` | Post-build step that lists the output and writes the offline worker |

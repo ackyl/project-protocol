@@ -1,0 +1,284 @@
+/* Highway chase prototype. Shares the fonts and colours of the main game. */
+.hw .game {
+  touch-action: none;
+}
+.hw kbd {
+  font: 700 0.62rem var(--mono);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 1px 4px;
+  opacity: 0.8;
+}
+.hw-panel {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 560px);
+  height: fit-content;
+  max-height: 96dvh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(14px, 3vh, 26px) clamp(16px, 3vw, 30px);
+  background: #04121bf2;
+  border-top: 4px solid var(--cyan);
+  box-shadow: 0 0 0 100vmax #02090ea8;
+}
+.hw-panel h1,
+.hw-panel h2 {
+  font: 900 italic clamp(30px, 6vh, 52px) / 0.95 var(--head);
+  text-transform: uppercase;
+}
+.hw-panel h2.won {
+  color: var(--cyan);
+}
+.hw-panel h2.lost {
+  color: #ff4566;
+}
+.hw-panel > small {
+  font: 700 0.72rem var(--mono);
+  color: var(--cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.hw-panel p {
+  font-weight: 600;
+  line-height: 1.25;
+  color: #c4d3dc;
+}
+.hw-panel dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 14px;
+  font-size: 0.86rem;
+}
+.hw-panel dt {
+  margin: 0;
+  font: 700 0.7rem var(--mono);
+  color: var(--cyan);
+  padding-top: 3px;
+  text-transform: uppercase;
+}
+.hw-panel dd {
+  color: #c4d3dc;
+}
+.hw-panel button {
+  text-align: left;
+  padding: 9px 14px;
+  border-bottom: 1px solid #ffffff1f;
+}
+.hw-panel button.primary {
+  background: var(--cyan);
+  color: var(--ink);
+  font-style: italic;
+  font-weight: 900;
+}
+.hw-panel button:focus-visible {
+  outline: 3px solid #fff;
+}
+.hw-total {
+  font: 900 italic clamp(26px, 5vh, 40px) var(--head);
+}
+.hw-panel .hw-stats {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+.hw-stats div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid #ffffff14;
+}
+.hw-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  touch-action: none;
+}
+.hw-hud .hw-top {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.hw-ride {
+  font: 900 italic clamp(18px, 3.2vh, 28px) / 1 var(--head);
+  text-transform: uppercase;
+  color: var(--cyan);
+  min-width: 110px;
+}
+.hw-ride small {
+  display: block;
+  font: 700 0.62rem var(--mono);
+  color: #e9f3f7;
+}
+.hw-meter,
+.hw-route i {
+  display: block;
+  height: 4px;
+  margin-top: 4px;
+  background: #ffffff22;
+}
+.hw-meter b,
+.hw-route b {
+  display: block;
+  height: 100%;
+  background: var(--cyan);
+}
+.hw-hp {
+  display: flex;
+  gap: 3px;
+  margin-top: 5px;
+}
+.hw-hp b {
+  width: 12px;
+  height: 6px;
+  background: #ffffff22;
+  transform: skewX(-12deg);
+}
+.hw-hp b.on {
+  background: #f4f8fa;
+}
+.hw-hp b.half {
+  background: linear-gradient(90deg, #f4f8fa 50%, #ffffff22 50%);
+}
+.danger .hw-hp b {
+  background: #ff4566;
+}
+.hw-route {
+  flex: 1;
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+}
+.hw-route small {
+  font: 700 0.62rem var(--mono);
+  color: #e9f3f7;
+  text-transform: uppercase;
+}
+.hw-status {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 8px;
+  font: 900 italic 0.95rem var(--head);
+  background: #04121bd8;
+  border-left: 3px solid currentColor;
+}
+.hw-status.seen {
+  color: #ff4566;
+  animation: hw-blink 0.5s steps(2) infinite;
+}
+.hw-status.hunted {
+  color: #ffb13b;
+}
+.hw-status.ghost,
+.hw-status.clear {
+  color: var(--cyan);
+}
+@keyframes hw-blink {
+  50% {
+    border-left-color: transparent;
+  }
+}
+.hw-score {
+  font: 900 italic clamp(18px, 3.2vh, 28px) / 1 var(--head);
+  text-align: right;
+}
+.hw-score small {
+  display: block;
+  font: 700 0.62rem var(--mono);
+  color: #c4d3dc;
+}
+.hw-pause {
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+  background: #04121bd0;
+  border: 1px solid #ffffff30;
+  font-size: 1rem;
+}
+.hw-hint {
+  position: absolute;
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + clamp(56px, 15vh, 92px));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  background: #031219ed;
+  font: 700 0.72rem var(--mono);
+  text-transform: uppercase;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+.danger .hw-hint {
+  color: #ff4566;
+}
+.hw-hud .hw-bottom {
+  position: absolute;
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.hw-keys,
+.hw-steer {
+  font: 700 0.62rem var(--mono);
+  color: #c4d3dc;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.hw-buttons {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+.hw-buttons button {
+  min-width: clamp(96px, 16vw, 150px);
+  min-height: clamp(44px, 12vh, 72px);
+  padding: 6px 14px;
+  text-align: center;
+  background: #04121bd8;
+  border: 2px solid #ffffff40;
+  touch-action: none;
+}
+.hw-buttons small {
+  display: block;
+  font: 700 0.58rem var(--mono);
+}
+.hw-hop {
+  background: var(--cyan) !important;
+  color: var(--ink);
+  border-color: var(--cyan) !important;
+}
+.hw-hop:disabled {
+  opacity: 0.45;
+}
+.hw-stick {
+  position: fixed;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border: 2px solid #41ffff80;
+  border-radius: 50%;
+}
+.hw-stick i {
+  position: absolute;
+  inset: 30px;
+  border-radius: 50%;
+  background: #41ffff90;
+}
+@media (pointer: fine) {
+  .hw-buttons button {
+    min-height: 44px;
+  }
+}
+@media (pointer: coarse) {
+  .hw-buttons kbd {
+    display: none;
+  }
+}

@@ -7,6 +7,17 @@
 
 The player is a rogue signal moving through an industrial complex. The cyan core marks its current host. Forward motion is automatic. A hop changes the player's location, momentum and available action in one input. Five machines, three sectors, one exit.
 
+## Direction under test: Highway run
+
+The owner asked for a different feel: a top-down highway seen from above, free steering, ducking into cover and side roads, chased the whole way, and every run ending in an escape. A playable slice, **Highway run**, sits beside the main game (title menu or `#highway`) on the `feature/highway-chase` branch so the two can be compared before anything is rebuilt.
+
+- **Keeps the hook.** The signal still hops between vehicles. Patrols chase the vehicle they believe it is in, so a hop nobody sees leaves them chasing an empty car, and a car left mid-boost still wrecks the patrol behind it.
+- **Changes the controls.** Steering is free (keys, left stick or a thumb drag), plus two buttons: the vehicle's action (Car boost, Truck ram, Bike nitro) and hop.
+- **One authored stretch** of about 1.3 km: a four-lane highway with two service roads reached by ramps, overpasses, tunnels and a warehouse for cover, roadblocks with a gap or a detour, a full roadblock only a truck or the service road gets past, a construction zone, a drone searchlight and an exit gate. Traffic is generated from the seed.
+- **Stealth against speed.** Cover hides you and breaks a patrol's lock after 3 s. A searching patrol recognises anything faster than traffic, so blending in means slowing down.
+
+Whether this replaces the side-scroller, merges with it or is dropped is the owner's call after playing it.
+
 ## Design pillars
 
 1. **Decisions at speed.** You can vault the first obstacle or immediately hijack a moving Racer. Each machine is both a tool and a stepping stone to the next one. A crash changes the question from "Which route pays most?" to "What can I still reach?"
