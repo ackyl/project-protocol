@@ -26,15 +26,15 @@ The rebuild in `5aeff28` replaced the Cinder Run slice. The action sprint below 
 | 14 | Browser-specific drawing paths removed | ✅ |
 | 15 | Three new first-sector encounters | ✅ |
 
-### Signal run slice
+### Signal run
 
 The owner asked for a top-down escape that travels up the screen, with a rich landscape, snappy crashes and skill in moving between machines, keeping the possession idea. A first left-to-right highway slice with free steering was built (`be19486`) and replaced after feedback. Both live on `feature/highway-chase`, branched from the documentation baseline. The *Possess anything* chunk 16 work stays on `feature/possess-anything` until a direction is chosen.
 
 | Step | Work | Status |
 | --- | --- | --- |
 | Highway run | Left-to-right chase with free steering and hops | Replaced |
-| Signal run | Bottom-up escape: ride machines, fling between them, machine actions, three zones, helicopter, slow-motion aim; tests and autopilot | ✅ Built, waiting for playtest |
-| Next | Decide: replace the side-scroller, merge ideas, or drop the slice | — |
+| Signal run | Bottom-up escape: ride machines, fling between them, machine actions, three zones, helicopter; tests and autopilot | ✅ |
+| Main game | Signal run opens by default, the side-scroller moves to `#classic`; slow motion and freeze-frames removed; drawing at device resolution with frame interpolation; pushed to production | ✅ |
 
 ## Acceptance checks
 

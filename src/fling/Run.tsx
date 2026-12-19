@@ -1,16 +1,13 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { dt, fling, length, machines, zoneAt, type Kind } from './content'
-import { Signal, type Effect } from './sim'
+import { Signal } from './sim'
 import { SignalView, type Aim } from './render'
 import { SignalAudio } from './audio'
 import '../styles/run.css'
 
-// Signal run: its own screens, aim input, slow motion and loop beside the main game.
+// Signal run: screens, aim input and the loop. Time always runs at full
+// speed; the renderer draws between fixed steps so motion stays smooth.
 type Screen = 'title' | 'play' | 'pause' | 'escape' | 'caught'
-// While aiming, time runs at this rate until the focus meter is empty.
-const slow = 0.3,
-  focusMax = 1.6
-const freeze: Partial<Record<Effect['cue'], number>> = { land: 0.04, smash: 0.06, takedown: 0.07, blast: 0.08, wreck: 0.07 }
 class RunApp {
   screen: Screen = 'title'
   game = new Signal(1)
@@ -18,7 +15,6 @@ class RunApp {
   audio = new SignalAudio()
   portrait = innerHeight > innerWidth
   coarse = matchMedia('(pointer: coarse)').matches
-  focus = focusMax
   publish = () => {}
   // A drag in progress, in client pixels; or a keyboard or stick aim offset in world pixels.
   drag?: { id: number; x0: number; y0: number; x: number; y: number }
@@ -27,7 +23,6 @@ class RunApp {
   private keys = new Set<string>()
   private pad: boolean[] = []
   private shown = 0
-  private hold = 0
   show(screen: Screen) {
     this.screen = screen
     this.shown = performance.now()
@@ -40,7 +35,6 @@ class RunApp {
     this.view.bursts = []
     this.view.callouts = []
     this.view.follow(this.game, 0)
-    this.focus = focusMax
     void this.audio.start()
     if (this.coarse) void this.landscape()
     this.show('play')
@@ -71,9 +65,6 @@ class RunApp {
     }
     const o = this.keyAim ?? this.padAim
     return o && { x: p.x + o.x, y: p.y + o.y }
-  }
-  get aiming() {
-    return !!this.aim && this.game.player.mode !== 'air'
   }
   release() {
     const a = this.aim
@@ -216,26 +207,18 @@ class RunApp {
           this.keyAim.x = Math.max(-fling.range, Math.min(fling.range, this.keyAim.x + ix * 260 * real))
           this.keyAim.y = Math.max(-fling.range, Math.min(fling.range, this.keyAim.y + iy * 260 * real))
         }
-        const aiming = this.aiming
-        if (aiming) this.focus = Math.max(0, this.focus - real)
-        else this.focus = Math.min(focusMax, this.focus + real * 0.45)
-        const rate = aiming && this.focus > 0 ? slow : 1
-        if (this.hold > 0) this.hold -= real
-        else {
-          bank += real * rate
-          while (bank >= dt) {
-            g.tick()
-            bank -= dt
-          }
+        bank += real
+        while (bank >= dt) {
+          g.tick()
+          bank -= dt
         }
         for (const e of g.events) {
           view.add(e)
           this.audio.cue(e, g)
-          this.hold = Math.max(this.hold, freeze[e.cue] ?? 0)
         }
         g.events.length = 0
         this.audio.update(g)
-        view.draw(g, this.hold > 0 ? 0 : real * rate, this.aim)
+        view.draw(g, real, this.aim, g.phase === 'play' ? bank : 0)
         if (g.phase !== 'play') {
           this.audio.stop()
           this.show(g.phase)
@@ -306,7 +289,7 @@ type Props = { app: RunApp }
 function Title({ app }: Props) {
   return (
     <section className="hw-panel hw-title">
-      <small>Project Protocol · prototype</small>
+      <small>Project Protocol</small>
       <h1>Signal run</h1>
       <p>
         You are a rogue signal. Never drive: fling yourself between moving machines, fire whatever they do, and
@@ -314,7 +297,7 @@ function Title({ app }: Props) {
       </p>
       <dl>
         <dt>Fling</dt>
-        <dd>Drag back anywhere and release, like a slingshot. Time slows while you aim. Tap a machine to jump straight in</dd>
+        <dd>Drag back anywhere and release, like a slingshot. Tap a machine to jump straight in</dd>
         <dt>Space · Action</dt>
         <dd>Car boosts, truck jackknifes, bike wheelies, train horn clears the line, drone dive-bombs</dd>
         <dt>Keys · pad</dt>
@@ -327,7 +310,9 @@ function Title({ app }: Props) {
       <button className="primary" onClick={() => app.start()}>
         Run <span aria-hidden>❯❯</span>
       </button>
-      <button onClick={() => (location.hash = '')}>Back to Project Protocol</button>
+      <button onClick={() => (location.hash = 'classic')}>
+        Classic side-scroller <small>Original game</small>
+      </button>
     </section>
   )
 }
@@ -379,12 +364,7 @@ function Hud({ app, g }: Props & { g: Signal }) {
       </div>
       {tip && <div className="hw-hint">{tip}</div>}
       <div className="hw-bottom">
-        <span className="hw-focus" aria-label="Slow motion left">
-          Focus
-          <i>
-            <b style={{ width: (app.focus / focusMax) * 100 + '%' }} />
-          </i>
-        </span>
+        <span className="hw-keys">{app.coarse ? 'Drag back, release to fling' : 'Drag back and release · arrows + E'}</span>
         <div className="hw-buttons">
           <button
             className="hw-act"

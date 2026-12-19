@@ -1,4 +1,4 @@
-import { box, cyan, disk, ink, line, orange, red, white, type Ctx } from '../render/sprites'
+import { cyan, ink, orange, red, white, type Ctx } from '../render/sprites'
 import { fling, lane, length, threat, width, zones } from './content'
 import type { Effect, Mover, Signal } from './sim'
 
@@ -12,11 +12,38 @@ const asphalt = '#1e2834',
 type Burst = Effect & { age: number }
 type Callout = { text: string; points: number; x: number; y: number; age: number; hot: boolean }
 export type Aim = { x: number; y: number } | undefined
+// Drawing happens in logical pixels under a scale transform. Edges snap to
+// device pixels, so pixel art stays crisp while motion moves in steps far
+// smaller than a logical pixel.
+let K = 1
+const snap = (n: number) => Math.round(n * K) / K
+function box(c: Ctx, x: number, y: number, w: number, h: number, color: string) {
+  const x0 = snap(x),
+    y0 = snap(y)
+  c.fillStyle = color
+  c.fillRect(x0, y0, snap(x + w) - x0, snap(y + h) - y0)
+}
+function line(c: Ctx, x: number, y: number, u: number, v: number, color: string, r = 1) {
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(x - u), Math.abs(y - v))))
+  for (let i = 0; i <= n; i++) box(c, x + ((u - x) * i) / n, y + ((v - y) * i) / n, r, r, color)
+}
+function disk(c: Ctx, x: number, y: number, r: number, color: string) {
+  for (let i = -r; i <= r; i++) {
+    const w = Math.round(Math.sqrt(r * r - i * i))
+    box(c, x - w, y + i, 2 * w + 1, 1, color)
+  }
+}
+// The view shows this many world pixels from top to bottom.
+const view = 340
 const hash = (a: number, b: number) => (Math.imul(a * 73856093 ^ b * 19349663, 2654435761) >>> 0) / 4294967296
 export class SignalView {
   c: Ctx
   cx = 0
   cy = 0
+  // Device pixels per logical pixel, and the view size in logical pixels.
+  k = 1
+  W = 352
+  H = view
   bursts: Burst[] = []
   callouts: Callout[] = []
   shake = 0
@@ -26,69 +53,95 @@ export class SignalView {
     this.resize()
   }
   resize() {
-    const aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight)
-    this.canvas.width = Math.max(352, Math.round(340 * aspect))
-    this.canvas.height = Math.round(this.canvas.width / aspect)
-    this.c.imageSmoothingEnabled = false
+    const dpr = Math.min(2, devicePixelRatio || 1)
+    this.canvas.width = Math.max(1, Math.round(this.canvas.clientWidth * dpr))
+    this.canvas.height = Math.max(1, Math.round(this.canvas.clientHeight * dpr))
+    this.k = Math.min(this.canvas.height / view, this.canvas.width / 352)
+    this.W = this.canvas.width / this.k
+    this.H = this.canvas.height / this.k
   }
   // World point under a screen position, in logical pixels.
   world(clientX: number, clientY: number) {
     const r = this.canvas.getBoundingClientRect()
     return {
-      x: ((clientX - r.left) / r.width) * this.canvas.width + this.cx,
-      y: this.cy - ((clientY - r.top) / r.height) * this.canvas.height,
+      x: ((clientX - r.left) / r.width) * this.W + this.cx,
+      y: this.cy - ((clientY - r.top) / r.height) * this.H,
     }
   }
   // Logical pixels per CSS pixel, to turn a drag into a world distance.
   get scale() {
-    return this.canvas.width / Math.max(1, this.canvas.getBoundingClientRect().width)
+    return this.W / Math.max(1, this.canvas.getBoundingClientRect().width)
   }
-  follow(g: Signal, delta: number) {
-    const w = this.canvas.width,
-      h = this.canvas.height,
-      p = g.player
+  follow(g: Signal, delta: number, lead = 0) {
+    const w = this.W,
+      h = this.H,
+      p = this.at(g, lead)
     const gx = width > w ? Math.max(0, Math.min(width - w, p.x - w / 2)) : (width - w) / 2
-    const lead = p.mode === 'ride' && p.ride ? Math.min(40, p.ride.vy * 0.12) : 0
-    const gy = p.y + h * 0.7 + lead
+    // A fixed forward lead, so landing in a faster or slower machine does not jolt the view.
+    const gy = p.y + h * 0.7 + 24
     const k = delta ? 1 - Math.exp(-delta * 7) : 1
     this.cx += (gx - this.cx) * k
     this.cy += (gy - this.cy) * (delta ? 1 - Math.exp(-delta * 10) : 1)
     if (Math.abs(this.cy - gy) > h) this.cy = gy
   }
+  // Where the signal is drawn: `lead` seconds past the last step, so motion
+  // stays smooth between the fixed 60 Hz steps.
+  at(g: Signal, lead: number) {
+    const p = g.player
+    if (p.mode === 'ride' && p.ride) return { x: p.ride.x + p.ride.vx * lead, y: p.ride.y + p.ride.vy * lead }
+    if (p.mode === 'air') {
+      const k = Math.min(1, (p.t + lead) / p.T)
+      return { x: p.from.x + (p.to.x - p.from.x) * k, y: p.from.y + (p.to.y - p.from.y) * k }
+    }
+    return { x: p.x, y: p.y }
+  }
   add(e: Effect) {
     this.bursts.push({ ...e, age: 0 })
-    if (e.cue === 'wreck' || e.cue === 'blast' || e.cue === 'takedown') this.shake = Math.max(this.shake, e.cue === 'blast' ? 0.22 : 0.14)
+    // Shake only for big moments, so ordinary bumps keep the picture steady.
+    if (e.cue === 'blast' || (e.cue === 'wreck' && e.text) || e.cue === 'takedown')
+      this.shake = Math.max(this.shake, e.cue === 'blast' ? 0.18 : 0.1)
     if (!e.text) return
     this.callouts.push({ text: e.text, points: e.points ?? 0, x: e.x, y: e.y, age: 0, hot: !!e.hot })
     if (this.callouts.length > 5) this.callouts.shift()
   }
-  draw(g: Signal, delta: number, aim?: Aim) {
+  draw(g: Signal, delta: number, aim?: Aim, lead = 0) {
     const c = this.c,
-      w = this.canvas.width,
-      h = this.canvas.height,
-      t = g.time
-    this.follow(g, delta)
+      w = this.W,
+      h = this.H,
+      t = g.time + lead
+    K = this.k
+    this.follow(g, delta, lead)
     this.shake = Math.max(0, this.shake - delta)
     c.save()
-    if (this.shake && !this.reduced) c.translate(Math.round(Math.sin(t * 90) * 3 * this.shake * 6), Math.round(Math.cos(t * 71) * 3 * this.shake * 6))
-    const cx = Math.round(this.cx),
-      cy = Math.round(this.cy)
+    c.setTransform(this.k, 0, 0, this.k, 0, 0)
+    if (this.shake && !this.reduced) c.translate(Math.sin(t * 90) * this.shake * 14, Math.cos(t * 71) * this.shake * 14)
+    const cx = this.cx,
+      cy = this.cy
     const top = cy,
       bottom = cy - h
     this.ground(c, g, cx, cy, w, h, t)
-    const sx = (x: number) => Math.round(x - cx),
-      sy = (y: number) => Math.round(cy - y)
+    const sx = (x: number) => x - cx,
+      sy = (y: number) => cy - y
+    const ex = (m: Mover) => ({ x: sx(m.x + m.vx * lead), y: sy(m.y + m.vy * lead) })
     for (const b of g.blocks) {
       if (b.y < bottom - 20 || b.y > top + 20) continue
       this.block(c, b, sx(b.x), sy(b.y), t)
     }
     const visible = g.movers.filter((m) => m.y > bottom - 50 && m.y < top + 50)
-    for (const m of visible) if (m.kind !== 'Drone') this.vehicle(c, m, sx(m.x), sy(m.y), t, m === g.player.ride)
-    for (const m of visible) if (m.kind === 'Drone') this.drone(c, m, sx(m.x), sy(m.y), t, m === g.player.ride)
-    if (g.heli) this.heli(c, g, sx, sy, t)
+    for (const m of visible)
+      if (m.kind !== 'Drone') {
+        const e = ex(m)
+        this.vehicle(c, m, e.x, e.y, t, m === g.player.ride)
+      }
+    for (const m of visible)
+      if (m.kind === 'Drone') {
+        const e = ex(m)
+        this.drone(c, m, e.x, e.y, t, m === g.player.ride)
+      }
+    if (g.heli) this.heli(c, g, sx, sy, t, ex)
     // Aim: the arc, the landing reticle and what it will catch.
-    if (aim && g.player.mode !== 'air' && g.phase === 'play') this.aim(c, g, aim, sx, sy, t)
-    this.signal(c, g, sx, sy, t)
+    if (aim && g.player.mode !== 'air' && g.phase === 'play') this.aim(c, g, aim, sx, sy, t, ex, lead)
+    this.signal(c, g, sx, sy, t, lead)
     this.effects(c, sx, sy, delta)
     // Patrols closing from below the screen.
     for (const m of g.movers) {
@@ -309,7 +362,7 @@ export class SignalView {
     box(c, x - 1, y - 1, 2, 2, live ? cyan : '#bcfa5e')
     if (live) this.outline(c, m, x, y, cyan)
   }
-  private heli(c: Ctx, g: Signal, sx: (x: number) => number, sy: (y: number) => number, t: number) {
+  private heli(c: Ctx, g: Signal, sx: (x: number) => number, sy: (y: number) => number, t: number, ex: (m: Mover) => { x: number; y: number }) {
     const hl = g.heli!
     const x = sx(hl.x),
       y = sy(hl.y)
@@ -324,8 +377,7 @@ export class SignalView {
     box(c, x - 1, y - 1, 2, 2, (t * 4) % 1 < 0.5 ? red : white)
     const lock = hl.lock
     if (!lock || hl.state === 'hover') return
-    const lx = sx(lock.x),
-      ly = sy(lock.y)
+    const { x: lx, y: ly } = ex(lock)
     if (hl.state === 'lock') {
       // Red corners close on the target as the lock completes.
       const k = 1 - hl.t / threat.heli.lock
@@ -356,8 +408,17 @@ export class SignalView {
     box(c, l, tp, 1, m.h + 4, color)
     box(c, l + m.w + 3, tp, 1, m.h + 4, color)
   }
-  private aim(c: Ctx, g: Signal, aim: { x: number; y: number }, sx: (x: number) => number, sy: (y: number) => number, t: number) {
-    const p = g.player
+  private aim(
+    c: Ctx,
+    g: Signal,
+    aim: { x: number; y: number },
+    sx: (x: number) => number,
+    sy: (y: number) => number,
+    t: number,
+    ex: (m: Mover) => { x: number; y: number },
+    lead: number,
+  ) {
+    const p = { ...g.player, ...this.at(g, lead) }
     const shot = g.aim(aim.x, aim.y)
     const range = p.mode === 'ground' ? fling.groundRange : fling.range
     // A faint range ring around the signal.
@@ -385,8 +446,7 @@ export class SignalView {
       box(c, x1 + Math.cos(a) * r, y1 + Math.sin(a) * r, 2, 2, color)
     }
     if (target && 'role' in target && kind === 'ride') {
-      const tx = sx(target.x),
-        ty = sy(target.y)
+      const { x: tx, y: ty } = ex(target)
       for (const s of [-1, 1])
         for (const e of [-1, 1]) {
           const u = tx + s * (target.w / 2 + 4) - (s > 0 ? 1 : 0),
@@ -402,12 +462,13 @@ export class SignalView {
     c.fillStyle = ink
     c.fillText(tag, Math.round(x1 - size / 2) + 3, y1 - 13)
   }
-  private signal(c: Ctx, g: Signal, sx: (x: number) => number, sy: (y: number) => number, t: number) {
+  private signal(c: Ctx, g: Signal, sx: (x: number) => number, sy: (y: number) => number, t: number, lead: number) {
     const p = g.player
-    const x = sx(p.x),
-      y = sy(p.y)
+    const at = this.at(g, lead)
+    const x = sx(at.x),
+      y = sy(at.y)
     if (p.mode === 'air') {
-      const k = Math.min(1, p.t / p.T)
+      const k = Math.min(1, (p.t + lead) / p.T)
       const lift = Math.sin(k * Math.PI) * Math.min(26, Math.hypot(p.to.x - p.from.x, p.to.y - p.from.y) * 0.18)
       disk(c, x + 2, y + 2, 3, '#00000080')
       const fx = sx(p.from.x),
@@ -477,8 +538,8 @@ export class SignalView {
       c.font = `bold ${e.hot ? 11 : 9}px monospace`
       const text = e.points ? `${e.text ? e.text + ' ' : ''}+${Math.round(e.points).toLocaleString('en-US')}` : e.text
       const size = Math.ceil(c.measureText(text).width)
-      const x = Math.round(Math.min(this.canvas.width - size - 6, Math.max(6, sx(e.x) - size / 2)))
-      const y = Math.round(Math.min(last - 14, Math.max(30, sy(e.y) - 22 - e.age * 26)))
+      const x = Math.min(this.W - size - 6, Math.max(6, sx(e.x) - size / 2))
+      const y = Math.min(last - 14, Math.max(30, sy(e.y) - 22 - e.age * 26))
       last = y
       c.globalAlpha = Math.min(1, (1 - e.age) * 5)
       const warn = e.text === 'MISSILE LOCK' || e.text === 'WRECKED' || e.text === 'CAUGHT'

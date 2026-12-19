@@ -4,7 +4,7 @@
 
 **The action sprint (chunks 01–15) is complete,** last updated December 17, 2026. The build has five machines, five security units, 40 encounter patterns across three sectors with staged finales, fourteen mods in five families, nine contracts, armed bodies and paybacks, the machine archive, daily routes, shared links, best-run ghosts, fourteen feats, keyboard, touch and gamepad input, an offline copy and local records. One looping track plays under synthesized percussion and effects. On December 19, 2026 the documentation moved to the standard structure and the game took the name Project Protocol.
 
-**Signal run slice** (December 19, 2026, branch `feature/highway-chase`, not pushed). A bottom-up escape in which the signal rides moving machines, flings between them and fires their actions, reachable from the title menu or `#run`. It replaced the left-to-right Highway run slice from earlier the same day. The side-scrolling game is unchanged on this branch. See [Game design](GAME_DESIGN.md#direction-under-test-signal-run) and [Mechanics](MECHANICS.md#signal-run-prototype).
+**Signal run is the main game** (December 19, 2026). A bottom-up escape in which the signal rides moving machines, flings between them and fires their actions. The site opens on it; the original side-scroller is kept at `#classic`. After the first playtest it was made smoother: slow motion while aiming and freeze-frames on impacts were removed, drawing moved to the screen's resolution with edges snapped to device pixels, frames are interpolated between the fixed steps, and the camera keeps a fixed lead. The owner asked for every change to be pushed to production from now on. See [Game design](GAME_DESIGN.md#direction-under-test-signal-run) and [Mechanics](MECHANICS.md#signal-run-prototype).
 
 ## Milestones
 
@@ -58,7 +58,7 @@ Survival mods lead the mod comparison because most runs end on a single unrescue
 | Audio | Offline renders peaked at 0.79 of full scale with no clipped samples |
 | Drawing cost | About 1 ms per 580×326 frame in three sampled scenes |
 
-**Signal run measurements.** An autopilot that flings when its machine is in danger or a better one is in reach, leads its targets and uses obvious actions was run over 100 seeds at three aim errors. It does not use slow motion, which players have.
+**Signal run measurements.** An autopilot that flings when its machine is in danger or a better one is in reach, leads its targets and uses obvious actions was run over 100 seeds at three aim errors. Its numbers predate the smoothness pass, which did not change the rules.
 
 | Aim error | Escapes | Average escape | Lost in city / rail / harbor | Flings | Landed | Takedowns | Misses |
 | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
@@ -66,7 +66,7 @@ Survival mods lead the mod comparison because most runs end on a single unrescue
 | 10 px | 54 | 39.9 s | 21 / 22 / 3 | 58.2 | 53.6 | 11.6 | 6.2 |
 | 20 px | 52 | 39.6 s | 19 / 24 / 5 | 143.9 | 74.7 | 19.4 | 73.4 |
 
-**Signal run checks.** `npm run typecheck`, 68 tests including 11 for Signal run, and `npm run build` passed; the bundle is 341 kB (114 kB compressed) against 298 kB before either slice. On the production preview in the built-in Chromium pane: the city, the aim snapping onto a moving car, a fling, its flight and landing, the rail yard with a train and the helicopter, the harbor, and the results sheet at 1280×720, and the HUD with an emulated touch device at 667×375. No console errors. The game was stepped from the console for screenshots, so live feel, slow motion in real time, a real thumb drag, the gamepad and audio were not checked.
+**Signal run checks.** `npm run typecheck`, 68 tests including 11 for Signal run, and `npm run build` passed; the bundle is 342 kB (114 kB compressed). On the production preview in the built-in Chromium pane at 1280×720 and 2× pixels: the site opens on Signal run, the canvas renders at 2560×1440 in about 0.3 ms per frame, the live loop runs, and `#classic` opens the side-scroller with a link back. Earlier screenshots covered the city, aiming, a fling and landing, the rail yard, the harbor, the results sheet and the touch HUD at 667×375. No console errors. The pane throttles background animation, so real-time smoothness, a real thumb drag, the gamepad and audio still need a person.
 
 ## Known limits
 

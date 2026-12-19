@@ -9,9 +9,9 @@ import '@fontsource/space-mono/latin-700.css'
 import './styles/main.css'
 import { App } from './components/App'
 import { Run } from './fling/Run'
-// `#run` opens the Signal run prototype instead of the main game.
+// Signal run is the game. `#classic` opens the original side-scroller.
 const root = createRoot(document.getElementById('root')!)
-const pick = () => root.render(location.hash === '#run' ? <Run key="run" /> : <App key="app" />)
+const pick = () => root.render(location.hash === '#classic' ? <App key="classic" /> : <Run key="run" />)
 window.addEventListener('hashchange', pick)
 pick()
 // The game works without it. Some browsers refuse workers in private windows.

@@ -9,16 +9,14 @@ The player is a rogue signal moving through an industrial complex. The cyan core
 
 ## Direction under test: Signal run
 
-The owner asked for a different feel: a top-down escape seen from above, travelling up the screen, with snappy crashes, a busy landscape and skill in how you move between machines. A first left-to-right highway slice with free steering was tried and set aside because it felt like side-scrolling. The current slice, **Signal run**, sits beside the main game (title menu or `#run`) on the `feature/highway-chase` branch.
+The owner asked for a different feel: a top-down escape seen from above, travelling up the screen, with snappy crashes, a busy landscape and skill in how you move between machines. A first left-to-right highway slice with free steering was tried and set aside because it felt like side-scrolling. **Signal run** is now the main game: the site opens on it, and the original side-scroller is kept at `#classic`.
 
 - **You never drive.** The signal rides one moving machine at a time, goes wherever that machine goes, and has two actions: **fling** to another machine (drag back and release like a slingshot) and the **machine's own action**.
 - **Five machines.** Car boost, truck jackknife (a wall patrols pile into), bike wheelie (over barricades and traffic), train horn (clears the line ahead, fastest ride, jump before the buffers) and drone dive bomb (flies over everything, explodes below).
 - **Smash and recover.** Flinging onto a patrol car, a roadblock or the helicopter wrecks it and carries the signal on. Landing on nothing leaves a short window to fling again.
 - **Landscape and camera.** The camera follows the machine you ride, keeps it in the lower part of the screen and slides sideways across a world wider than the view. Play is landscape only, and phones go full screen and request a landscape lock.
 - **One escape in three zones:** city streets with cross traffic and roadblocks, a highway and rail yard with trains and an attack helicopter, then a harbor bridge over water with drone swarms, ending at an exit gate. Traffic, trains and drones come from the seed.
-- **Feel.** Time slows while aiming, limited by a focus meter; landings, smashes and wrecks freeze the frame briefly and shake the screen.
-
-Whether this replaces the side-scroller, merges with it or is dropped is the owner's call after playing it.
+- **Feel.** Time always runs at full speed: slow motion while aiming and freeze-frames on impacts were tried and removed because they made play feel jerky. Big moments shake the screen briefly.
 
 ## Design pillars
 

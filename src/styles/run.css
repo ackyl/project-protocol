@@ -282,24 +282,6 @@
     display: none;
   }
 }
-.hw-focus {
-  font: 700 0.6rem var(--mono);
-  color: #c4d3dc;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-.hw-focus i {
-  display: block;
-  width: 90px;
-  height: 4px;
-  margin-top: 3px;
-  background: #ffffff22;
-}
-.hw-focus b {
-  display: block;
-  height: 100%;
-  background: #c3a6ff;
-}
 .hw-act:disabled {
   opacity: 0.45;
 }
