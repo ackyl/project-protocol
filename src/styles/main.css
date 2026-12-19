@@ -98,6 +98,14 @@ h1 {
     -0.035em 0.055em 0 var(--cyan);
   padding-right: 0.08em;
 }
+h1 small {
+  display: block;
+  font-size: 0.3em;
+  letter-spacing: 0.32em;
+  line-height: 1.1;
+  color: var(--orange);
+  text-shadow: -0.024em 0.043em 0 #9a300f;
+}
 h1 span {
   color: var(--orange);
   padding: 0 0.035em;

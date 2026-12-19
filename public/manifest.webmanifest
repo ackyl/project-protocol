@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "BODY//HOP",
-  "short_name": "BODY//HOP",
+  "name": "Project Protocol",
+  "short_name": "Protocol",
   "description": "Escape the factory by hopping between machines.",
   "start_url": "/",
   "scope": "/",

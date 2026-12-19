@@ -57,7 +57,7 @@ function Title({ app }: Props) {
       </div>
       <div className="mast">
         <h1>
-          BODY<span>//</span>HOP
+          <small>PROJECT</small>PROTOCOL
         </h1>
         <div className="best">
           PERSONAL BEST <b>{score(book.best)}</b>
@@ -535,7 +535,7 @@ export function App() {
       <canvas
         className="game"
         ref={canvas}
-        aria-label="BODY//HOP factory"
+        aria-label="Project Protocol factory"
         style={{ visibility: home ? 'hidden' : 'visible' }}
       />
       {app.portrait ? (
@@ -547,7 +547,7 @@ export function App() {
           <p>
             {s === 'play'
               ? 'Run paused. Turn sideways to resume.'
-              : 'Turn your device sideways for BODY//HOP.'}
+              : 'Turn your device sideways for Project Protocol.'}
           </p>
           <Fullscreen app={app} />
         </section>
