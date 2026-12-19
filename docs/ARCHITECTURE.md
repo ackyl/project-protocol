@@ -1,8 +1,19 @@
-# Project Protocol — Implementation architecture
+# Project Protocol — Architecture
+
+## Stack
 
 The slice uses React 19, strict TypeScript, Vite 8 with the official React plugin, Vitest 5 and plain CSS. The npm lockfile pins dependencies. Vite bundles the Canvas renderer and local font files into a self-contained static build. There is no game engine or extra runtime dependency.
 
-## Authoritative simulation (`src/game/`)
+## Repository layout
+
+| Directory | Responsibility |
+| --- | --- |
+| `src/game/` | Authoritative simulation, hazards, customs, and content |
+| `src/app/` | Runner, input adapters, tutorial, and presentation events |
+| `src/render/`, `src/components/`, `src/audio/` | Canvas rendering, React overlays, and Web Audio |
+| `src/tests/` | Simulation, runner, and presentation-logic tests |
+
+## Simulation and state
 
 | File | Responsibility |
 | --- | --- |
@@ -25,7 +36,9 @@ Chunk 2 extended the state rather than special-casing it:
 - `training` (`clock` held, `dormant` cargo) and an `agitation` meter per item.
 - New commands, all validated like the rest: `patch`, `rivet`, `newRun`, and the training-only `trigger` and `train`.
 
-## Application layer (`src/app/`)
+## Presentation and input
+
+**Application layer (`src/app/`)**
 
 Framework-agnostic glue between input, simulation and presentation.
 
@@ -39,7 +52,7 @@ Framework-agnostic glue between input, simulation and presentation.
 
 Two presentation-only timings live in the runner: an inspection resolves only after the officer has reached the stop and scanned for 0.9 s, and the result receipt appears 1.3–2.4 s after the outcome so the arrest or wreck plays out in the world first. Neither affects the outcome, the RNG or the ledger.
 
-## Presentation (`src/render/`, `src/components/`, `src/audio/`)
+**Presentation (`src/render/`, `src/components/`, `src/audio/`)**
 
 The canvas fills the viewport; the ship is the play surface.
 
@@ -52,10 +65,16 @@ The canvas fills the viewport; the ship is the play surface.
 - `components/` contains React overlays only: `Hud` (hull segments, cargo status strip, route/clock or customs pips, wallet, one-line objective or training objective, desktop key legend), `TutorialPanel` (large paused lesson panels with CSS illustrations), `Title` (job ticket with training entry), `Customs` (officer comm box), `Ledger` (receipt), `TouchControls`, and `reserve.ts`, which measures overlay panels so the camera frames the ship in the space they leave.
 - `styles/main.css` handles safe areas, portrait/landscape/short layouts, focus outlines and reduced motion. Reduced motion also disables screen shake, flashes and beacon strobing in the renderer.
 
-## Verification and build
+## Verification
 
 `classic.ts` pins the original one-surge, two-cargo scenario so the first slice's tests keep their exact meaning. `hazards.test.ts` covers the director, breach, specimen and training hooks. `tutorial.test.ts` plays the whole guided delivery through the real runner with synthetic frames, including pausing, skipping and early demonstration. `fairness.test.ts` runs a scripted competent courier across 150 seeds.
 
 The suites under `src/tests/` cover ship navigation, cargo and station rules, complete command-driven journeys, seeded detection, settlement and replay, plus the presentation logic: autopilot pathing and ladder alignment, event derivation for every critical transition, nearest-action ordering and that the risk preview matches the search odds.
 
 `npm run typecheck` invokes TypeScript without emitting files. `npm run test` runs Vitest once. `npm run build` typechecks and bundles `dist/`. `npm run preview` serves that directory for browser checks. In development builds only, `window.__pp` exposes the runner and renderer; `runner.advance(seconds)` steps the clock through the same input path as live play, which makes late phases reachable during manual checks.
+
+## Build and deployment
+
+`npm run build` emits a self-contained static site to `dist/`. Serve it locally with `npm run preview`.
+
+Deploy from commits pushed to `main` through the configured Git-based pipeline.

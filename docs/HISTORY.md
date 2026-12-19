@@ -1,3 +1,19 @@
+# Project Protocol — History
+
+## Milestones
+
+- `180587a` delivered the one-contract slice.
+- `581f31d` rebuilt the presentation around the full-screen ship.
+- `b0824ff` added guided training, the Bio Specimen, hull breaches, and a lighter renderer.
+
+## Original briefs
+
+The original kickoff brief describes the two-cargo slice that preceded the current three-cargo version.
+
+<details>
+<summary>ASTRA_KICKOFF_PROMPT.md</summary>
+
+```markdown
 # Astra Kickoff Prompt — Project Protocol
 
 You are the lead gameplay engineer, systems designer and UI implementer for **Project Protocol**, a mobile-first, single-player browser game. You are working from a new repository containing design and agent instruction documents but no application implementation.
@@ -68,3 +84,6 @@ Finish with a concise report covering:
 - Remaining bugs and intentionally deferred features.
 
 **Do the implementation now. Do not stop after planning.**
+```
+
+</details>

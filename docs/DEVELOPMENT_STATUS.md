@@ -1,44 +1,21 @@
 # Project Protocol — Development status
 
-## Playable slice
+## Current build
 
-The Cinder Run is complete from contract acceptance to final settlement and restart. Since chunk 2 the player handles three physical cargo items, survives two seeded emergency types, and first-time players are guided through it by an interactive tutorial. The original slice handled two physical cargo items, crosses two decks, repairs a live highway fault, prepares for customs, and makes a separate decision at each search location. The ledger distinguishes cargo income, surrender, arrest, hull damage, death and debt.
+The Cinder Run is complete from contract acceptance to settlement and restart. The player carries three cargo items across two decks, handles two seeded emergency types, and makes a choice at each customs stop. New players can learn the controls in a guided delivery. The ledger distinguishes cargo income, surrender, arrest, hull damage, death, and debt.
 
-## Game-first presentation redesign
+## Milestones
 
-The first slice presented the ship as a 480×216 thumbnail inside a dashboard: cards for telemetry, manifest, objectives and controls, with the courier about 20 screen pixels tall. The redesign keeps every rule in `src/game/` and rebuilds the presentation around the ship.
+| Milestone | Summary |
+| --- | --- |
+| M1 | Ship, HUD, contract, movement and ladder |
+| M2 | Cargo handling, heat, shielding, the 90-second highway, surge, timed console and hull loss |
+| M3 | Prep, location-based search, seeded detection, bribes, surrender, ledger and restart |
+| M4 | Labels, room machinery, feedback, short-screen panels and focus |
 
-- **The ship is the screen.** A full-viewport canvas with a camera frames Mule-07. The interior was redrawn at a larger scale with distinct rooms: engineering with the power console, crew deck, forward hold, machine room, cargo hold and shield bay, plus engines, cockpit and armour.
-- **Readable objects.** Mustard cradles with clamp jaws and status lamps mark the ordinary racks. A teal arch with a shield field marks the shield bay. The cell glows hotter, steams and shakes as it heats and shows cracks after venting. The crate blinks and emits broadcast rings unless shielded. The courier has walk, carry-overhead, ladder-climb and console poses.
-- **Emergencies in the world.** The surge flashes the screen, shakes the camera, cuts the lights to red rotating beacons, sparks the bus and console, blows the rack latch and starts an alarm. Hull drain reddens the vignette and adds smoke, scorch marks and fire to the hull. A successful repair flickers the lights back on.
-- **Contextual interaction.** Nearest-action prompts float above targets (`E Grab`, `E Stow`, `E Shield`, `E Repair`). Empty slots pulse while you carry cargo. Ladder arrows appear in range. During prep, every item shows a `HIDDEN` / `80% SEEN` / `100% SEEN` tag. Click or tap anywhere on the ship to walk there; click cargo, a slot or the console to walk there and act.
-- **Compact HUD.** The HUD shows segmented hull, route progress with the clock (or the customs countdown, or the search pips), the wallet, mute and one short objective line. A faint key legend appears on desktop.
-- **Game screens.** The contract is a paper job ticket over the docked ship. The repair is an in-world phase-lock gauge above the console. Customs happens on the ship: the officer boards through the airlock, walks to each stop and scans it with a red beam, while a comm box carries the choice. The result is a printed receipt with a stamp beside the ship as it ended (cleared at the gate, impounded under red and blue lights, or wrecked and listing).
-- **Sound.** Original Web Audio cues cover actions, alarms, heat, scans and outcomes. The M key mutes.
+The game-first redesign replaced M4's presentation work. See Earlier work for the redesign record.
 
-### Design decisions and deviations
-
-- **Portrait framing.** A complete side-on hull is too wide for a portrait phone, so portrait frames the entire walkable interior: both decks, every slot, the ladder and the console. Only the engine plumes and the cockpit tip are cropped. Landscape and desktop show the whole hull. This interprets the confirmed decision "entire ship visible on one screen" as every playable space being visible without scrolling.
-- **Inspection pacing.** Inspect resolves 0.9 s after the officer reaches the stop, so the scan is visible before the roll. The result receipt appears 1.3–2.4 s after the outcome so the consequence plays out first. Both delays are presentation-only and do not change odds, RNG order or settlement.
-- **Ladder input.** Holding W/S while walking into range starts the climb automatically. Click-to-move lines up with the rungs before climbing, so the climb never starts with a visible snap.
-- **Movement during repair.** Walking or clicking elsewhere while the console is open leaves the console, using the existing `leave` command.
-- **Shop and upgrades** stay out of scope, as in the GDD's first milestone. No new mechanics were added.
-
-## Performance pass
-
-The first redesign was heavy on Mac browsers. CPU time per frame was low (about 1.3 ms), but on a Retina display every frame drew a 2048×1536 display canvas and a 1953×1467 upscale buffer, filled a full-screen radial vignette, stacked dozens of additive glow gradients, and re-rendered React 30 times a second. The pass made these changes:
-
-- **Canvas:** the world draws into a small canvas (649×487 at a 1024×768 window) that CSS scales up with pixelated rendering. The intermediate upscale buffer is gone. The overlay canvas is capped at 1.5× device pixels.
-- **Frame rate:** rendering is capped at 30 fps, which matches the simulation, and the camera snaps instead of easing.
-- **Visuals removed:** glows and halos, lamp light cones, vignette, screen flashes, screen shake, light flicker, ambient hull smoke, bus sparks and steam, nebulas, ash streaks, drifting rocks, lane buoys, the wreck tilt, and looping CSS animations (hull blink, pips, USE button pulse). Event particles are capped at 160.
-- **Kept:** all gameplay feedback (prompts, markers, slot highlights, risk tags, heat gauge, signal rings, the beacon blink, the officer scan) and all sound.
-- **React:** state is published immediately after discrete events and otherwise at most 10 times a second.
-
-Measured in the dev build during a power fault: 29.5 world renders a second and 9 React updates a second. Typecheck, 32 tests and the build pass. Click-to-walk, the repair console and the gauge were rechecked in the browser after the change.
-
-## Chunk 2: FTUE and gameplay depth
-
-**Built.**
+**Chunk 2 — first-time experience and gameplay depth**
 
 - **Guided first delivery.** Nine large lessons, each pausing the game:
   - movement and the ladder;
@@ -63,6 +40,10 @@ Measured in the dev build during a power fault: 29.5 world renders a second and 
 - **Overlap gap.** Tightened from 6–9 s to 2–5 s after the fairness bot showed the wider gap almost never produced two simultaneous emergencies.
 - **Training pressure.** The training run holds the clock instead of using the seeded schedule, so lessons cannot be cut short by a timed hazard and dormant cargo cannot spoil while the player reads. Each drill fires when its lesson closes.
 - **Hull failure.** Hull death is now labelled "hull failure" so it is not confused with the breach hazard.
+
+## Verification
+
+**Chunk 2**
 
 **Commands run.**
 
@@ -96,7 +77,7 @@ Measured in the dev build during a power fault: 29.5 world renders a second and 
 - No physical devices or Safari.
 - The production preview check covered training start and skip only.
 
-## Final command results (redesign)
+**Final command results (redesign)**
 
 Checked on macOS with Node 24.14.1.
 
@@ -107,7 +88,7 @@ Checked on macOS with Node 24.14.1.
 | `npm run build` | Exit 0. Static build is about 300 kB JS (97 kB gzip) plus local fonts. |
 | `npm run preview -- --port 4179 --strictPort` | Served `dist/` and was played in the Claude desktop app's built-in Chromium browser pane. |
 
-## Browser verification (redesign)
+**Browser verification (redesign)**
 
 **Production preview, desktop 1280×800, real time at 61 fps:** one full run used real keys and mouse clicks.
 
@@ -149,24 +130,54 @@ Layout defects found and fixed during these checks:
 - HUD wallet disagreeing with the receipt
 - Dark box behind the wreck
 
-### Not verified
+**Not verified**
 
 - Sound was not listened to. The cues run without errors, but their mix and volume are unchecked.
 - No physical phone or tablet was used, and Safari and Firefox were not tested.
 - Reduced-motion behaviour was implemented but not exercised in the browser during the redesign.
 
-## Earlier milestones (first slice)
+## Known limits
 
-| Milestone | Summary |
-| --- | --- |
-| M1 | Ship, HUD, contract, movement and ladder |
-| M2 | Cargo handling, heat, shielding, the 90-second highway, surge, timed console and hull loss |
-| M3 | Prep, location-based search, seeded detection, bribes, surrender, ledger and restart |
-| M4 | Labels, room machinery, feedback, short-screen panels and focus |
+- No known blocking gameplay bugs from the checks above.
+- Later days, shops, upgrades and an enforced weekly quota remain future design. There is no campaign save; refreshing starts a new route (training completion is the only thing remembered).
 
-The game-first redesign above replaced M4's presentation work.
+Physical phones and tablets, audible playback, and a full real-time human run of the unguided Chunk 2 route remain unverified in the recorded checks.
 
-## Where things stand (handoff for design ideation)
+## Earlier work
+
+**Game-first presentation redesign**
+
+The first slice presented the ship as a 480×216 thumbnail inside a dashboard: cards for telemetry, manifest, objectives and controls, with the courier about 20 screen pixels tall. The redesign keeps every rule in `src/game/` and rebuilds the presentation around the ship.
+
+- **The ship is the screen.** A full-viewport canvas with a camera frames Mule-07. The interior was redrawn at a larger scale with distinct rooms: engineering with the power console, crew deck, forward hold, machine room, cargo hold and shield bay, plus engines, cockpit and armour.
+- **Readable objects.** Mustard cradles with clamp jaws and status lamps mark the ordinary racks. A teal arch with a shield field marks the shield bay. The cell glows hotter, steams and shakes as it heats and shows cracks after venting. The crate blinks and emits broadcast rings unless shielded. The courier has walk, carry-overhead, ladder-climb and console poses.
+- **Emergencies in the world.** The surge flashes the screen, shakes the camera, cuts the lights to red rotating beacons, sparks the bus and console, blows the rack latch and starts an alarm. Hull drain reddens the vignette and adds smoke, scorch marks and fire to the hull. A successful repair flickers the lights back on.
+- **Contextual interaction.** Nearest-action prompts float above targets (`E Grab`, `E Stow`, `E Shield`, `E Repair`). Empty slots pulse while you carry cargo. Ladder arrows appear in range. During prep, every item shows a `HIDDEN` / `80% SEEN` / `100% SEEN` tag. Click or tap anywhere on the ship to walk there; click cargo, a slot or the console to walk there and act.
+- **Compact HUD.** The HUD shows segmented hull, route progress with the clock (or the customs countdown, or the search pips), the wallet, mute and one short objective line. A faint key legend appears on desktop.
+- **Game screens.** The contract is a paper job ticket over the docked ship. The repair is an in-world phase-lock gauge above the console. Customs happens on the ship: the officer boards through the airlock, walks to each stop and scans it with a red beam, while a comm box carries the choice. The result is a printed receipt with a stamp beside the ship as it ended (cleared at the gate, impounded under red and blue lights, or wrecked and listing).
+- **Sound.** Original Web Audio cues cover actions, alarms, heat, scans and outcomes. The M key mutes.
+
+**Design decisions and deviations**
+
+- **Portrait framing.** A complete side-on hull is too wide for a portrait phone, so portrait frames the entire walkable interior: both decks, every slot, the ladder and the console. Only the engine plumes and the cockpit tip are cropped. Landscape and desktop show the whole hull. This interprets the confirmed decision "entire ship visible on one screen" as every playable space being visible without scrolling.
+- **Inspection pacing.** Inspect resolves 0.9 s after the officer reaches the stop, so the scan is visible before the roll. The result receipt appears 1.3–2.4 s after the outcome so the consequence plays out first. Both delays are presentation-only and do not change odds, RNG order or settlement.
+- **Ladder input.** Holding W/S while walking into range starts the climb automatically. Click-to-move lines up with the rungs before climbing, so the climb never starts with a visible snap.
+- **Movement during repair.** Walking or clicking elsewhere while the console is open leaves the console, using the existing `leave` command.
+- **Shop and upgrades** stay out of scope, as in the GDD's first milestone. No new mechanics were added.
+
+**Performance pass**
+
+The first redesign was heavy on Mac browsers. CPU time per frame was low (about 1.3 ms), but on a Retina display every frame drew a 2048×1536 display canvas and a 1953×1467 upscale buffer, filled a full-screen radial vignette, stacked dozens of additive glow gradients, and re-rendered React 30 times a second. The pass made these changes:
+
+- **Canvas:** the world draws into a small canvas (649×487 at a 1024×768 window) that CSS scales up with pixelated rendering. The intermediate upscale buffer is gone. The overlay canvas is capped at 1.5× device pixels.
+- **Frame rate:** rendering is capped at 30 fps, which matches the simulation, and the camera snaps instead of easing.
+- **Visuals removed:** glows and halos, lamp light cones, vignette, screen flashes, screen shake, light flicker, ambient hull smoke, bus sparks and steam, nebulas, ash streaks, drifting rocks, lane buoys, the wreck tilt, and looping CSS animations (hull blink, pips, USE button pulse). Event particles are capped at 160.
+- **Kept:** all gameplay feedback (prompts, markers, slot highlights, risk tags, heat gauge, signal rings, the beacon blink, the officer scan) and all sound.
+- **React:** state is published immediately after discrete events and otherwise at most 10 times a second.
+
+Measured in the dev build during a power fault: 29.5 world renders a second and 9 React updates a second. Typecheck, 32 tests and the build pass. Click-to-walk, the repair console and the gauge were rechecked in the browser after the change.
+
+**Design handoff**
 
 - **Built:** one complete delivery, the Cinder Run, with a guided first-time version.
   - Three cargo types: heat, signal and bio.
@@ -183,8 +194,3 @@ The game-first redesign above replaced M4's presentation work.
   - What happens when the quota is missed?
   - How should cargo variety interact with slots and hazards?
 - **Tuning knobs** live in `src/game/content.ts` (see [Mechanics](MECHANICS.md)).
-
-## Limits
-
-- No known blocking gameplay bugs from the checks above.
-- Later days, shops, upgrades and an enforced weekly quota remain future design. There is no campaign save; refreshing starts a new route (training completion is the only thing remembered).

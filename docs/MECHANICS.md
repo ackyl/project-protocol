@@ -1,8 +1,12 @@
-# Project Protocol — Implemented prototype mechanics
+# Project Protocol — Mechanics
+
+## Overview
 
 These values describe the playable Cinder Run contract. They are adjustable prototype tuning. Money is written CR here and shown as ¢ in the game. The confirmed design decisions remain in [Game design](GAME_DESIGN.md). The simulation reads its balance, cargo, ship and director definitions from [content.ts](../src/game/content.ts).
 
-## Ship and handling
+Accept a contract, survive the highway, prepare for customs, clear the inspection, and review the settlement. A route code lets you replay the same seeded run.
+
+## Controls and interaction
 
 Mule–07 has a fixed side view with three structural bays on each of two walkable decks. The courier starts downstairs at x=213. Each fixed simulation step advances 1/30 second. Walking covers 90 ship units per second within x=88–386. A climb starts within 12 units of x=239, aligns the courier with the ladder and takes 15 ticks. Holding up or down while walking into range starts the climb on arrival. During a climb, horizontal movement and cargo actions are locked. A climb still underway when inspection begins leaves the courier on the departure deck.
 
@@ -18,7 +22,9 @@ Cargo interactions require the same floor and a horizontal distance of at most 1
 
 Stations (console, breach patch) need empty hands. While working one, the courier cannot move or climb. Leaving (Esc, the Leave button, walking or clicking elsewhere) closes it.
 
-## Freight
+## Game systems
+
+**Freight**
 
 The ship departs with 100 hull. Every item starts at 100% condition, and pays its value multiplied by its remaining condition. Three items and three slots mean the shield bay is always contested.
 
@@ -37,7 +43,7 @@ When the specimen pulses:
 
 Highway heating, agitation and damage stop at the checkpoint.
 
-## Highway hazards
+**Highway hazards**
 
 Travel lasts 90 seconds. Every run schedules one **power surge** and one **hull impact** from the run seed (`src/game/hazards.ts`). The schedule is part of the game state, independent of the customs RNG, so a seed always replays identically.
 
@@ -64,7 +70,7 @@ At the breach, drive four rivets in the order shown, using the arrow keys or WAS
 
 The surge's 2 hull/s and the breach's 1 hull/s stack when both are open. At zero hull the courier dies immediately.
 
-## Customs
+**Customs**
 
 Surviving transit starts a fresh 20-second preparation clock. The courier can still walk, climb, pick up, drop and stow. Open stations close. Each item shows the detection chance it would face where it currently sits, using the same table as the search. After prep, movement and cargo handling lock for the entire search.
 
@@ -81,7 +87,9 @@ The officer visits the lower deck, upper deck, aft rack, upper rack and shield b
 - **Surrender** removes one named item at the current location and forfeits its income. The officer stays until the player clears that location.
 - Clearing the fifth location completes delivery. Decisions have no timeout. An allowed inspection resolves after the officer reaches the location and scans for 0.9 s; this is presentation only and changes no odds. Each roll uses the snapshot's seeded RNG, so identical inputs reproduce the result.
 
-## Money and consequences
+## Progression and outcomes
+
+**Money and consequences**
 
 Start with 40 CR. Lost, surrendered and impounded items earn zero. The closing balance adds delivery income to cash remaining after bribes, then subtracts repairs and applicable fees.
 
@@ -94,7 +102,7 @@ Start with 40 CR. Lost, surrendered and impounded items earn zero. The closing b
 
 Only settlement can take the balance below zero.
 
-## Runs and the training delivery
+**Runs and the training delivery**
 
 - Each page load picks a random route seed, shown on the job ticket as a route code.
 - **Next run** (R) starts a contract on the next seed: a new schedule, impact site and rivet order.
@@ -106,3 +114,11 @@ Only settlement can take the balance below zero.
   - After the breach is sealed, the clock resumes with 12 seconds to the gate.
   - Prep, customs and settlement are normal.
 - Training completion is remembered in `localStorage`. The weekly quota, shops and later days remain future design.
+
+## Edge cases
+
+A climb still underway when inspection begins leaves the courier on the departure deck. Terminal hull loss or arrest interrupts the current phase and sends the run to settlement.
+
+## Source reference
+
+The [game layer](../src/game/) owns the rules. See [content.ts](../src/game/content.ts) for tuning, [hazards.ts](../src/game/hazards.ts) for the director, and [customs.ts](../src/game/customs.ts) for inspection and settlement.

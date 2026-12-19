@@ -1,18 +1,36 @@
-# Project Protocol — Agent Instructions
+# Project Protocol — Agent instructions
 
-Read `docs/GAME_DESIGN.md`, `docs/MECHANICS.md`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md`, and `docs/DEVELOPMENT_STATUS.md` before implementation. Resolve differences by treating GAME_DESIGN as product intent, MECHANICS as the authoritative initial prototype rules, and IMPLEMENTATION_PLAN as delivery order. Never silently change a confirmed design decision.
+## Sources of truth
+
+- Read the [README](README.md) for setup, controls, and local commands.
+- Use [Game design](docs/GAME_DESIGN.md) for approved intent and [Mechanics](docs/MECHANICS.md) for implemented rules. Check source and tests when a doc conflicts with current behavior.
+- Consult [Visual direction](docs/VISUAL_DIRECTION.md), [Architecture](docs/ARCHITECTURE.md), [Implementation plan](docs/IMPLEMENTATION_PLAN.md), and [Development status](docs/DEVELOPMENT_STATUS.md) before implementation.
+- Use [History](docs/HISTORY.md) for previous briefs and milestones. Follow the assigned task and the latest approved design decisions.
 
 ## Working principles
-- Build a genuinely playable browser game, not a mockup or a series of disconnected menus.
-- Prefer the simplest maintainable implementation that proves the intended player experience. No backend, auth, router, multiplayer, unnecessary state library, or heavyweight physics engine.
-- Keep deterministic, framework-agnostic game rules in `src/game/`; React, DOM, Canvas, Web Audio and input adapters belong in the presentation layer.
-- The game layer must validate commands; invalid commands cause no gameplay state change. Centralize balancing values and typed content definitions.
-- Run the playable game after each significant milestone, not only at the end. Do not claim a check passed unless actually run.
-- Keep docs accurate as behavior is implemented. Document deviations, assumptions and bugs in `docs/DEVELOPMENT_STATUS.md`.
-- Avoid overbuilding the five-day campaign. The initial deliverable is **one full playable delivery**.
 
-## Verification required
-`npm run typecheck`, `npm run test`, `npm run build`, and a locally served production build via `npm run preview`. Inspect browser layout and input at narrow portrait, short phone, and desktop sizes, using available browser tools. If a browser-based check cannot be performed, record it explicitly as unverified; do not invent results.
+- Inspect the implementation before changing it. Preserve working systems and record design deviations.
+- Keep game rules and state transitions in `src/game/`. Keep React and browser input in the presentation or application layer. Validate commands in the game layer and preserve state on invalid commands.
+- Run the playable game after significant milestones and resolve critical defects before advancing.
+
+## Project constraints
+
+- React, TypeScript, Vite, Vitest, and Canvas 2D. Keep the browser build self-contained and avoid a backend, auth, router, multiplayer, extra state libraries, and heavy physics dependencies.
+- Keep the one-delivery scope, authoritative cargo locations, and deterministic gameplay. Centralize balancing values and typed content. The campaign remains future work.
+
+## Documentation upkeep
+
+- Update [Mechanics](docs/MECHANICS.md) from the source when rules or tuning change. Update [Game design](docs/GAME_DESIGN.md), [Visual direction](docs/VISUAL_DIRECTION.md), and [Architecture](docs/ARCHITECTURE.md) when their subject changes.
+- Record implemented work, deviations, known issues, and actual checks in [Development status](docs/DEVELOPMENT_STATUS.md). Fix documentation made inaccurate by the change in the same task.
+
+## Verification
+
+Run `npm run typecheck`, `npm run test`, and `npm run build` for gameplay or implementation changes. Inspect the local production build with `npm run preview`. Record any browser checks that could not be performed.
 
 ## Definition of done
-A player can start a delivery, move between two floors, pick up/place/drop dangerous cargo, manage a station minigame during a highway emergency, prepare for customs, interact during a customs search, finish or fail a delivery, and see money consequences and restart. All critical state transitions are covered by automated tests.
+
+A player can start a delivery, cross both decks, handle dangerous cargo, respond to live emergencies, prepare for and interact with customs, then see the financial result and restart. Cover critical transitions with automated tests. Check keyboard, mouse, and touch at narrow portrait, short phone, and desktop sizes.
+
+## Deployment
+
+Deploy only from commits pushed to `main` through the project's configured Git-based deployment pipeline. Never deploy directly to Vercel from a local checkout, temporary directory, CLI, API, or dashboard.
