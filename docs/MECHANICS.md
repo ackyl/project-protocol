@@ -90,21 +90,35 @@ A wreck opens a 1.35 s rescue window. Missing the rescue ends the run, and the r
 - Menus, focus loss and portrait orientation suspend the simulation. Long frames are clamped to 100 ms.
 - Blocked browser storage falls back to memory for the session.
 
-## Highway run prototype
+## Signal run prototype
 
-Rules read from `src/chase/`. The road runs along x; y runs down the screen. The service road is 60–108, a walled verge 108–140 and four highway lanes of 26 pixels fill 140–244. Ramps open the verge for 120 pixels and close with a wall; each service road ends in a dead-end wall.
+Rules read from `src/fling/`. World x runs across 720 pixels and y runs up a 9,600-pixel route. Lanes are 18 pixels wide.
 
-| Vehicle | Cruise | Top | Action, speed | Steer | Integrity |
-| --- | ---: | ---: | --- | ---: | ---: |
-| Car | 190 | 240 | Boost to 330 for 0.9 s, every 2.2 s | 120 | 3 |
-| Truck | 150 | 195 | Ram at 260 for 1.1 s, every 2.6 s; breaks barricades and wrecks patrols | 80 | 6 |
-| Bike | 210 | 270 | Nitro to 360 for 0.8 s, every 2.0 s | 165 | 1.5 |
+| Zone | Route | Roads and tracks | Threats |
+| --- | --- | --- | --- |
+| City streets | 0–3,200 | Avenues of 2, 4 and 2 lanes, cross streets about every 430 with traffic both ways, six roadblocks | Up to two patrols |
+| Highway and rail yard | 3,200–6,600 | The 4-lane highway, a 2-lane road, two tracks ending in buffers, cross streets about every 760, seven roadblocks | Up to three patrols, the helicopter |
+| Harbor | 6,600–9,600 | A 2-lane bridge over water, three roadblocks, the exit gate at 9,600 | One patrol, the helicopter |
 
-- **Hops** reach 40 pixels behind, 130 ahead and 100 across, or 170 ahead and 140 across during the 1.4 s after a wreck. Patrols cannot be taken. A hop waits 0.3 s after the last, and a vehicle just left waits 0.6 s. The new vehicle keeps at least 90% of the old speed. A vehicle left mid-action keeps its speed for 1.6 s and wrecks any patrol it touches.
-- **Patrols** arrive 300 pixels behind every 3.2 s, up to one, two after 3,300 and three after 7,600. They reach 285, ram for one integrity point at most every 1.6 s, then drop back. They always swerve around barricades and swerve around traffic with a skill of 0.7–0.98; a hard rear-end into traffic or a wreck takes them out.
-- **Sight.** Patrols see anything in the open within 420 pixels; cover hides everything under it. A patrol that has not seen its target for 3 s loses it. A hop seen by a patrol or the drone retargets the patrols; an unseen hop leaves them on the empty vehicle until they catch it at a stop. Using the action or crashing in sight reveals the signal. A searching patrol recognises any vehicle faster than 225. From 2,400 the drone's 42-pixel light follows the vehicle the patrols believe is the signal, or sweeps the road; 0.45 s in the light identifies the signal.
-- **Damage.** Barricades and walls cost 1 plus speed over 150 once per impact; rear-ending traffic costs relative speed over 300 above 70 px/s; a side-swipe at speed costs 0.25. At zero integrity the signal has 1.4 s to hop or is caught.
-- **Score.** Half a point per pixel of new ground, 150 per close pass under 5 pixels above 170, 500 per takedown near the signal (750 by an empty vehicle), 400 per ghosted hop, 200 per barricade smashed, and 3,000 plus 40 per second under 100 s for escaping at 12,900.
+Lanes that do not continue into the next zone end in a wall at the boundary.
+
+| Machine | Ridden speed | Action |
+| --- | ---: | --- |
+| Car | 235 | Boost to 330 for 0.9 s, every 2.2 s; rams patrols and traffic aside. Integrity 2 |
+| Truck | 175 | Jackknife once: a 38-pixel wall for 3 s that wrecks patrols, then burns out. Smashes traffic for one point of its 4 |
+| Bike | 270 | Wheelie for 0.7 s, every 1.6 s, passing over everything. Integrity 1 |
+| Train | 330 | Horn every 3 s clears 260 pixels of track ahead. Brakes into the buffers and waits there |
+| Drone | 175 | Dive bomb once: a 54-pixel blast 40 ahead; the signal drops to the ground |
+
+- **Fling.** Reach is 190 from a machine or the ground. Airtime is 0.14 s plus 1/1,100 s per pixel. A machine within 22 pixels of the aim, at either its current or predicted position, catches the signal, and the landing leads it by the airtime. A fling shorter than 8 pixels, a second fling in the air and a non-numeric target are refused.
+- **Leaving.** A road machine left behind rolls on for 0.6 s, or 1.6 s if mid-action, then slows and stops; while rolling it wrecks patrols it hits (a payback). Trains and drones carry on as traffic.
+- **Smash.** Landing on a patrol, a barricade or within 22 pixels of the helicopter wrecks it, then the signal carries on 64 pixels along its line.
+- **Ground.** Landing on nothing, or losing the ridden machine, leaves 1.8 s to fling again; a patrol driving over the signal ends the run at once.
+- **Ridden road machines** drive flat out in their lane. Rear-ending traffic or a side hit from cross traffic costs one integrity point; barricades and dead ends wreck them; cross traffic ridden off the map edge wrecks.
+- **Patrols** arrive 250 below every 2.8 s up to the zone's count, reach 290, shift lanes at 95 px/s toward the signal, ram for one point at most once a second and swerve around stopped things when a lane is free.
+- **Helicopter.** From the rail yard on, it hovers ahead; every 3.2 s it locks the ridden machine for 1.15 s (not a moving train), then a missile lands 0.35 s later with a 34-pixel blast. It respawns 9 s after being downed.
+- **Feel (outside the rules).** While aiming, time runs at 30% until a 1.6 s focus meter empties; it refills at 0.45 per second. Landings, smashes and wrecks freeze the frame for 0.04–0.08 s.
+- **Score.** Half a point per pixel climbed, 60 times the combo per landing (landings within 2.6 s build it), 200 per smash, 300 per takedown near the signal (450 by a machine left behind), 800 for the helicopter, 250 for a clutch landing just before the old machine is destroyed, and 3,000 plus 30 per second under 150 s for escaping.
 
 ## Source reference
 

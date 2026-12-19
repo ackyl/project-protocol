@@ -23,7 +23,7 @@ The moving Racer is in range from the start. Hop into it, hit boost and transfer
 
 Leave a machine in the middle of its ability and it carries on as a weapon. Whatever it destroys pays you back with score, Overclock and speed. Each sector exit offers a choice of mods, and each sector has an optional contract that earns a second mod.
 
-**Highway run** on the title screen (or `#highway` in the address) opens a top-down chase prototype: steer freely, hop between vehicles, lose patrols under cover and reach the exit.
+**Signal run** on the title screen (or `#run` in the address) opens a bottom-up escape prototype: ride moving machines, drag back and release to fling between them, fire each machine's action and reach the exit.
 
 **Daily route** gives everyone the same route for the calendar day. **Copy route link** on the results sheet shares any route, and opening such a link adds a **Shared route** button to the title screen. Replaying a route shows a violet ghost of your best run there, and the number beside the score compares you at the same point. Ghosts are kept for your last four routes and can be turned off in Settings.
 

@@ -1,25 +1,29 @@
 import { read } from '../app/storage'
-import type { Chase, Effect } from './sim'
+import type { Signal as Chase, Effect } from './sim'
 
-// Music, a siren while patrols can see the signal, and short synthesized cues.
+// Music, a siren while patrols are close, and short synthesized cues.
 // Volumes and mute come from the main game's settings.
 const tones: Partial<Record<Effect['cue'], [number, number, number, number, OscillatorType]>> = {
-  hop: [140, 2100, 0.12, 0.16, 'triangle'],
-  ghost: [520, 1560, 0.4, 0.12, 'sine'],
-  spotted: [880, 440, 0.25, 0.1, 'square'],
-  lost: [440, 880, 0.3, 0.09, 'sine'],
-  near: [1200, 700, 0.07, 0.06, 'triangle'],
-  crash: [180, 40, 0.3, 0.2, 'sine'],
-  takedown: [110, 28, 0.55, 0.3, 'sine'],
-  payback: [523, 1046, 0.25, 0.14, 'square'],
-  smash: [160, 50, 0.35, 0.24, 'sine'],
-  wreck: [220, 30, 0.6, 0.28, 'sine'],
+  fling: [180, 1400, 0.1, 0.12, 'triangle'],
+  land: [520, 1560, 0.12, 0.14, 'square'],
+  smash: [160, 50, 0.3, 0.24, 'sine'],
+  takedown: [110, 28, 0.5, 0.3, 'sine'],
+  wreck: [200, 34, 0.45, 0.26, 'sine'],
+  blast: [90, 22, 0.7, 0.34, 'sine'],
+  miss: [300, 90, 0.3, 0.12, 'sawtooth'],
+  splash: [500, 120, 0.35, 0.1, 'triangle'],
+  boost: [70, 340, 0.4, 0.12, 'sawtooth'],
+  jack: [120, 40, 0.5, 0.22, 'sawtooth'],
+  wheelie: [200, 600, 0.2, 0.1, 'square'],
+  horn: [220, 210, 0.5, 0.14, 'sawtooth'],
+  dive: [900, 80, 0.5, 0.2, 'square'],
+  lock: [1200, 1200, 0.18, 0.08, 'square'],
+  clutch: [660, 1980, 0.3, 0.12, 'triangle'],
   escape: [330, 1320, 0.8, 0.16, 'triangle'],
   caught: [200, 50, 0.9, 0.18, 'sawtooth'],
-  boost: [70, 340, 0.4, 0.12, 'sawtooth'],
-  empty: [600, 300, 0.2, 0.08, 'triangle'],
+  zone: [440, 880, 0.4, 0.1, 'triangle'],
 }
-export class ChaseAudio {
+export class SignalAudio {
   muted = read().muted
   private book = read()
   private ctx?: AudioContext
@@ -63,7 +67,7 @@ export class ChaseAudio {
       this.source.connect(this.music!)
       this.source.start()
     } catch {
-      /* The chase plays silently without the track. */
+      /* The run plays silently without the track. */
     }
   }
   stop() {
@@ -87,7 +91,7 @@ export class ChaseAudio {
   // The siren wails while a patrol can see the signal.
   update(g: Chase) {
     if (!this.ctx || !this.siren) return
-    const on = g.phase === 'play' && g.status === 'seen'
+    const on = g.phase === 'play' && g.movers.some((m) => m.role === 'patrol' && Math.abs(m.y - g.player.y) < 160)
     const now = this.ctx.currentTime
     this.siren.gain.gain.setTargetAtTime(on ? 0.035 : 0, now, 0.08)
     this.siren.osc.frequency.setTargetAtTime(Math.floor(g.time * 2.4) % 2 ? 960 : 720, now, 0.02)
@@ -112,7 +116,7 @@ export class ChaseAudio {
     osc.connect(env).connect(pan)
     osc.start(t)
     osc.stop(t + length)
-    if (['crash', 'takedown', 'wreck', 'smash', 'payback'].includes(e.cue)) {
+    if (['wreck', 'takedown', 'smash', 'blast', 'jack'].includes(e.cue)) {
       const src = ctx.createBufferSource(),
         g2 = ctx.createGain(),
         filter = ctx.createBiquadFilter()

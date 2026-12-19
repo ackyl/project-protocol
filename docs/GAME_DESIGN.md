@@ -7,14 +7,16 @@
 
 The player is a rogue signal moving through an industrial complex. The cyan core marks its current host. Forward motion is automatic. A hop changes the player's location, momentum and available action in one input. Five machines, three sectors, one exit.
 
-## Direction under test: Highway run
+## Direction under test: Signal run
 
-The owner asked for a different feel: a top-down highway seen from above, free steering, ducking into cover and side roads, chased the whole way, and every run ending in an escape. A playable slice, **Highway run**, sits beside the main game (title menu or `#highway`) on the `feature/highway-chase` branch so the two can be compared before anything is rebuilt.
+The owner asked for a different feel: a top-down escape seen from above, travelling up the screen, with snappy crashes, a busy landscape and skill in how you move between machines. A first left-to-right highway slice with free steering was tried and set aside because it felt like side-scrolling. The current slice, **Signal run**, sits beside the main game (title menu or `#run`) on the `feature/highway-chase` branch.
 
-- **Keeps the hook.** The signal still hops between vehicles. Patrols chase the vehicle they believe it is in, so a hop nobody sees leaves them chasing an empty car, and a car left mid-boost still wrecks the patrol behind it.
-- **Changes the controls.** Steering is free (keys, left stick or a thumb drag), plus two buttons: the vehicle's action (Car boost, Truck ram, Bike nitro) and hop.
-- **One authored stretch** of about 1.3 km: a four-lane highway with two service roads reached by ramps, overpasses, tunnels and a warehouse for cover, roadblocks with a gap or a detour, a full roadblock only a truck or the service road gets past, a construction zone, a drone searchlight and an exit gate. Traffic is generated from the seed.
-- **Stealth against speed.** Cover hides you and breaks a patrol's lock after 3 s. A searching patrol recognises anything faster than traffic, so blending in means slowing down.
+- **You never drive.** The signal rides one moving machine at a time, goes wherever that machine goes, and has two actions: **fling** to another machine (drag back and release like a slingshot) and the **machine's own action**.
+- **Five machines.** Car boost, truck jackknife (a wall patrols pile into), bike wheelie (over barricades and traffic), train horn (clears the line ahead, fastest ride, jump before the buffers) and drone dive bomb (flies over everything, explodes below).
+- **Smash and recover.** Flinging onto a patrol car, a roadblock or the helicopter wrecks it and carries the signal on. Landing on nothing leaves a short window to fling again.
+- **Landscape and camera.** The camera follows the machine you ride, keeps it in the lower part of the screen and slides sideways across a world wider than the view. Play is landscape only, and phones go full screen and request a landscape lock.
+- **One escape in three zones:** city streets with cross traffic and roadblocks, a highway and rail yard with trains and an attack helicopter, then a harbor bridge over water with drone swarms, ending at an exit gate. Traffic, trains and drones come from the seed.
+- **Feel.** Time slows while aiming, limited by a focus meter; landings, smashes and wrecks freeze the frame briefly and shake the screen.
 
 Whether this replaces the side-scroller, merges with it or is dropped is the owner's call after playing it.
 

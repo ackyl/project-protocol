@@ -31,12 +31,12 @@
 | `src/render/renderer.ts` | Camera, host markers, effects and pointer picking |
 | `src/audio/sound.ts` | Audio activation, music, filters, effects and mixing |
 | `src/components/App.tsx` | React menus, archive, prompts, HUD and touch controls |
-| `src/chase/content.ts` | Highway run prototype: vehicles, road bands, patrol and drone tuning, the authored stretch |
-| `src/chase/sim.ts` | Highway run deterministic 60 Hz chase: traffic, patrols, sight, hops, collisions and scoring |
-| `src/chase/render.ts` | Highway run top-down drawing, cover, drone light, markers and effects |
-| `src/chase/audio.ts` | Highway run music, siren and synthesized cues, using the main game's volume settings |
-| `src/chase/Highway.tsx` | Highway run screens, HUD, keyboard, touch stick, gamepad and loop. `main.tsx` shows it for `#highway` |
-| `src/tests/chaseBot.ts` | Autopilot for the Highway run used by its tests and escape study |
+| `src/fling/content.ts` | Signal run prototype: machines, zones, fling, patrol and helicopter tuning |
+| `src/fling/sim.ts` | Signal run deterministic 60 Hz escape: world, spawning, machines, fling and landing, actions, collisions and scoring |
+| `src/fling/render.ts` | Signal run top-down vertical drawing, camera, aim arc and reticle, effects |
+| `src/fling/audio.ts` | Signal run music, siren and synthesized cues, using the main game's volume settings |
+| `src/fling/Run.tsx` | Signal run screens, HUD, drag, keyboard and stick aiming, slow motion, frame freeze and loop. `main.tsx` shows it for `#run` |
+| `src/tests/flingBot.ts` | Autopilot for Signal run used by its tests and escape study |
 | `src/tests/driver.ts` | Route driver shared by the simulation suite and browser checks. Its throwing option arms every body it leaves |
 | `src/tests/pilot.ts` | A player model that reads hazards with a set reaction error and miss rate. Used to find unfair encounters and compare skill levels |
 | `scripts/offline.mjs`, `scripts/worker.js` | Post-build step that lists the output and writes the offline worker |
@@ -46,6 +46,7 @@
 - The controller accumulates up to 100 ms per frame and spends it in 1/60 s steps. Impacts leave simulation time running. Simulation time excludes menus and portrait suspension, and the controller pauses on focus loss.
 - Game speed scales the time added to the accumulator, so the simulation steps are identical at every speed. A run that spends any frame below full speed is marked and skips scores, times and ghosts.
 - The run publishes effects that the controller drains into sound and short-lived rendering events. Collision logic stays independent of playback.
+- **Signal run timing.** Slow motion while aiming and the frame freeze on impacts change only how many fixed steps the controller runs per real second, the same way game speed does, so the simulation stays deterministic.
 
 **Persistence**
 

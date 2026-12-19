@@ -8,10 +8,10 @@ import '@fontsource/space-mono/latin-400.css'
 import '@fontsource/space-mono/latin-700.css'
 import './styles/main.css'
 import { App } from './components/App'
-import { Highway } from './chase/Highway'
-// `#highway` opens the highway chase prototype instead of the main game.
+import { Run } from './fling/Run'
+// `#run` opens the Signal run prototype instead of the main game.
 const root = createRoot(document.getElementById('root')!)
-const pick = () => root.render(location.hash === '#highway' ? <Highway key="highway" /> : <App key="app" />)
+const pick = () => root.render(location.hash === '#run' ? <Run key="run" /> : <App key="app" />)
 window.addEventListener('hashchange', pick)
 pick()
 // The game works without it. Some browsers refuse workers in private windows.

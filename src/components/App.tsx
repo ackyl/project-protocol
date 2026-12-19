@@ -84,8 +84,8 @@ function Title({ app }: Props) {
           </small>
         </button>
         <button onClick={() => app.show('audio')}>Settings</button>
-        <button onClick={() => (location.hash = 'highway')}>
-          Highway run <small>Prototype</small>
+        <button onClick={() => (location.hash = 'run')}>
+          Signal run <small>Prototype</small>
         </button>
       </nav>
     </section>

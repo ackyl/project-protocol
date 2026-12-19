@@ -4,7 +4,7 @@
 
 **The action sprint (chunks 01–15) is complete,** last updated December 17, 2026. The build has five machines, five security units, 40 encounter patterns across three sectors with staged finales, fourteen mods in five families, nine contracts, armed bodies and paybacks, the machine archive, daily routes, shared links, best-run ghosts, fourteen feats, keyboard, touch and gamepad input, an offline copy and local records. One looping track plays under synthesized percussion and effects. On December 19, 2026 the documentation moved to the standard structure and the game took the name Project Protocol.
 
-**Highway run slice** (December 19, 2026, branch `feature/highway-chase`, not pushed). A top-down highway chase reachable from the title menu or `#highway`, built to test the direction the owner described. The side-scrolling game is unchanged on this branch. See [Game design](GAME_DESIGN.md#direction-under-test-highway-run) and [Mechanics](MECHANICS.md#highway-run-prototype).
+**Signal run slice** (December 19, 2026, branch `feature/highway-chase`, not pushed). A bottom-up escape in which the signal rides moving machines, flings between them and fires their actions, reachable from the title menu or `#run`. It replaced the left-to-right Highway run slice from earlier the same day. The side-scrolling game is unchanged on this branch. See [Game design](GAME_DESIGN.md#direction-under-test-signal-run) and [Mechanics](MECHANICS.md#signal-run-prototype).
 
 ## Milestones
 
@@ -58,20 +58,20 @@ Survival mods lead the mod comparison because most runs end on a single unrescue
 | Audio | Offline renders peaked at 0.79 of full scale with no clipped samples |
 | Drawing cost | About 1 ms per 580×326 frame in three sampled scenes |
 
-**Highway run measurements.** An autopilot that picks the clearest lane, takes service roads past full roadblocks, rams with trucks, boosts away from patrols and hops in cover was run over 100 seeds at three steering errors.
+**Signal run measurements.** An autopilot that flings when its machine is in danger or a better one is in reach, leads its targets and uses obvious actions was run over 100 seeds at three aim errors. It does not use slow motion, which players have.
 
-| Steering error | Escapes | Average escape | Hunted | Hops | Ghosted | Takedowns | Close passes |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 px | 98 | 53.1 s | 47% | 27.1 | 2.5 | 11.0 | 4.7 |
-| 6 px | 97 | 52.8 s | 48% | 25.9 | 2.7 | 10.8 | 4.6 |
-| 12 px | 94 | 52.9 s | 48% | 27.6 | 2.3 | 10.9 | 6.6 |
+| Aim error | Escapes | Average escape | Lost in city / rail / harbor | Flings | Landed | Takedowns | Misses |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 0 px | 54 | 39.9 s | 21 / 17 / 8 | 44.6 | 41.7 | 10.5 | 4.3 |
+| 10 px | 54 | 39.9 s | 21 / 22 / 3 | 58.2 | 53.6 | 11.6 | 6.2 |
+| 20 px | 52 | 39.6 s | 19 / 24 / 5 | 143.9 | 74.7 | 19.4 | 73.4 |
 
-**Highway run checks.** `npm run typecheck`, 68 tests including 11 for the chase, and `npm run build` passed; the bundle grew from 297.6 kB to 336.6 kB (112.2 kB compressed). On the production preview in the built-in Chromium pane: the title screen and menu link, the ramp and service road, a ghosted hop in the tunnel with the drone following the empty car, a full-roadblock crash and the results sheet at 1280×720, and the HUD with an emulated touch device at 667×375. No console errors. The game was stepped from the console for screenshots, so live input feel, the touch stick under a real thumb, the mocked gamepad and audio were not checked.
+**Signal run checks.** `npm run typecheck`, 68 tests including 11 for Signal run, and `npm run build` passed; the bundle is 341 kB (114 kB compressed) against 298 kB before either slice. On the production preview in the built-in Chromium pane: the city, the aim snapping onto a moving car, a fling, its flight and landing, the rail yard with a train and the helicopter, the harbor, and the results sheet at 1280×720, and the HUD with an emulated touch device at 667×375. No console errors. The game was stepped from the console for screenshots, so live feel, slow motion in real time, a real thumb drag, the gamepad and audio were not checked.
 
 ## Known limits
 
 - **Not playtested by a person.** Pilot and mod results come from a model of a player, so perceived difficulty and balance need human review.
-- **Highway run is a slice.** One authored stretch, no records, ghosts or daily routes for it, and code-drawn shapes only. Patrols wreck themselves about eleven times a run, which reads as chaos but cheapens takedowns. The autopilot escapes almost every run, so difficulty needs a human playtest.
+- **Signal run is a slice.** One route of about 40 seconds for a good run (shorter than the two minutes aimed for), no records, ghosts or daily routes, code-drawn shapes only. Patrols wreck themselves about ten times a run. The truck's jackknife and the drone's dive are one-shot. Difficulty and feel need a human playtest.
 - **No physical devices.** No phone, controller, vibration or home-screen install has been tested. No speaker listening test has been done.
 - **Browsers.** Firefox and WebKit were last checked on the original release. The Safari-safe sector tints have only been seen in Chromium.
 - **Frame pacing** during live play could not be measured in the embedded browser, which throttles hidden animation.
