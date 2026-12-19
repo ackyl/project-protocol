@@ -35,6 +35,8 @@
 
 ## Verification
 
+**Landscape play.** Chromium touch emulation checked the rotate prompt at 375×667 and resumed the same route at 667×375 and 568×320. The route clock stopped and restart and pause keys had no effect in portrait. Typecheck, all 68 tests, and the production build passed.
+
 The production build has the browser title **Project Protocol - Signal Run** and the existing PNG favicon. Typecheck, all 68 tests, and the build passed.
 
 **Pilot escapes over 400 seeds** after chunk 13. Chunk 15 kept perfect, good and casual within noise at 400, 350 and 110.

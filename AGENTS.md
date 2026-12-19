@@ -18,6 +18,7 @@
 ## Project constraints
 
 - React, TypeScript, Vite, Vitest, and Canvas 2D. Keep the browser build static and self-contained, with no backend.
+- Keep gameplay landscape-only. In portrait, show a rotate prompt and pause the current run until landscape returns.
 - Preserve the two-action controls, the discrete pixel grid, fast replay and the offline copy. Bundle runtime assets locally and record music licences.
 - Keep the `body-hop` storage keys, cache prefix and daily-route seed unless a change deliberately resets player records.
 

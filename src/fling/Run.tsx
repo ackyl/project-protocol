@@ -9,11 +9,12 @@ import '../styles/run.css'
 // speed; the renderer draws between fixed steps so motion stays smooth.
 type Screen = 'title' | 'play' | 'pause' | 'escape' | 'caught'
 class RunApp {
+  private orientation = matchMedia('(orientation: portrait)')
   screen: Screen = 'title'
   game = new Signal(1)
   view!: SignalView
   audio = new SignalAudio()
-  portrait = innerHeight > innerWidth
+  portrait = this.orientation.matches
   coarse = matchMedia('(pointer: coarse)').matches
   publish = () => {}
   // A drag in progress, in client pixels; or a keyboard or stick aim offset in world pixels.
@@ -31,6 +32,7 @@ class RunApp {
     this.publish()
   }
   start(seed = 1 + Math.floor(Math.random() * 0xffffff)) {
+    if (this.portrait) return
     this.game = new Signal(seed)
     this.view.bursts = []
     this.view.callouts = []
@@ -113,6 +115,7 @@ class RunApp {
       KeyD: [1, 0],
     }
     const down = (e: KeyboardEvent) => {
+      if (this.portrait) return
       if (e.code === 'Escape' && !e.repeat) return this.pause()
       if (e.code === 'KeyM') {
         this.audio.toggle()
@@ -141,10 +144,19 @@ class RunApp {
       if (this.screen === 'play') this.show('pause')
     }
     const resize = () => {
-      this.portrait = innerHeight > innerWidth
-      this.audio.pause(this.portrait || this.screen === 'pause')
+      const portrait = this.orientation.matches
+      if (portrait !== this.portrait) {
+        this.portrait = portrait
+        if (portrait) {
+          const pointer = this.drag?.id
+          this.keys.clear()
+          this.drag = this.keyAim = this.padAim = undefined
+          if (pointer !== undefined && canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer)
+        }
+        this.audio.pause(portrait || this.screen === 'pause')
+        this.publish()
+      }
       view.resize()
-      this.publish()
     }
     const press = (e: PointerEvent) => {
       if (!this.active || e.button || this.drag) return
@@ -226,7 +238,7 @@ class RunApp {
           update = now
           this.publish()
         }
-      } else if (this.screen !== 'title') view.draw(this.game, 0)
+      } else if (!this.portrait && this.screen !== 'title') view.draw(this.game, 0)
       id = requestAnimationFrame(frame)
     }
     id = requestAnimationFrame(frame)
@@ -254,11 +266,11 @@ export function Run() {
     s = app.screen
   return (
     <main className="hw">
-      <canvas ref={canvas} className="game" aria-label="Signal run" />
+      <canvas ref={canvas} className="game" aria-label="Signal run" aria-hidden={app.portrait} />
       {app.portrait ? (
         <section className="hw-panel">
-          <h2>Rotate to play</h2>
-          <p>Signal run plays sideways. Turn your device to landscape.</p>
+          <h1 className="hw-total">Rotate to play</h1>
+          <p>Turn your device to landscape.</p>
         </section>
       ) : s === 'title' ? (
         <Title app={app} />

@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite and select **Run**. The game plays in landscape only. Rotating to portrait pauses it, and phones go full screen with a landscape lock where the browser allows.
+Open the local URL printed by Vite and select **Run**. Play in landscape. Turning a device to portrait pauses the run and shows a rotate prompt. Rotate back to continue. On phones, the game requests full screen and a landscape lock where the browser allows.
 
 ## How to play
 

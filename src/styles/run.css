@@ -6,6 +6,9 @@
 .hw .game {
   touch-action: none;
 }
+.hw .game[aria-hidden='true'] {
+  visibility: hidden;
+}
 .hw kbd {
   font: 700 0.62rem var(--mono);
   border: 1px solid currentColor;
