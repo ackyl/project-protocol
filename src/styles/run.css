@@ -75,7 +75,6 @@
 }
 .hw-start {
   display: flex;
-  gap: clamp(8px, 1vw, 20px);
   margin: clamp(16px, 4vh, 44px) 0;
 }
 .hw button.primary {
@@ -88,24 +87,11 @@
   font: italic 900 clamp(24px, 4.6vh, 44px) var(--head);
   clip-path: var(--cut);
 }
-.hw-start button {
+.hw-start button.primary {
+  width: 56%;
   padding: 0 1.45vw;
   height: clamp(48px, 9vh, 80px);
-  background: #0c1537d9;
-  border: 1px solid #8ab6f773;
-  font-size: clamp(14px, 1.5vw, 24px);
-  text-align: left;
-  flex: 1;
-}
-.hw-start button.primary {
-  flex: 1.28;
   border: 0;
-}
-.hw-start small {
-  display: block;
-  font: 700 clamp(9px, 0.82vw, 13px) var(--mono);
-  letter-spacing: 0.12em;
-  color: #a4b6e0;
 }
 .hw-start button.primary span {
   letter-spacing: -0.15em;
@@ -379,15 +365,9 @@
   .hw-start {
     margin: 2.5vh 0;
   }
-  .hw-start button {
+  .hw-start button.primary {
     height: 43px;
     line-height: 1;
-  }
-  .hw-start small {
-    margin-top: 2px;
-  }
-  .hw-start button.primary {
-    flex: 1;
   }
   .hw-intro dl {
     font-size: clamp(12px, min(1.85vw, 3.45vh), 15px);

@@ -9,7 +9,7 @@ The player is a rogue signal moving through an industrial complex. The cyan core
 
 ## Direction under test: Signal run
 
-The owner asked for a different feel: a top-down escape seen from above, travelling up the screen, with snappy crashes, a busy landscape and skill in how you move between machines. A first left-to-right highway slice with free steering was tried and set aside because it felt like side-scrolling. **Signal run** is now the main game: the site opens on it, and the original side-scroller is kept at `#classic`.
+The owner asked for a different feel: a top-down escape seen from above, travelling up the screen, with snappy crashes, a busy landscape and skill in how you move between machines. A first left-to-right highway slice with free steering was tried and set aside because it felt like side-scrolling. **Signal run** is the playable release.
 
 - **You never drive.** The signal rides one moving machine at a time, goes wherever that machine goes, and has two actions: **fling** to another machine (drag back and release like a slingshot) and the **machine's own action**.
 - **Five machines.** Car boost, truck jackknife (a wall patrols pile into), bike wheelie (over barricades and traffic), train horn (clears the line ahead, fastest ride, jump before the buffers) and drone dive bomb (flies over everything, explodes below).

@@ -38,7 +38,7 @@
 | `src/fling/machines.ts` | Cached pixel vehicles, aircraft, headlights and exhaust |
 | `src/fling/light.ts` | Small reusable Canvas 2D textures, glow, deterministic noise and rain |
 | `src/fling/audio.ts` | Signal run music, siren and synthesized cues, using the main game's volume settings |
-| `src/fling/Run.tsx` | Signal run screens, HUD, drag, keyboard and stick aiming and loop. `main.tsx` shows it by default and the side-scroller for `#classic` |
+| `src/fling/Run.tsx` | Signal run screens, HUD, drag, keyboard and stick aiming and loop. `main.tsx` mounts Signal run for every URL fragment. |
 | `src/tests/flingBot.ts` | Autopilot for Signal run used by its tests and escape study |
 | `src/tests/driver.ts` | Route driver shared by the simulation suite and browser checks. Its throwing option arms every body it leaves |
 | `src/tests/pilot.ts` | A player model that reads hazards with a set reaction error and miss rate. Used to find unfair encounters and compare skill levels |

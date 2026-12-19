@@ -21,8 +21,6 @@ Drag back anywhere on the screen and release to fling, like a slingshot. A dotte
 
 Fling onto a patrol car, a roadblock or the helicopter to wreck it and keep flying. Land on nothing and you have a moment to fling again before the signal fades or a patrol runs it over. When the helicopter's red lock closes on your machine, jump. A machine you leave mid-action keeps going and wrecks the patrols behind it.
 
-The original side-scroller is still playable as **Classic side-scroller** on the title screen, or at `#classic`, with its daily routes, ghosts, mods, contracts, feats and archive. Its records are kept in the browser as before.
-
 ## Controls
 
 | Action | Keyboard and mouse | Touch | Gamepad |

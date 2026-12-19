@@ -302,9 +302,6 @@ function Title({ app }: Props) {
           <button className="primary" onClick={() => app.start()}>
             Run <span aria-hidden>❯❯</span>
           </button>
-          <button onClick={() => (location.hash = 'classic')}>
-            Classic side-scroller <small>Original game</small>
-          </button>
         </div>
         <dl>
           <dt>Fling</dt>

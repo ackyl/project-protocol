@@ -4,9 +4,11 @@
 
 **The action sprint (chunks 01–15) is complete,** last updated December 17, 2026. The build has five machines, five security units, 40 encounter patterns across three sectors with staged finales, fourteen mods in five families, nine contracts, armed bodies and paybacks, the machine archive, daily routes, shared links, best-run ghosts, fourteen feats, keyboard, touch and gamepad input, an offline copy and local records. One looping track plays under synthesized percussion and effects. On December 19, 2026 the documentation moved to the standard structure and the game took the name Project Protocol.
 
-**Signal run is the main game** (December 19, 2026). A bottom-up escape in which the signal rides moving machines, flings between them and fires their actions. The site opens on it; the original side-scroller is kept at `#classic`. After the first playtest it was made smoother: slow motion while aiming and freeze-frames on impacts were removed, drawing moved to the screen's resolution with edges snapped to device pixels, frames are interpolated between the fixed steps, and the camera keeps a fixed lead. The owner asked for every change to be pushed to production from now on. See [Game design](GAME_DESIGN.md#direction-under-test-signal-run) and [Mechanics](MECHANICS.md#signal-run-prototype).
+**Signal run is the main game** (December 19, 2026). A bottom-up escape in which the signal rides moving machines, flings between them and fires their actions. After the first playtest it was made smoother: slow motion while aiming and freeze-frames on impacts were removed, drawing moved to the screen's resolution with edges snapped to device pixels, frames are interpolated between the fixed steps, and the camera keeps a fixed lead. The owner asked for every change to be pushed to production from now on. See [Game design](GAME_DESIGN.md#direction-under-test-signal-run) and [Mechanics](MECHANICS.md#signal-run-prototype).
 
 **Signal run night visuals** (December 19, 2026). New local art for the title, city, freight yard and harbor. Vehicles, aircraft, barricades, weather, reflections, light and impact effects are drawn in Canvas 2D. The HUD and menus use the same night palette. Gameplay, audio, input and the classic renderer are unchanged.
+
+**Signal run is the only entry point.** The title no longer offers Classic side-scroller. Old `#classic` bookmarks open Signal run, and the side-scroller source remains in the repository.
 
 ## Milestones
 
@@ -75,6 +77,8 @@ Survival mods lead the mod comparison because most runs end on a single unrescue
 - Checked the production preview in Chromium at 1280×720 with 2× density and in landscape touch emulation at 568×320, 667×375, 844×390 and 1024×768. Checked the title and results for overflow, action, aim, fling, pause, replay, reduced motion at the smallest size and the classic title. Used keyboard, synthetic touch and a simulated gamepad. No console errors.
 - Ran the seeded pilot in the development browser and inspected the city, a moving train, the harbor and the exit gate on seed 2. The rail yard and ships have separate artwork from the city.
 - In short 1280×720 headless Chromium samples, 1× ran at about 59 fps and 2× initially ran at about 22 fps. After adding adaptive resolution, the 2× sample averaged 51 fps over 2.6 seconds and 60 fps after the first 16 frames. These local frame intervals include the game loop and depend on the browser and hardware.
+
+**Signal run entry check.** Typecheck, all 68 tests, and the production build passed. The Chromium production preview showed a single Run button and started gameplay at 1280×720 and at emulated landscape touch sizes of 568×320 and 844×390. A `#classic` bookmark opened Signal run, and setting that fragment during play preserved the current run.
 
 ## Known limits
 
