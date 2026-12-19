@@ -117,7 +117,7 @@ Lanes that do not continue into the next zone end in a wall at the boundary.
 - **Ridden road machines** drive flat out in their lane. Rear-ending traffic or a side hit from cross traffic costs one integrity point; barricades and dead ends wreck them; cross traffic ridden off the map edge wrecks.
 - **Patrols** arrive 250 below every 2.8 s up to the zone's count, reach 290, shift lanes at 95 px/s toward the signal, ram for one point at most once a second and swerve around stopped things when a lane is free.
 - **Helicopter.** From the rail yard on, it hovers ahead; every 3.2 s it locks the ridden machine for 1.15 s (not a moving train), then a missile lands 0.35 s later with a 34-pixel blast. It respawns 9 s after being downed.
-- **Feel (outside the rules).** Time always runs at full speed. The renderer draws at the screen's resolution with edges snapped to device pixels, and each frame is drawn at the time between fixed steps, so motion stays smooth at any refresh rate.
+- **Feel (outside the rules).** Time always runs at full speed. The renderer interpolates between fixed steps, snaps vehicles to canvas pixels and adjusts drawing resolution on slow high-density displays.
 - **Score.** Half a point per pixel climbed, 60 times the combo per landing (landings within 2.6 s build it), 200 per smash, 300 per takedown near the signal (450 by a machine left behind), 800 for the helicopter, 250 for a clutch landing just before the old machine is destroyed, and 3,000 plus 30 per second under 150 s for escaping.
 
 ## Source reference

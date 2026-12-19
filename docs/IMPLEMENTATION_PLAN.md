@@ -35,6 +35,7 @@ The owner asked for a top-down escape that travels up the screen, with a rich la
 | Highway run | Left-to-right chase with free steering and hops | Replaced |
 | Signal run | Bottom-up escape: ride machines, fling between them, machine actions, three zones, helicopter; tests and autopilot | ✅ |
 | Main game | Signal run opens by default, the side-scroller moves to `#classic`; slow motion and freeze-frames removed; drawing at device resolution with frame interpolation; pushed to production | ✅ |
+| Night visuals | Original city and port scenery, pixel vehicles, wet streets, lighting and rain, title and HUD | ✅ |
 
 ## Acceptance checks
 

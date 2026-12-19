@@ -34,6 +34,9 @@
 | `src/fling/content.ts` | Signal run prototype: machines, zones, fling, patrol and helicopter tuning |
 | `src/fling/sim.ts` | Signal run deterministic 60 Hz escape: world, spawning, machines, fling and landing, actions, collisions and scoring |
 | `src/fling/render.ts` | Signal run top-down vertical drawing at device resolution, camera, aim arc and reticle, effects |
+| `src/fling/streets.ts` | Signal run roads, intersections, rooftop and port atlases, bridge, water and exit |
+| `src/fling/machines.ts` | Cached pixel vehicles, aircraft, headlights and exhaust |
+| `src/fling/light.ts` | Small reusable Canvas 2D textures, glow, deterministic noise and rain |
 | `src/fling/audio.ts` | Signal run music, siren and synthesized cues, using the main game's volume settings |
 | `src/fling/Run.tsx` | Signal run screens, HUD, drag, keyboard and stick aiming and loop. `main.tsx` shows it by default and the side-scroller for `#classic` |
 | `src/tests/flingBot.ts` | Autopilot for Signal run used by its tests and escape study |
@@ -47,6 +50,8 @@
 - Game speed scales the time added to the accumulator, so the simulation steps are identical at every speed. A run that spends any frame below full speed is marked and skips scores, times and ghosts.
 - The run publishes effects that the controller drains into sound and short-lived rendering events. Collision logic stays independent of playback.
 - **Signal run timing.** The loop runs fixed 60 Hz steps at full speed and passes the leftover time to the renderer, which draws machines, the signal and the camera that far ahead along their velocities. Drawing never changes the simulation, so it stays deterministic.
+
+The Signal run renderer samples `public/rooftops.webp` and `public/port.webp` around the simulated roads and cross streets. Lighting uses cached radial gradients and small reflection textures. Rain, glints and signs run on interpolated game time. Their placement uses a separate visual hash so drawing never consumes the route random sequence. The title uses `public/signal-run.webp`. All three ship with the offline copy. On high-density screens, 12 consecutive frame intervals over 25 ms switch the canvas to one pixel per CSS pixel until resize. World extents and pointer mapping come from the CSS size, so the swap leaves them unchanged. The DOM HUD always uses native resolution.
 
 **Persistence**
 

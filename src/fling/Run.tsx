@@ -288,31 +288,37 @@ export function Run() {
 type Props = { app: RunApp }
 function Title({ app }: Props) {
   return (
-    <section className="hw-panel hw-title">
-      <small>Project Protocol</small>
-      <h1>Signal run</h1>
-      <p>
-        You are a rogue signal. Never drive: fling yourself between moving machines, fire whatever they do, and
-        escape the city, the rail yard and the harbor before the patrols run you down.
-      </p>
-      <dl>
-        <dt>Fling</dt>
-        <dd>Drag back anywhere and release, like a slingshot. Tap a machine to jump straight in</dd>
-        <dt>Space · Action</dt>
-        <dd>Car boosts, truck jackknifes, bike wheelies, train horn clears the line, drone dive-bombs</dd>
-        <dt>Keys · pad</dt>
-        <dd>Arrows aim, E flings · left stick aims, RB or X flings, A acts</dd>
-        <dt>Smash</dt>
-        <dd>Fling onto a patrol, a roadblock or the helicopter to wreck it and keep flying</dd>
-        <dt>Miss</dt>
-        <dd>Land on nothing and you have a moment to fling again</dd>
-      </dl>
-      <button className="primary" onClick={() => app.start()}>
-        Run <span aria-hidden>❯❯</span>
-      </button>
-      <button onClick={() => (location.hash = 'classic')}>
-        Classic side-scroller <small>Original game</small>
-      </button>
+    <section className="hw-title">
+      <div className="hw-intro">
+        <small>Project Protocol</small>
+        <h1>
+          Signal <span>run</span>
+        </h1>
+        <p>
+          You are a rogue signal. Never drive: fling yourself between moving machines, fire whatever they do, and escape the city, the rail
+          yard and the harbor before the patrols run you down.
+        </p>
+        <div className="hw-start">
+          <button className="primary" onClick={() => app.start()}>
+            Run <span aria-hidden>❯❯</span>
+          </button>
+          <button onClick={() => (location.hash = 'classic')}>
+            Classic side-scroller <small>Original game</small>
+          </button>
+        </div>
+        <dl>
+          <dt>Fling</dt>
+          <dd>Drag back anywhere and release, like a slingshot. Tap a machine to jump straight in</dd>
+          <dt>Space · Action</dt>
+          <dd>Car boosts, truck jackknifes, bike wheelies, train horn clears the line, drone dive-bombs</dd>
+          <dt>Keys · pad</dt>
+          <dd>Arrows aim, E flings · left stick aims, RB or X flings, A acts</dd>
+          <dt>Smash</dt>
+          <dd>Fling onto a patrol, a roadblock or the helicopter to wreck it and keep flying</dd>
+          <dt>Miss</dt>
+          <dd>Land on nothing and you have a moment to fling again</dd>
+        </dl>
+      </div>
     </section>
   )
 }
@@ -348,7 +354,7 @@ function Hud({ app, g }: Props & { g: Signal }) {
           )}
         </div>
         <div className="hw-route">
-          <span className="hw-status clear">{zone.name}</span>
+          <span className="hw-status">{zone.name}</span>
           <small>{left > 0 ? (left / 100).toFixed(1) + ' km to exit' : 'Exit'}</small>
           <i>
             <b style={{ width: Math.min(100, (p.y / length) * 100) + '%' }} />

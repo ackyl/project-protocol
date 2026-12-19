@@ -6,6 +6,8 @@
 
 **Signal run is the main game** (December 19, 2026). A bottom-up escape in which the signal rides moving machines, flings between them and fires their actions. The site opens on it; the original side-scroller is kept at `#classic`. After the first playtest it was made smoother: slow motion while aiming and freeze-frames on impacts were removed, drawing moved to the screen's resolution with edges snapped to device pixels, frames are interpolated between the fixed steps, and the camera keeps a fixed lead. The owner asked for every change to be pushed to production from now on. See [Game design](GAME_DESIGN.md#direction-under-test-signal-run) and [Mechanics](MECHANICS.md#signal-run-prototype).
 
+**Signal run night visuals** (December 19, 2026). New local art for the title, city, freight yard and harbor. Vehicles, aircraft, barricades, weather, reflections, light and impact effects are drawn in Canvas 2D. The HUD and menus use the same night palette. Gameplay, audio, input and the classic renderer are unchanged.
+
 ## Milestones
 
 | Chunk | Delivered | Gate |
@@ -66,15 +68,21 @@ Survival mods lead the mod comparison because most runs end on a single unrescue
 | 10 px | 54 | 39.9 s | 21 / 22 / 3 | 58.2 | 53.6 | 11.6 | 6.2 |
 | 20 px | 52 | 39.6 s | 19 / 24 / 5 | 143.9 | 74.7 | 19.4 | 73.4 |
 
-**Signal run checks.** `npm run typecheck`, 68 tests including 11 for Signal run, and `npm run build` passed; the bundle is 342 kB (114 kB compressed). On the production preview in the built-in Chromium pane at 1280×720 and 2× pixels: the site opens on Signal run, the canvas renders at 2560×1440 in about 0.3 ms per frame, the live loop runs, and `#classic` opens the side-scroller with a link back. Earlier screenshots covered the city, aiming, a fling and landing, the rail yard, the harbor, the results sheet and the touch HUD at 667×375. No console errors. The pane throttles background animation, so real-time smoothness, a real thumb drag, the gamepad and audio still need a person.
+**Before the night visuals.** `npm run typecheck`, 68 tests including 11 for Signal run, and `npm run build` passed; the bundle is 342 kB (114 kB compressed). On the production preview in the built-in Chromium pane at 1280×720 and 2× pixels: the site opens on Signal run, the canvas renders at 2560×1440 in about 0.3 ms per frame, the live loop runs, and `#classic` opens the side-scroller with a link back. Earlier screenshots covered the city, aiming, a fling and landing, the rail yard, the harbor, the results sheet and the touch HUD at 667×375. No console errors. The pane throttles background animation, so real-time smoothness, a real thumb drag, the gamepad and audio still need a person.
+
+**Night visuals checks.** Typecheck, all 68 tests and the production build passed. JavaScript is 350 kB (118 kB gzip). Three local WebPs add about 1.5 MiB. Chromium loaded them all after an offline reload. The worker lists 20 files.
+
+- Checked the production preview in Chromium at 1280×720 with 2× density and in landscape touch emulation at 568×320, 667×375, 844×390 and 1024×768. Checked the title and results for overflow, action, aim, fling, pause, replay, reduced motion at the smallest size and the classic title. Used keyboard, synthetic touch and a simulated gamepad. No console errors.
+- Ran the seeded pilot in the development browser and inspected the city, a moving train, the harbor and the exit gate on seed 2. The rail yard and ships have separate artwork from the city.
+- In short 1280×720 headless Chromium samples, 1× ran at about 59 fps and 2× initially ran at about 22 fps. After adding adaptive resolution, the 2× sample averaged 51 fps over 2.6 seconds and 60 fps after the first 16 frames. These local frame intervals include the game loop and depend on the browser and hardware.
 
 ## Known limits
 
 - **Not playtested by a person.** Pilot and mod results come from a model of a player, so perceived difficulty and balance need human review.
-- **Signal run is a slice.** One route of about 40 seconds for a good run (shorter than the two minutes aimed for), no records, ghosts or daily routes, code-drawn shapes only. Patrols wreck themselves about ten times a run. The truck's jackknife and the drone's dive are one-shot. Difficulty and feel need a human playtest.
+- **Signal run is a slice.** One route of about 40 seconds for a good run (shorter than the two minutes aimed for), no records, ghosts or daily routes. Patrols wreck themselves about ten times a run. The truck's jackknife and the drone's dive are one-shot. Difficulty and feel need a human playtest.
 - **No physical devices.** No phone, controller, vibration or home-screen install has been tested. No speaker listening test has been done.
 - **Browsers.** Firefox and WebKit were last checked on the original release. The Safari-safe sector tints have only been seen in Chromium.
-- **Frame pacing** during live play could not be measured in the embedded browser, which throttles hidden animation.
+- **Frame pacing** on physical devices and over long sessions still needs testing.
 - **Simulation scope.** Simple contact bounds, vertical lifts and horizontal rails. Route replay restores the layout, offers and contracts; timing and input are the player's.
 - **Records** stay in the current browser profile and origin.
 

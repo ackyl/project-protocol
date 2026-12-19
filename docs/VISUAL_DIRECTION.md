@@ -4,7 +4,17 @@
 
 A colourful industrial escape at speed. Cyan identifies the signal, the targeted host and the handoff, so the player can always read which machine they are in while the camera catches up.
 
-## Art direction
+## Signal run
+
+The default game takes place at night in the rain. Follow the cyan corners, pointer and bright core on the moving machine. Road vehicles turn gold when occupied. Orange marks a dangerous machine left behind. White and red stripes mark roadblocks. Blue and red lights distinguish the patrols.
+
+- City blocks have violet roofs, neon signs, window lights and reflections in the cross streets. Buildings fit the spaces between roads. Keep the lane markings and crossing edges clear.
+- Amber lights, container cranes and power equipment frame the two working tracks in the rail yard. The harbor has blue bridge piers, dark water, boats and buoy lights. Boats and scenery are decorative.
+- Two layers of rain pass over the scene. Headlamps turn with cross traffic, boosts leave twin cyan jets, and the signal trails light along its arc. Sparks and warm light spread from impacts. Reduced motion keeps the street lamps steady, freezes the decorative rotors and removes rain, exhaust particles, speed trails and shake.
+- The view is 340 world pixels tall at normal landscape ratios. The canvas uses up to two device pixels per CSS pixel, dropping to one during sustained slow rendering. The menus, HUD and touch controls use screen resolution and dark backplates for contrast.
+- The [art notes](../art/signal-run.md) link to the title illustration and both tile sheets and record their generation prompts. The machines and lighting are drawn in code.
+
+## Classic side-scroller
 
 **Pixel grid**
 
@@ -28,7 +38,7 @@ The title illustration and distant factory panorama are original generated artwo
 
 Each sector has working props behind the deck: welding arms in Assembly, container stacks in Transport, and ceiling turrets and alert monitors in Security. The finales change the scene. Line collapse pours molten metal and drops girders, Convoy raid adds haulers and a gunship searchlight, and Full lockdown closes blast shutters under red strobes. Dark pipework passes in front of the play surface, clear of every lane.
 
-## Interface and feedback
+## Classic interface and feedback
 
 - **Targeting:** a solid downward pointer stays above the active body. White corners mark other destinations, and the cyan name marks the selected one. Red targeting corners close on a body a patrol has locked.
 - **Paybacks:** orange means a live abandoned body or a payback. Live bodies get an orange outline and a shrinking bar. Awards print where they were earned and merge when one blast pays several times.
@@ -37,11 +47,11 @@ Each sector has working props behind the deck: welding arms in Assembly, contain
 - **Layout:** landscape only. Portrait shows a rotate prompt and suspends the run. Touch controls sit below the deck inside the safe area.
 - **Reduced motion** suppresses screen shake, title embers, speed streaks, afterimages and the lockdown strobe. Electrical arcs, hazard animation and hit feedback stay visible.
 
-## Audio
+## Classic audio
 
 One looping drum-and-bass track plays under synthesized layers. Overclock opens a filter and adds percussion in three steps, finales add a kick and a backbeat, and filtered noise rises into each exit. Losing a body muffles the music and explosions duck it. Effects are synthesized, panned by position, and payback notes climb with the streak. See [Audio licenses](AUDIO_LICENSES.md).
 
-## Asset sources
+## Classic asset sources
 
 - The title illustration and factory panorama originals are in `art/escape.png` and `art/foundry.png`. The build ships WebP copies at quality 0.9 from `public/`.
 - App icons are drawn from the Runner sprite.
