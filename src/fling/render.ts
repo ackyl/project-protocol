@@ -164,6 +164,24 @@ export class SignalView {
     if (aim && g.player.mode !== 'air' && g.phase === 'play') this.aim(c, g, aim, sx, sy, t, ex, lead)
     this.signal(c, g, sx, sy, t, lead)
     this.effects(c, sx, sy, delta)
+    // Ridden cross traffic about to leave the map: flash that edge of the view.
+    const edge = g.edgeAhead()
+    if (edge) {
+      const flash = this.reduced || (t * 8) % 2 < 1
+      const x = edge < 0 ? Math.max(0, sx(0)) : Math.min(w, sx(width)) - 3
+      box(c, x, 0, 3, h, flash ? red : '#ff9aa860')
+      const m = g.player.ride
+      if (m && flash) {
+        const e = ex(m)
+        const label = edge < 0 ? '< EDGE' : 'EDGE >'
+        c.save()
+        c.font = 'bold 9px monospace'
+        c.fillStyle = red
+        c.textAlign = 'center'
+        c.fillText(label, snap(e.x), snap(e.y - m.h / 2 - 6))
+        c.restore()
+      }
+    }
     // Patrols closing from below the screen.
     for (const m of g.movers) {
       if (m.role !== 'patrol' || m.y >= bottom + 4) continue

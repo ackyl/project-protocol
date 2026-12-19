@@ -83,6 +83,8 @@ export const fling = {
   rebound: 64,
   // Seconds on the ground before the signal is caught.
   scramble: 1.8,
+  // Seconds of warning before ridden cross traffic reaches the map edge and wrecks.
+  edgeWarning: 1.1,
   // Landings this close together build the combo.
   combo: 2.6,
 }

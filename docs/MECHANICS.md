@@ -32,7 +32,7 @@ Lanes that do not continue into the next zone end in a wall at the boundary.
 - **Leaving.** A road machine left behind rolls on for 0.6 s, or 1.6 s if mid-action, then slows and stops; while rolling it wrecks patrols it hits (a payback). Trains and drones carry on as traffic.
 - **Smash.** Landing on a patrol, a barricade or within 22 pixels of the helicopter wrecks it, then the signal carries on 64 pixels along its line.
 - **Ground.** Landing on nothing, or losing the ridden machine, leaves 1.8 s to fling again; a patrol driving over the signal ends the run at once.
-- **Ridden road machines** drive flat out in their lane. Rear-ending traffic or a side hit from cross traffic costs one integrity point; barricades and dead ends wreck them; cross traffic ridden off the map edge wrecks.
+- **Ridden road machines** drive flat out in their lane. Rear-ending traffic or a side hit from cross traffic costs one integrity point; barricades and dead ends wreck them; cross traffic ridden off the map edge wrecks. From 1.1 s before that edge, the view flashes the edge red and shows EDGE above the machine (`fling.edgeWarning`); the warning changes no rules.
 - **Patrols** arrive 250 below every 2.8 s up to the zone's count, reach 290, shift lanes at 95 px/s toward the signal, ram for one point at most once a second and swerve around stopped things when a lane is free.
 - **Helicopter.** From the rail yard on, it hovers ahead; every 3.2 s it locks the ridden machine for 1.15 s (not a moving train), then a missile lands 0.35 s later with a 34-pixel blast. It respawns 9 s after being downed.
 - **Feel (outside the rules).** Time always runs at full speed. The renderer interpolates between fixed steps, snaps vehicles to canvas pixels and adjusts drawing resolution on slow high-density displays.
@@ -41,7 +41,7 @@ Lanes that do not continue into the next zone end in a wall at the boundary.
 
 - **Score.** Half a point per pixel climbed, 60 times the combo per landing (landings within 2.6 s build it), 200 per smash, 300 per takedown near the signal (450 by a machine left behind), 800 for the helicopter, 250 for a clutch landing just before the old machine is destroyed, and 3,000 plus 30 per second under 150 s for escaping.
 
-- **Results.** The sheet shows time, distance, flings, landings, best combo, takedowns, smashes and clutch transfers. R replays the seed and N starts a new route. Results belong to the current run.
+- **Results.** The sheet shows time, distance, flings, landings, best combo, takedowns, smashes and clutch transfers. R replays the seed and N starts a new route. Results belong to the current run. The cause shown is the failure that ended the run: a fling or a landing clears the reason left by an earlier wreck.
 
 ## Source reference
 
