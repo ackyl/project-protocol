@@ -257,6 +257,17 @@ export class Signal {
       this.heli = { x: p.x, y: p.y + 300, state: 'hover', t: 0 }
   }
   // Every machine the signal could land in, and every enemy it could smash.
+  /**
+   * Which map edge the ridden cross-traffic machine will reach within `seconds`: -1 left, 1 right,
+   * 0 for none. Riding past the edge wrecks the machine, so the renderer warns about it.
+   */
+  edgeAhead(seconds = fling.edgeWarning): -1 | 0 | 1 {
+    const m = this.player.ride
+    if (!m || m.dir === 0 || !m.vx || this.phase !== 'play') return 0
+    const edge = m.vx < 0 ? 8 : width - 8
+    const time = (edge - m.x) / m.vx
+    return time >= 0 && time <= seconds ? (m.vx < 0 ? -1 : 1) : 0
+  }
   get catchable(): Mover[] {
     return this.movers.filter((m) => m !== this.player.ride && m.role !== 'patrol' && m.role !== 'wreck')
   }
@@ -314,6 +325,8 @@ export class Signal {
     p.T = shot.T
     p.t = 0
     p.target = shot.target
+    // A new attempt: if it fails, the results should name this failure, not an earlier wreck.
+    this.crash = ''
     this.stats.flings++
     this.emit('fling', p)
   }
@@ -482,6 +495,7 @@ export class Signal {
   }
   private possess(m: Mover) {
     const p = this.player
+    this.crash = ''
     m.role = 'ridden'
     m.armed = 0
     m.hit = 0

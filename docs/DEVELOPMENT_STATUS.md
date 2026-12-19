@@ -33,6 +33,13 @@ The numbered milestones below record the earlier factory side-scroller. They des
 | 15 | Drag, Bowling and Tanker added to the first sector; chained explosions staggered | 57 tests. Both lines cleared 512 of 512 |
 | Docs | Standard README, AGENTS.md and eight docs under the Project Protocol name; the sprint tracker and Cinder Run records moved to [History](HISTORY.md). The visible title, page title, manifest and package name changed to Project Protocol | See Verification |
 
+## Results cause, edge warning and test timing (December 19)
+
+- **Results cause.** The crash reason was set when a ridden machine was wrecked and never cleared, so a run that recovered and later faded on the ground showed the old wreck as its cause. A fling or a landing now clears it. A new test fails without the fix.
+- **Edge warning.** In a 100-seed autopilot sample, 15 of 46 losses were "Ran out of road at the edge of the map" in the city, the most common single cause. Riding cross traffic within 1.1 s of either edge now flashes that edge of the view and shows EDGE above the machine. It is drawing only, so seeded outcomes and the autopilot results are unchanged. Whether the warning is enough is a playtest question.
+- **Test timing.** The side-scroller pilot test that compares skill levels runs 180 full routes and took about 5.8 s on a 4-core cloud machine, past Vitest's 5 s default. It now has a 30 s limit.
+- Checks on Node 22.24: typecheck, all 70 tests and the production build passed. No browser was available here, so the edge flash was not checked on screen.
+
 ## Verification
 
 **Main menu.** The opening screen uses generated [hero art](../public/menu-hero.jpg), the game title, Start, and three quick instructions. ImageGen brief: A cyan signal arcs between vehicles on neon streets below a rail yard and harbor. Verified the menu and launch in the Chromium production preview at 1280×720, 667×375, and 568×320, including the portrait prompt, return to landscape, and reload. Typecheck, all 68 tests, and the production build passed.

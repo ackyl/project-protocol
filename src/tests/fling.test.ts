@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { dt, fling, lane, laneX, length, machines, threat, zones } from '../fling/content'
+import { dt, fling, lane, laneX, length, machines, threat, width, zones } from '../fling/content'
 import { Signal, type Mover } from '../fling/sim'
 import { flinger } from './flingBot'
 
@@ -193,4 +193,37 @@ it('is escaped by the autopilot on a share of seeds', () => {
     if (g.phase === 'escape') escapes++
   }
   expect(escapes).toBeGreaterThanOrEqual(8)
+})
+it('names the latest failure on the results, not a wreck the signal recovered from', () => {
+  const { g, car } = quiet()
+  ;(g as unknown as { wreck: (m: Mover, reason: string) => void }).wreck(car, 'Rear-ended traffic.')
+  expect(g.crash).toBe('Rear-ended traffic.')
+  expect(g.player.mode).toBe('ground')
+  const m = add(g, g.make('Car', 'traffic', g.player.x + lane, g.player.y + 60, 0), 140)
+  g.fling(m.x, m.y)
+  step(g, 30)
+  expect(g.player.ride).toBe(m)
+  expect(g.crash).toBe('')
+  // A later miss that fades out is reported as the fade.
+  g.fling(m.x + 150, m.y + 60)
+  step(g, 30 + Math.round(fling.scramble / dt) + 2)
+  expect(g.phase).toBe('caught')
+  expect(g.crash).toMatch(/faded/)
+})
+it('warns before ridden cross traffic reaches either map edge', () => {
+  for (const [dir, x, edge] of [
+    [1, width - 60, 1],
+    [-1, 60, -1],
+    [1, 300, 0],
+  ] as const) {
+    const { g, car } = quiet()
+    car.dir = dir
+    car.x = x
+    g.player.x = x
+    step(g, 1)
+    expect(g.edgeAhead()).toBe(edge)
+  }
+  const { g } = quiet()
+  step(g, 1)
+  expect(g.edgeAhead()).toBe(0)
 })

@@ -38,7 +38,8 @@ it('separates skill levels in escapes, score and Overclock', () => {
   expect(casual.score).toBeGreaterThan(novice.score * 1.8)
   expect(casual.hot).toBeLessThan(0.6)
   expect(novice.hot).toBeLessThan(0.25)
-})
+  // 180 full side-scroller runs take about six seconds on a slower machine, past Vitest's 5 s default.
+}, 30_000)
 it('gives any airborne host before a press a ground body nearby', () => {
   for (const [name, c] of Object.entries(chunks)) {
     const parts: (string | number)[][] = [[c.wall, 0], ...('parts' in c ? c.parts : [])]
