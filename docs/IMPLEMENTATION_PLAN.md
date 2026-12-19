@@ -26,6 +26,22 @@ The rebuild in `5aeff28` replaced the Cinder Run slice. The action sprint below 
 | 14 | Browser-specific drawing paths removed | ✅ |
 | 15 | Three new first-sector encounters | ✅ |
 
+### Possess anything expansion
+
+Goal: lift the design review from 6.9 toward 8.0, chiefly progression (5), discovery (6) and feasibility (6), through progression that changes what the player can do. Work happens on `feature/possess-anything`; each chunk ends with code, tests, a browser check, docs and a commit, and nothing is pushed without the owner's go-ahead.
+
+| Chunk | Work | Status |
+| --- | --- | --- |
+| 16 | Gate: possess one press with a surge; Stamp encounter in Transport | ✅ Built, waiting for playtest |
+| 17 | Possession ladder: crane, lift and Security turret behind Overclock; pilot study before and after | — |
+| 18 | Starting roster of Runner and Racer; unlocks by sector and feat; fair daily and shared routes; record migration | — |
+| 19 | Four signals (Relay, Parasite, Swarm, Glitch), each changing one possession rule | — |
+| 20 | Salvage grafting at sector exits, 4–6 grafts | — |
+| 21 | Directive memories: about 20 archive fragments | — |
+| 22 | Titan finale: a walking assembler in Security | — |
+| 23 | Style scoring and mod rebalance | — |
+| 24 | Integration pass, How to Play, offline and drawing-cost checks | — |
+
 ## Acceptance checks
 
 - Close each chunk with passing typecheck, test, and build commands and fix critical defects before advancing.
@@ -33,6 +49,7 @@ The rebuild in `5aeff28` replaced the Cinder Run slice. The action sprint below 
 - The simulation is deterministic at 60 Hz and identical at every game speed.
 - Desktop, short landscape and tall landscape touch layouts fit without overlap.
 - Record pilot and mod measurements with each balance change.
+- Encounters that wire a factory piece stay solvable without it and are also cleared by the press-line driver.
 
 ## Next steps
 

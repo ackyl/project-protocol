@@ -3,11 +3,15 @@ import { clearance, solid } from './physics'
 import { units } from './security'
 import type { Run } from './simulation'
 
+// Forward reach of a normal transfer, shared by machines and factory pieces.
+export function reach(g: Run) {
+  return g.mods.includes('Relay') ? 290 : 248
+}
 export function targets(g: Run) {
   const p = g.player
   // Lifeline answers the first wreck of each sector only.
   const lifeline = p.dead && g.mods.includes('Lifeline') && g.tally.wrecks === 1
-  const reach = (g.mods.includes('Relay') ? 290 : 248) + (lifeline ? 170 : p.dead ? g.sector.rescue : 0)
+  const ahead = reach(g) + (lifeline ? 170 : p.dead ? g.sector.rescue : 0)
   const behind = lifeline ? -120 : -44
   return g.map.bodies
     .filter((b) => {
@@ -19,7 +23,7 @@ export function targets(g: Run) {
         (!b.lock || units[b.lock.type].hack || g.mods.includes('Spoofer')) &&
         (!g.jammed || p.dead || !b.used || dx >= 0) &&
         dx >= Math.min(behind, b.lock ? -108 : -44) &&
-        dx <= reach &&
+        dx <= ahead &&
         !g.map.walls.some(
           (o) => solid(o) && Math.abs(b.x - o.x) <= o.w / 2 + 9 && clearance(o, b, g.time) < 0,
         )
@@ -38,9 +42,28 @@ export function fuse(g: Run, b: Body) {
   if (b.kind === 'Runner' && !b.ground) return 1.2
   return b.kind === 'Drone' && g.held && b.fuel > 0 ? 1.4 : 0
 }
-export function hop(g: Run, b?: Body) {
-  if (!b || g.phase !== 'play' || !targets(g).includes(b)) return
+// The body the signal leaves keeps going. Mid-ability, it stays armed.
+export function abandon(g: Run, old: Body) {
+  if (!old.dead) {
+    const times = g.mods.includes('Capacitor') ? 2 : 1
+    old.armed = fuse(g, old) * times
+    old.drive *= times
+  }
+  old.slam = false
+  old.spent = 0.68
+  old.life = Math.max(2.65, old.armed)
+}
+// `forced` is only for leaving a factory piece with nothing else in reach: the
+// signal falls back to the body it came from.
+export function hop(g: Run, b?: Body, forced = false) {
+  if (!b || g.phase !== 'play' || (!forced && !targets(g).includes(b))) return
   const old = g.player
+  if (g.inside) {
+    // A piece the signal has left is spent and stays open.
+    g.inside.piece.held = false
+    g.inside.piece.broken = true
+    g.inside = undefined
+  }
   if (old.dead) g.rescues++
   if (b.lock) {
     g.hijacks++
@@ -51,14 +74,7 @@ export function hop(g: Run, b?: Body) {
     b.ground = b.y === 0
   }
   const { drive } = old
-  if (!old.dead) {
-    const times = g.mods.includes('Capacitor') ? 2 : 1
-    old.armed = fuse(g, old) * times
-    old.drive *= times
-  }
-  old.slam = false
-  old.spent = 0.68
-  old.life = Math.max(2.65, old.armed)
+  abandon(g, old)
   const { speed, inherit } = machines[b.kind]
   const base = speed + g.sector.speed
   const carry = g.mods.includes('Inertia') ? 0.98 : inherit

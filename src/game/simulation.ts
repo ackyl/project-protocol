@@ -1,8 +1,9 @@
-import { dt, limit, sectors, type Body, type Mod, type Kind } from './content'
+import { dt, limit, sectors, surge, type Body, type Mod, type Kind } from './content'
 import { contracts, deal, judge, tally, type Contract } from './contracts'
 import { course, choices } from './course'
 import { action, move, collisions } from './physics'
 import { targets, hop } from './possession'
+import { drop, isPiece, leave, rigs, seize, type Host, type Inside } from './pieces'
 import { deploy, intercept } from './security'
 export type Cue =
   | 'alarm'
@@ -22,6 +23,9 @@ export type Cue =
   | 'blast'
   | 'payback'
   | 'contract'
+  | 'surge'
+  | 'seize'
+  | 'crush'
 export type Effect = {
   cue: Cue
   x: number
@@ -37,7 +41,12 @@ export class Run {
   mods: Mod[] = []
   map: ReturnType<typeof course>
   player: Body
-  selected?: Body
+  selected?: Host
+  // A banked full charge, spent on possessing a factory piece.
+  surge = false
+  // Set while the signal is inside a factory piece.
+  inside?: Inside
+  seized = 0
   held = false
   time = 0
   emergency = 0
@@ -111,6 +120,14 @@ export class Run {
   }
   get target() {
     const list = this.targets
+    return this.selected && !isPiece(this.selected) && list.includes(this.selected) ? this.selected : list[0]
+  }
+  // Everything the possess command can reach: wired pieces first, then machines.
+  get hosts(): Host[] {
+    return [...rigs(this), ...this.targets]
+  }
+  get focus() {
+    const list = this.hosts
     return this.selected && list.includes(this.selected) ? this.selected : list[0]
   }
   get distance() {
@@ -124,21 +141,35 @@ export class Run {
     this.events.push({ cue, x: b.x, y: b.y + 13, text, points })
   }
   cycle() {
-    const list = this.targets
-    if (this.phase === 'play' && list.length > 1)
-      this.selected = list[(list.indexOf(this.target) + 1) % list.length]
+    const list = this.hosts
+    const focus = this.focus
+    if (this.phase === 'play' && focus && list.length > 1)
+      this.selected = list[(list.indexOf(focus) + 1) % list.length]
   }
   hop(b = this.target) {
     hop(this, b)
   }
+  // The possess command: enter a piece, leave one, or transfer to a machine.
+  possess(h = this.focus) {
+    if (!h) return
+    if (this.inside) {
+      if (!isPiece(h)) leave(this, h)
+    } else if (isPiece(h)) seize(this, h)
+    else hop(this, h)
+  }
   action() {
-    action(this)
+    if (this.inside) drop(this)
+    else action(this)
   }
   reward(heat: number, points: number) {
     const previous = this.heat
     // Each step toward the top costs more, so peaks come from bursts of play.
     this.heat = Math.min(100, this.heat + heat * (1.15 - this.heat / 180))
     if (previous < 75 && this.heat >= 75) this.emit('sync', this.player)
+    if (this.heat >= surge && !this.surge) {
+      this.surge = true
+      this.emit('surge', this.player)
+    }
     this.peak = Math.max(this.peak, this.heat)
     const gain = points * (1 + Math.floor(this.heat / 25))
     this.score += gain
@@ -187,6 +218,7 @@ export class Run {
   tick() {
     if (this.phase !== 'play') return
     this.time += dt
+    if (this.inside && this.time + 1e-9 >= this.inside.until) leave(this)
     const p = this.player
     if (p.dead) {
       this.emergency = Math.max(0, this.emergency - dt)
@@ -204,7 +236,8 @@ export class Run {
       this.heat - (decay + pacePenalty) * dt * (this.mods.includes('Feedback') ? 0.5 : 1),
     )
     const next = this.map.deployments[0]
-    if (next && p.x >= next.at) {
+    // Patrols wait while the signal is inside a piece.
+    if (next && p.x >= next.at && !this.inside) {
       deploy(this, next.type)
       this.map.deployments.shift()
     }
@@ -255,7 +288,7 @@ export class Run {
     // behind that window cannot be reached through backward hops.
     while (this.map.walls.length && this.map.walls[0].x < p.x - 610) this.map.walls.shift()
     this.map.bodies = this.map.bodies.filter((b) => b === p || (!b.dead && b.x > p.x - 380))
-    if (this.selected && !this.targets.includes(this.selected)) this.selected = undefined
+    if (this.selected && !this.hosts.includes(this.selected)) this.selected = undefined
     const sprint = p.v >= 300 && this.mods.includes('Inertia') ? 3 : 1
     this.score += Math.max(0, p.x - this.frontier) * (1 + this.heat / 50) * sprint
     this.frontier = Math.min(this.map.end, Math.max(this.frontier, p.x))

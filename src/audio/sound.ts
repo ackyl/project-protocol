@@ -22,6 +22,9 @@ const tones: Record<Cue, [number, number, number, number]> = {
   blast: [90, 24, 0.6, 0.34],
   payback: [523, 1046, 0.22, 0.13],
   contract: [440, 1760, 0.5, 0.16],
+  surge: [660, 1980, 0.34, 0.13],
+  seize: [55, 1320, 0.3, 0.2],
+  crush: [74, 20, 0.62, 0.36],
 }
 // The 96 s loop holds exactly 256 beats, so layers can count from its start.
 const step = 60 / 160 / 4
@@ -188,23 +191,25 @@ export class Sound {
     const out = ctx.createStereoPanner()
     out.pan.value = Math.max(-0.75, Math.min(0.75, (x - g.player.x) / 340))
     out.connect(this.effects!)
-    if (key === 'blast' || key === 'wreck') {
+    if (key === 'blast' || key === 'wreck' || key === 'crush') {
       const { gain } = this.duck!
       gain.cancelScheduledValues(ctx.currentTime)
       gain.setValueAtTime(0.38, ctx.currentTime)
       gain.linearRampToValueAtTime(1, ctx.currentTime + 0.4)
     }
-    if (key === 'hop') {
+    if (key === 'hop' || key === 'seize') {
       this.hiss(0.06, 0.36, 5900, undefined, out)
       this.hiss(0.16, 0.32, 180, undefined, out)
     }
-    const heavy = key === 'wreck' || key === 'smash' || key === 'Demolisher' || key === 'blast'
+    const heavy = key === 'wreck' || key === 'smash' || key === 'Demolisher' || key === 'blast' || key === 'crush'
     this.hiss(length, heavy ? 0.69 : 0.19, heavy ? 580 : 3100, undefined, out)
     const voices =
       key === 'escape' || key === 'contract'
         ? [1, 1.25, 1.5, 2]
-        : key === 'hop' || key === 'sync' || key === 'payback'
+        : key === 'hop' || key === 'sync' || key === 'payback' || key === 'seize'
           ? [1, 1.5, 2]
+          : key === 'surge'
+            ? [1, 1.26, 1.5, 2]
           : [1]
     voices.forEach((ratio, i) => {
       const osc = ctx.createOscillator(),

@@ -1,10 +1,22 @@
+import { isPiece } from '../game/pieces'
 import type { Run } from '../game/simulation'
 // Drive the same action and possession commands as the keyboard. Each chunk
 // has a conservative route with no emergency escapes or extended reach. The
-// browser checks import this module too.
-export function drive(g: Run, throwing = false) {
+// browser checks import this module too. The `press` line spends a surge on a
+// wired press as soon as it is in reach, drops it at once and lets the signal
+// leave on its own.
+export function drive(g: Run, throwing = false, press = false) {
   const p = g.player
   const x = p.x
+  if (press && g.inside) {
+    if (!g.inside.dropped) g.action()
+    return
+  }
+  const rig = press ? g.hosts.find(isPiece) : undefined
+  if (rig) {
+    g.possess(rig)
+    return
+  }
   if (!g.stage && x < 900) {
     if (x > 85 && x < 100 && p.kind === 'Runner' && p.ground) g.action()
     if (x > 139 && p.kind === 'Runner' && x < 380) {
@@ -23,6 +35,7 @@ export function drive(g: Run, throwing = false) {
   const anchor = start + index * g.sector.gap
   const name = g.map.order[index]
   if (!name || x < anchor - 281) return
+  if (press && name === 'stamp' && g.surge) return
   const target = (
     {
       launch: 'Runner',
@@ -65,6 +78,7 @@ export function drive(g: Run, throwing = false) {
       drag: 'Racer',
       bowling: 'Demolisher',
       tanker: 'Racer',
+      stamp: 'Demolisher',
     } as const
   )[name]
   const machine = g.targets.find(

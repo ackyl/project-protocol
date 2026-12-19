@@ -1,4 +1,5 @@
-import { machines, type Body } from '../game/content'
+import { height, machines, pieces, type Body } from '../game/content'
+import { isPiece, type Host } from '../game/pieces'
 import type { Effect, Run } from '../game/simulation'
 import type { Shade } from '../app/ghost'
 import { box, cyan, disk, ink, line, orange, red, shards, sprite, white, type Ctx } from './sprites'
@@ -33,15 +34,17 @@ export class Renderer {
     const bounds = this.canvas.getBoundingClientRect()
     const sx = bounds.width / this.canvas.width
     const sy = bounds.height / this.canvas.height
-    const focus = g.target
-    const distance = (b: Body) => {
+    const focus = g.focus
+    const distance = (b: Host) => {
       const x = (b.x - this.cam) * sx + bounds.left - e.clientX
-      const y = (this.floor - b.y) * sy + bounds.top - e.clientY
-      const h = machines[b.kind].height
+      // A press is picked by its head, which hangs above the deck.
+      const base = isPiece(b) ? height(b, g.time) + 14 : b.y
+      const y = (this.floor - base) * sy + bounds.top - e.clientY
+      const h = isPiece(b) ? 0 : machines[b.kind].height
       const center = Math.hypot(x, y - h * 0.6 * sy)
       return b === focus ? Math.min(center, Math.hypot(x, y - (h + 15) * sy)) : center
     }
-    return g.targets
+    return g.hosts
       .filter((b) => distance(b) < Math.max(e.pointerType === 'touch' ? 46 : 26, 30 * sx))
       .sort((a, b) => distance(a) - distance(b))[0]
   }
@@ -63,6 +66,24 @@ export class Renderer {
     this.callouts.push({ text: e.text, points, x: e.x, y: e.y, age: 0, hot })
     if (this.callouts.length > 4) this.callouts.shift()
   }
+  // The cyan name tag over the selected destination.
+  private tag(c: Ctx, text: string, x: number, top: number, w: number) {
+    c.font = 'bold 10px monospace'
+    const size = Math.ceil(c.measureText(text).width) + 8
+    const labelX = Math.min(w - size - 1, Math.max(1, x - size / 2))
+    const labelY = Math.max(34, top - 22)
+    box(c, labelX, labelY, size, 13, cyan)
+    c.fillStyle = ink
+    c.fillText(text, Math.round(labelX) + 4, labelY + 10)
+  }
+  // A banked surge: a white ring that breathes around the core.
+  private ring(c: Ctx, x: number, y: number, t: number) {
+    const r = 6 + Math.round(1 + Math.sin(t * 9))
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8 + t * 2
+      box(c, x + Math.cos(a) * r, y + Math.sin(a) * r, 1, 1, i % 2 ? white : cyan)
+    }
+  }
   draw(g: Run, delta: number, shade?: Shade) {
     const c = this.c,
       w = this.canvas.width,
@@ -82,12 +103,16 @@ export class Renderer {
     this.cam = Math.max(p.x - w * 0.58, this.cam + (aim - this.cam) * (1 - Math.exp(-delta * 27)))
     this.floor = Math.round(
       Math.min(h * (matchMedia('(pointer: coarse)').matches ? 0.74 : 0.79), h * 0.51 + 90) +
-        Math.max(0, p.y - 60) * 0.07,
+        Math.max(0, (g.inside ? 0 : p.y) - 60) * 0.07,
     )
+    if (g.inside) this.trail = []
     const cam = Math.round(this.cam),
       floor = this.floor
     const shock = this.bursts.find(
-      (e) => e.age >= 0 && e.age < 0.14 && (e.cue === 'smash' || e.cue === 'wreck' || e.cue === 'blast'),
+      (e) =>
+        e.age >= 0 &&
+        e.age < 0.14 &&
+        (e.cue === 'smash' || e.cue === 'wreck' || e.cue === 'blast' || e.cue === 'crush'),
     )
     c.save()
     if (shock && !this.reduced)
@@ -101,7 +126,9 @@ export class Renderer {
     if (ending && g.stage !== 1) finale(c, g, cam, floor, t, this.closing, this.reduced)
     deck(c, cam, floor, g.stage)
     if (ending && g.stage === 1) finale(c, g, cam, floor, t, this.closing, this.reduced)
-    for (const o of g.map.walls) obstacle(c, o, cam, floor, t)
+    const available = g.hosts,
+      focus = g.focus
+    for (const o of g.map.walls) obstacle(c, o, cam, floor, t, available.includes(o))
     const goal = Math.round(g.map.end - cam)
     if (goal < w) {
       box(c, goal, 0, 4, floor, cyan)
@@ -112,7 +139,8 @@ export class Renderer {
         box(c, 0, floor - 3, w, 2, '#5bffffb0')
         box(c, 0, 0, w, h, '#39ffff0b')
       }
-      for (let i = 0; i < (p.v - 145) * 0.14 + g.heat * 0.12; i++) {
+      // Inside a press the signal is still, so the streaks stop.
+      for (let i = 0; i < (g.inside ? 0 : (p.v - 145) * 0.14) + g.heat * 0.12; i++) {
         const x = w - ((i * 127.5 + t * (p.v * 2.3 + i)) % w)
         box(c, x, floor - 6 - ((i * 47) % 172), 6 + g.heat * 0.26, 1, i % 4 ? '#b6d9fa63' : '#31ffffa0')
       }
@@ -132,9 +160,7 @@ export class Renderer {
       c.fillStyle = '#c3a6ff'
       c.fillText('BEST', x - 10, y - machines[shade.kind].height - 5)
     }
-    const available = g.targets,
-      focus = g.target
-    for (const b of [...g.map.bodies.filter((b) => b !== p), p]) {
+    for (const b of [...g.map.bodies.filter((b) => b !== p), ...(g.inside ? [] : [p])]) {
       if (b.x < cam - 38 || b.x > cam + w + 38) continue
       const x = Math.round(b.x - cam),
         y = Math.round(floor - b.y)
@@ -186,6 +212,7 @@ export class Renderer {
               i % 3 ? orange : white,
             )
         }
+        if (g.surge) this.ring(c, x, y - Math.round(spec.height * 0.56), t)
         disk(c, x, y - Math.round(spec.height * 0.56), 4, ink)
         disk(c, x, y - Math.round(spec.height * 0.56), 3, cyan)
         box(c, x - 1, y - Math.round(spec.height * 0.56) - 1, 3, 3, white)
@@ -210,16 +237,34 @@ export class Renderer {
             box(c, u, v, -s * 7, 2, color)
             box(c, u, v, 2, -end * 6, color)
           }
-        if (selected) {
-          const tag = b.lock ? 'HIJACK' : b.kind.toUpperCase()
-          c.font = 'bold 10px monospace'
-          const size = Math.ceil(c.measureText(tag).width) + 8
-          const labelX = Math.min(w - size - 1, Math.max(1, x - size / 2))
-          const labelY = Math.max(34, top - 22)
-          box(c, labelX, labelY, size, 13, cyan)
-          c.fillStyle = ink
-          c.fillText(tag, Math.round(labelX) + 4, labelY + 10)
-        }
+        if (selected) this.tag(c, b.lock ? 'HIJACK' : b.kind.toUpperCase(), x, top, w)
+      }
+    }
+    for (const o of g.map.walls) {
+      if (!o.wired || o.x < cam - 40 || o.x > cam + w + 40) continue
+      const x = Math.round(o.x - cam),
+        head = floor - Math.round(height(o, t)) - 29
+      if (g.inside?.piece === o) {
+        // The signal sits in the press head with its window shrinking above.
+        const mid = head + 10
+        disk(c, x, mid, 6, ink)
+        disk(c, x, mid, 4, cyan)
+        box(c, x - 1, mid - 1, 3, 3, white)
+        for (let i = 0; i < 5; i++) box(c, x - 5 + i, head - 12 + i, 11 - 2 * i, 1, cyan)
+        const left = g.inside.dropped ? 0 : (g.inside.until - g.time) / pieces.press.window
+        box(c, x - 20, head - 18, 40, 3, ink)
+        box(c, x - 19, head - 17, Math.max(0, 38 * left), 1, cyan)
+      } else if (available.includes(o)) {
+        const selected = focus === o
+        const color = selected ? cyan : white
+        for (const s of [-1, 1])
+          for (const end of [-1, 1]) {
+            const u = x + s * (o.w / 2 + 5),
+              v = end < 0 ? head - 4 : head + 31
+            box(c, u, v, -s * 7, 2, color)
+            box(c, u, v, 2, -end * 6, color)
+          }
+        if (selected) this.tag(c, 'PRESS', x, head, w)
       }
     }
     for (const e of this.bursts) {
@@ -253,8 +298,8 @@ export class Renderer {
         }
       }
       if (e.cue === 'payback' || e.cue === 'contract') continue
-      if (e.cue === 'slam' || e.cue === 'pulse' || e.cue === 'blast') {
-        const big = e.cue === 'blast'
+      if (e.cue === 'slam' || e.cue === 'pulse' || e.cue === 'blast' || e.cue === 'crush') {
+        const big = e.cue === 'blast' || e.cue === 'crush'
         const r = Math.round(e.age * (e.cue === 'pulse' ? 420 : big ? 330 : 200))
         const tone = big ? orange : e.cue === 'pulse' ? '#f59bff' : white
         if (big && e.age < 0.1) disk(c, x, y, 34, e.age < 0.05 ? white : '#ffd27a')
@@ -264,7 +309,7 @@ export class Renderer {
         }
       }
       if (e.cue === 'wreck' && e.kind) shards(c, e.kind, x, y, e.age, floor)
-      const impact = e.cue === 'smash' || e.cue === 'wreck' || e.cue === 'blast'
+      const impact = e.cue === 'smash' || e.cue === 'wreck' || e.cue === 'blast' || e.cue === 'crush'
       const color = impact ? orange : cyan
       const age = e.age
       if (age < 0.065) disk(c, x, y, impact ? 14 : 7, white)

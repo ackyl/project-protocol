@@ -1,6 +1,12 @@
 import { body, object, sectors, mods, type Mod, type Kind, type Tile } from './content'
 import { shuffle } from './random'
-type Chunk = { wall: Tile; hosts: [Kind, number, number?, boolean?][]; parts?: [Tile, number][] }
+// `wired` makes the main wall a piece the signal can possess with a surge.
+type Chunk = {
+  wall: Tile
+  hosts: [Kind, number, number?, boolean?][]
+  parts?: [Tile, number][]
+  wired?: true
+}
 // Offsets are relative to the main obstacle. Negative positions are on approach.
 export const chunks = {
   launch: {
@@ -435,6 +441,21 @@ export const chunks = {
     ],
     parts: [['crusher', 92]],
   },
+  // A wired press over a block and a blast door. The Demolisher charges under it.
+  // With a surge, drop the press on both and leave for the Racer beyond.
+  stamp: {
+    wall: 'crusher',
+    wired: true,
+    hosts: [
+      ['Racer', -205],
+      ['Demolisher', -150],
+      ['Racer', 125],
+    ],
+    parts: [
+      ['block', -46],
+      ['armor', 46],
+    ],
+  },
 } satisfies Record<string, Chunk>
 type Name = keyof typeof chunks
 // Patterns that drop a Drone straight at a wall wait until the second sector.
@@ -484,6 +505,7 @@ const pools: Name[][] = [
     'hurdles',
     'pylon',
     'powder',
+    'stamp',
   ],
   [
     'relay',
@@ -569,7 +591,9 @@ export function course(seed: number, stage: number) {
     if (final && stage === 2)
       deployments.push({ at: x - 345, type: threat?.type === 'Hunter' ? 'Enforcer' : 'Hunter' })
     const chunk: Chunk = chunks[name]
-    walls.push(object(chunk.wall, x))
+    const main = object(chunk.wall, x)
+    main.wired = chunk.wired ?? false
+    walls.push(main)
     for (const [type, offset] of chunk.parts ?? []) walls.push(object(type, x + offset))
     const variation = ((Math.imul(seed ^ x, 2654435761) >>> 24) % 19) - 9
     for (const [kind, offset, y, moving] of chunk.hosts) {

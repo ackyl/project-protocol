@@ -7,10 +7,13 @@ import { finish, paces, read, save } from './storage'
 import { Pad } from './gamepad'
 import { Ghost, loadTapes, record, saveTapes, shelve, type Tape } from './ghost'
 import { dailySeed, parseCode, routeLink, today } from './routes'
+import { drill, drillSeed } from './drill'
 const buzz: Partial<Record<Cue, number | number[]>> = {
   hop: 8,
   payback: 16,
   blast: 28,
+  crush: 34,
+  seize: 14,
   hijack: 22,
   contract: [12, 40, 12],
   wreck: [45, 30, 70],
@@ -82,6 +85,8 @@ export class Controller {
     }
   }
   start(seed = 1 + Math.floor(Math.random() * 0xffffff), day?: string) {
+    const practice = import.meta.env.DEV ? new URLSearchParams(location.search).get('drill') : null
+    if (practice) seed = drillSeed(practice) ?? seed
     this.sound.stop()
     this.day = day
     this.copied = false
@@ -89,6 +94,10 @@ export class Controller {
     this.fresh = []
     this.previous = this.book.best
     this.game = new Run(seed)
+    if (practice) {
+      drill(this.game, practice)
+      this.assisted = true
+    }
     this.tape = { seed, score: 0, data: [] }
     const best = this.tapes.find((t) => t.seed === seed)
     this.ghost = best && new Ghost(best)
@@ -151,7 +160,7 @@ export class Controller {
   }
   possess = () => {
     if (this.active) {
-      if (this.game.target) this.game.hop()
+      if (this.game.focus) this.game.possess()
       else this.bufferedHop = 0.115
       this.publish()
     }
@@ -199,7 +208,7 @@ export class Controller {
       const b = view.pick(this.game, e)
       if (b) {
         this.bufferedHop = 0
-        this.game.hop(b)
+        this.game.possess(b)
         this.publish()
       }
     }
@@ -231,8 +240,8 @@ export class Controller {
         while (this.bank >= dt) {
           if (this.bufferedHop > 0) {
             this.bufferedHop -= dt
-            if (g.target) {
-              g.hop()
+            if (g.focus) {
+              g.possess()
               this.bufferedHop = 0
             }
           }

@@ -22,6 +22,10 @@ The renderer assembles an eight-frame sprite sheet once from authored pixel rows
 | Demolisher | Yellow |
 | Magnet | Pink coils |
 
+**Wired press**
+
+A press the signal can possess has two cyan cables down its column with pulses running along them and a cyan socket on its head. The cables brighten and blink white while the press is in reach with a surge. An eligible press gets the usual corner brackets around its head and the cyan PRESS tag when selected. While the signal is inside, the cyan core and pointer sit in the head, its hazard band turns cyan and a thin bar above it shows the time left. A drop slams the teeth to the deck in 0.07 s with an orange blast and sparks, holds for 0.15 s, then rises over 0.2 s and stays up in steel grey, spent.
+
 **Depth and motion**
 
 The title illustration and distant factory panorama are original generated artwork. The renderer samples the panorama into a cached pixel layer. Tanks, hanging cables, cooling fans, deck rails and moving equipment scroll at separate speeds. Transport adds a train behind the play surface, and Security adds scanning lights. Hazard colours stay consistent across sector lighting changes.
@@ -31,6 +35,7 @@ Each sector has working props behind the deck: welding arms in Assembly, contain
 ## Interface and feedback
 
 - **Targeting:** a solid downward pointer stays above the active body. White corners mark other destinations, and the cyan name marks the selected one. Red targeting corners close on a body a patrol has locked.
+- **Surge:** a banked surge draws a breathing ring of white and cyan pixels around the core, adds *Surge* to the Overclock readout and blinks its underline.
 - **Paybacks:** orange means a live abandoned body or a payback. Live bodies get an orange outline and a shrinking bar. Awards print where they were earned and merge when one blast pays several times.
 - **Impacts:** a handoff draws short branching arcs between endpoints. Speed extends exhaust and streaks. Impacts kick out fragments while the world keeps moving, and a wrecked machine breaks into pieces of its own sprite.
 - **HUD:** score, chain timer, payback streak, Overclock, the ability bar, the ghost comparison and contract progress. Sector and finale titles appear for two seconds between the HUD and the highest flight lane.

@@ -1,10 +1,12 @@
 import { machines, type Body, type Obstacle } from '../game/content'
 import { rail, solid } from '../game/physics'
+import { isPiece } from '../game/pieces'
 import type { Run } from '../game/simulation'
 
 // A player who reads hazards instead of knowing the route. Presses are aimed
 // with a timing error, sometimes missed, and wrecks get a late rescue hop.
-export type Skill = { delay: number; miss: number; throwing: boolean }
+// `press` spends a surge on any wired press in reach and drops it at once.
+export type Skill = { delay: number; miss: number; throwing: boolean; press?: boolean }
 const order = (g: Run) => g.map.walls.filter(solid)
 function next(g: Run, x: number, v: number) {
   return order(g).find((o) => o.x + o.w / 2 + 8 > x && o.x - x < Math.max(230, v * 1.05))
@@ -99,6 +101,14 @@ export function pilot(g: Run, skill: Skill, seed: number) {
       item.run()
     }
     if (g.player !== p) return
+    if (skill.press) {
+      if (g.inside) {
+        if (!g.inside.dropped) plan('act', 0.7, () => g.player === p && g.action())
+        return
+      }
+      const rig = g.hosts.find(isPiece)
+      if (rig) plan('hop', 0.6, () => g.player === p && g.possess(rig))
+    }
     const o = next(g, p.x, p.v),
       safe = handles(g, p, o)
     const fresh = options.find((b) => !b.used && b.x > p.x - 20)

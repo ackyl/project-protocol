@@ -14,6 +14,7 @@ Project Protocol began as *The Cinder Run*, a one-delivery space-smuggling game.
 | `38a2ea1` | Cross-browser checks, route stress tests and the checkpoint workflow; baseline for the action sprint |
 | `820adf3`–`f1836d0` | Action sprint chunks 01–15 (see [Development status](DEVELOPMENT_STATUS.md)) |
 | — | Documentation standardized under the Project Protocol name (2026-12-19) |
+| — | *Possess anything* expansion begun on `feature/possess-anything`: chunk 16 lets a surge possess a press (see [Development status](DEVELOPMENT_STATUS.md)) |
 
 ## Original briefs
 

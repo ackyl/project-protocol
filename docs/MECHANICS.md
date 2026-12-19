@@ -8,7 +8,7 @@ The simulation uses 60 steps per second. Position is measured in logical pixels 
 
 ## Controls and interaction
 
-There are two actions: **use the current body** (Space, the left thumb button, or A) and **possess the cyan target** (E, Possess, or X, B or the right bumper). Q or Tab, the Y or left bumper, a click or a tap on a bracketed machine chooses another destination. Esc or Start pauses. 1–3 pick a mod, R replays the route and N starts a new one, with a short guard against keys mashed during a crash.
+There are two actions: **use the current body** (Space, the left thumb button, or A) and **possess the cyan target** (E, Possess, or X, B or the right bumper). Q or Tab, the Y or left bumper, a click or a tap on a bracketed machine or press chooses another destination. Inside a press the same two actions drop it and leave it. Esc or Start pauses. 1–3 pick a mod, R replays the route and N starts a new one, with a short guard against keys mashed during a crash.
 
 A keyboard possession press can wait up to 115 ms for a target to become eligible. Direct taps and clicks use a generous nearest-target hit area. A long press during play does not open a browser menu.
 
@@ -31,6 +31,18 @@ On transfer the new speed is at least the destination's existing speed and its s
 | Magnet | 186 | 76% | Attach under a pink rail, where cruise rises by 40. Releasing adds 45 speed. Off the rail, pulse every 1.5 s |
 
 A released machine coasts for up to 2.65 s. It becomes eligible again after 0.68 s if intact. A committed boost or charge can launch unused hosts forward. Reusing an old body adds a possession but earns no fresh-body chain bonus.
+
+### Surge and possessing a press
+
+Reaching 100 Overclock banks a **surge**. It is kept until it is spent or the player wrecks, and it survives Overclock falling again. A surge lets the signal possess one **wired press**, a press with cyan cable on its column. Ordinary presses cannot be possessed.
+
+- **Eligibility.** The press must be intact and within 44 pixels behind or 248 ahead, or 290 with Relay. The player must be alive and not already inside a piece. An eligible press is bracketed and is the default destination ahead of every machine. Cycling reaches the machines.
+- **Entering.** The surge is spent. The body left behind is abandoned exactly as in a normal transfer, so a body left mid-ability stays armed. The press holds its teeth open at 109 pixels while the signal is inside, so nothing below is caught. Entering keeps the chain open but adds no link. Patrol deployments wait until the signal leaves.
+- **Drop.** The action drops the press once. Everything breakable within 66 pixels of its centre, plus the obstacle's own half width, is crushed: blocks, amber shutters, blast doors and electrical gates are each a payback worth 450 before the streak and Overclock multipliers, fuel tanks explode as usual, and patrols lower than 109 pixels and within 66 pixels are destroyed for 340. Each counts as a payback, so a single drop builds a streak.
+- **Leaving.** The signal leaves 0.2 s after a drop, after 2.0 s without one, or when the player possesses a machine in reach. A timed exit takes the default target measured from the press. With nothing in reach it returns to the body it came from at any distance. If that body is gone too, the signal is stranded and the normal rescue window opens.
+- **After.** The new host's speed is worked out as for any transfer, from the speed the signal had when it entered. A press the signal has left is spent and stays open.
+
+The values live in `pieces.press` and `surge` in [content.ts](../src/game/content.ts) and the rules in [pieces.ts](../src/game/pieces.ts).
 
 ### Abandoned bodies and paybacks
 
@@ -85,6 +97,7 @@ A wreck opens a 1.35 s rescue window. Missing the rescue ends the run, and the r
 ## Edge cases
 
 - A possession press with no eligible destination does nothing. A destination must be intact and clear of solid obstacles.
+- Possessing a press without a surge, out of reach or already spent changes nothing. Inside a press, a second drop, a hop to a machine out of reach and a hop to another press are refused.
 - Reusing an old body counts as a possession but earns no fresh-body chain bonus.
 - Restarting mid-run abandons that attempt.
 - Menus, focus loss and portrait orientation suspend the simulation. Long frames are clamped to 100 ms.
@@ -92,4 +105,4 @@ A wreck opens a 1.35 s rescue window. Missing the rescue ends the run, and the r
 
 ## Source reference
 
-The rules are in [src/game/](../src/game/). Machine and sector values are in [content.ts](../src/game/content.ts), encounter generation in [course.ts](../src/game/course.ts), contracts in [contracts.ts](../src/game/contracts.ts), and patrol roles in [security.ts](../src/game/security.ts).
+The rules are in [src/game/](../src/game/). Machine, sector and press values are in [content.ts](../src/game/content.ts), encounter generation in [course.ts](../src/game/course.ts), contracts in [contracts.ts](../src/game/contracts.ts), patrol roles in [security.ts](../src/game/security.ts) and factory-piece possession in [pieces.ts](../src/game/pieces.ts).

@@ -557,6 +557,15 @@ header button {
   bottom: -3px;
   background: var(--cyan);
 }
+.heat.surge {
+  border-bottom-color: #f3fbff;
+  animation: surge 0.6s steps(2) infinite;
+}
+@keyframes surge {
+  50% {
+    border-bottom-color: var(--cyan);
+  }
+}
 .heat.hot,
 .hot i {
   color: var(--ink);

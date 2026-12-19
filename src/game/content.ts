@@ -115,6 +115,27 @@ export const terrain = {
   tank: { w: 26, h: 34 },
 }
 export type Tile = keyof typeof terrain
+// Reaching this much Overclock banks a surge. A surge lets the signal possess
+// one wired factory piece and is lost on a wreck.
+export const surge = 100
+// Factory pieces the signal can possess with a surge. Each has one action.
+export const pieces = {
+  press: {
+    action: 'Drop',
+    // Seconds inside before the signal leaves on its own.
+    window: 2,
+    // Seconds between the drop and the exit, so the crush can be seen.
+    linger: 0.2,
+    // Pixels past each side of the housing that a drop reaches.
+    crush: 40,
+    // Payback value of each wall the drop crushes. Patrols pay as usual.
+    points: 450,
+    // Teeth height while the signal holds the press open.
+    open: 109,
+    detail: 'With a surge, possess a wired press. Drop it on what sits below, then hop on.',
+  },
+}
+export type Piece = keyof typeof pieces
 export function body(kind: Kind, x: number, y = 0, traffic = false) {
   return {
     lock: undefined as import('./security').Lock | undefined,
@@ -140,11 +161,13 @@ export function body(kind: Kind, x: number, y = 0, traffic = false) {
 }
 export type Body = ReturnType<typeof body>
 export function object(type: Tile, x: number) {
-  return { type, x, ...terrain[type], broken: false, passed: false }
+  // Wired pieces can be possessed. `held` keeps a press open while the signal is
+  // inside, and `dropped` records when it came down, for drawing.
+  return { type, x, ...terrain[type], broken: false, passed: false, wired: false, held: false, dropped: -1 }
 }
 export type Obstacle = ReturnType<typeof object>
 export function height(o: Obstacle, time: number) {
   if (o.type === 'lift') return 50 + Math.sin(time * 2 + o.x) * 23
-  if (o.type === 'crusher') return 77 + Math.cos(time * 3 + o.x) * 32
+  if (o.type === 'crusher') return o.held ? pieces.press.open : 77 + Math.cos(time * 3 + o.x) * 32
   return o.h
 }

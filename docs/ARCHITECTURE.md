@@ -18,11 +18,13 @@
 | `src/game/security.ts` | Scheduled deployments, chassis locks, contact, hijacks and patrol destruction |
 | `src/game/physics.ts` | Abilities, gravity, ground contact, rails, belts, ramps, impacts, explosions and clearance |
 | `src/game/possession.ts` | Eligibility, selection priority, handoff and momentum |
+| `src/game/pieces.ts` | Possessable factory pieces: eligibility with a surge, entering, the drop, leaving and stranding |
 | `src/app/controller.ts` | Input, pause, frame accumulator, event dispatch and screen navigation |
 | `src/app/gamepad.ts` | Standard gamepad polling for play and menus |
 | `src/app/routes.ts` | Route codes, shared links and the daily seed |
 | `src/app/feats.ts` | One-run goals and the rule for each |
 | `src/app/ghost.ts` | Recording, storing and reading back the best run of a route |
+| `src/app/drill.ts` | Development only. `?drill=<pattern>` starts a run on a clear runway just before that encounter with a surge banked. Removed from production builds and never sets records |
 | `src/app/storage.ts` | Local record loading, validation and settlement |
 | `src/render/sprites.ts` | Pixel primitives and shared machine sheet |
 | `src/render/factory.ts` | Parallax layers, industrial equipment and hazards |
@@ -32,7 +34,8 @@
 | `src/audio/sound.ts` | Audio activation, music, filters, effects and mixing |
 | `src/components/App.tsx` | React menus, archive, prompts, HUD and touch controls |
 | `src/tests/driver.ts` | Route driver shared by the simulation suite and browser checks. Its throwing option arms every body it leaves |
-| `src/tests/pilot.ts` | A player model that reads hazards with a set reaction error and miss rate. Used to find unfair encounters and compare skill levels |
+| `src/tests/pilot.ts` | A player model that reads hazards with a set reaction error and miss rate. Used to find unfair encounters and compare skill levels. Its `press` option spends every surge on a wired press |
+| `src/tests/study.test.ts` | Long driver and pilot measurements, skipped unless `STUDY` (and optionally `PILOTS`) sets a seed count |
 | `scripts/offline.mjs`, `scripts/worker.js` | Post-build step that lists the output and writes the offline worker |
 
 ## Simulation and state
@@ -40,6 +43,7 @@
 - The controller accumulates up to 100 ms per frame and spends it in 1/60 s steps. Impacts leave simulation time running. Simulation time excludes menus and portrait suspension, and the controller pauses on focus loss.
 - Game speed scales the time added to the accumulator, so the simulation steps are identical at every speed. A run that spends any frame below full speed is marked and skips scores, times and ghosts.
 - The run publishes effects that the controller drains into sound and short-lived rendering events. Collision logic stays independent of playback.
+- **Inside a piece.** `Run.inside` records the piece, the body left behind, the exit time and whether it dropped. `Run.player` becomes a stand-in body parked at the piece. It is not in the map, so physics never moves it, the camera holds on the piece and the next transfer reads its speed. Machine possession is unchanged: `targets` and `target` list machines only, while `hosts` and `focus` add eligible pieces for the possess command, cycling, picking and drawing.
 
 **Persistence**
 
@@ -52,6 +56,7 @@
 
 - Add a machine to the typed definitions, its action and physical interactions, sprite row and cue. Add a host slot to at least one encounter and cover its input and failure cases.
 - Define each pattern relative to its primary wall. The builder shuffles sector pools in waves, appends a fixed finale and shifts the hosts together by at most nine pixels. Add a conservative solution to `src/tests/driver.ts` and check its approach at the speed cap. Leave at least a quarter second at 310 px/s between a host and the first thing it must react to, and put a ground body near any press that follows a Drone. The pilot test covers the second rule.
+- **Factory pieces.** Add tunables to `pieces` in `content.ts`, mark the piece with `wired` (a chunk's `wired: true` wires its main wall), list it in `rigs`, and give it one action in `Run.action` and a drawing in `factory.ts`. Every encounter that wires a piece must stay solvable without it, with a press-line driver run as well as the conservative one.
 - New mods need a description and a rule at the point where their effect applies. The offer builder filters owned mods. A future unlock system could filter these pools before shuffling.
 - The music source feeds a low-pass filter and a separate music gain. Additional synchronized material can share its AudioContext start time. Effects have their own gain.
 
@@ -63,7 +68,7 @@
 
 ## Verification
 
-`npm run test` runs the simulation suite: full routes with the conservative and throwing drivers, pilot runs at several skill levels, contracts, paybacks, security, routes, ghosts and feats.
+`npm run test` runs the simulation suite: full routes with the conservative and throwing drivers, pilot runs at several skill levels, contracts, paybacks, security, press possession and its route line, routes, ghosts and feats. `STUDY=512 PILOTS=400 npx vitest run src/tests/study.test.ts` runs the wider driver and pilot study and prints the results.
 
 ## Build and deployment
 

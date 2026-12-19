@@ -1,5 +1,5 @@
-import { box, disk, ink, line, orange, red, steel, white, type Ctx } from './sprites'
-import { height, type Obstacle } from '../game/content'
+import { box, cyan, disk, ink, line, orange, red, steel, white, type Ctx } from './sprites'
+import { height, pieces, type Obstacle } from '../game/content'
 const city = new Image()
 const backdrop = document.createElement('canvas')
 let cachedStage = -1
@@ -233,11 +233,57 @@ function hazard(c: Ctx, x: number, y: number, color: string) {
   box(c, x - 1, y + 3, 2, 3, ink)
   box(c, x - 1, y + 7, 2, 1, ink)
 }
-export function obstacle(c: Ctx, o: Obstacle, cam: number, floor: number, t: number) {
+function press(c: Ctx, x: number, l: number, w: number, bottom: number, teeth: string, band: string) {
+  girder(c, l + 9, 0, w - 18, bottom - 27)
+  for (let i = 0; i < bottom - 30; i += 8) box(c, l + 13, i, w - 26, 3, ink)
+  girder(c, l, bottom - 29, w, 25)
+  stripes(c, l + 1, bottom - 13, w - 2, band)
+  hazard(c, x, bottom - 26, band)
+  for (let i = 0; i < 6; i++)
+    for (let j = 0; j < 7; j++) box(c, l + i * 8 + 2 + j / 2, bottom - 7 + j, 8 - j, 1, j > 4 ? teeth : steel)
+}
+// Teeth height of a wired press: open while held, a slam to the deck when
+// dropped, then back up and spent.
+function wiredHeight(o: Obstacle, t: number) {
+  const { open } = pieces.press
+  if (o.dropped < 0) return o.held ? open : height(o, t)
+  const age = t - o.dropped
+  if (age < 0.07) return open * (1 - age / 0.07)
+  if (age < 0.22) return 0
+  return Math.min(open, ((age - 0.22) / 0.2) * open)
+}
+// A wired press carries cyan cable down its column and a socket on the head.
+// `lit` means the signal could enter it now; `inside` means it is there.
+function wired(c: Ctx, o: Obstacle, x: number, l: number, w: number, floor: number, t: number, lit: boolean) {
+  const bottom = floor - Math.round(wiredHeight(o, t))
+  const spent = o.broken
+  press(c, x, l, w, bottom, spent ? steel : red, spent ? steel : o.held ? cyan : red)
+  const pulse = lit || o.held ? ((t * 6) % 1 < 0.5 ? white : cyan) : spent ? '#1f4650' : '#1d8f99'
+  for (const side of [-1, 1]) {
+    const u = x + side * 10 - (side > 0 ? 1 : 0)
+    box(c, u, 0, 2, bottom - 29, spent ? '#1f4650' : '#17707a')
+    for (let j = Math.round(t * 90) % 18; j < bottom - 31; j += 18) box(c, u, j, 2, 5, pulse)
+  }
+  disk(c, x, bottom - 19, 4, ink)
+  disk(c, x, bottom - 19, 3, pulse)
+  if (o.dropped >= 0 && t - o.dropped < 0.22) {
+    // Dust and sparks under the teeth while the press is down.
+    for (let i = 0; i < 10; i++) {
+      const a = t - o.dropped
+      box(c, x - w / 2 - 6 - ((i * 7 + a * 300) % 26), floor - 3 - ((i * 5) % 9), 3, 2, i % 3 ? orange : white)
+      box(c, x + w / 2 + 3 + ((i * 7 + a * 300) % 26), floor - 3 - ((i * 3) % 9), 3, 2, i % 3 ? orange : white)
+    }
+  }
+}
+export function obstacle(c: Ctx, o: Obstacle, cam: number, floor: number, t: number, lit = false) {
   const x = Math.round(o.x - cam),
     w = o.w,
     l = x - w / 2
   if (l > c.canvas.width || l + w < 0) return
+  if (o.wired) {
+    wired(c, o, x, l, w, floor, t, lit)
+    return
+  }
   if (o.broken) {
     stripes(c, l, floor - 4, w, steel)
     return
@@ -293,18 +339,9 @@ export function obstacle(c: Ctx, o: Obstacle, cam: number, floor: number, t: num
       stripes(c, l + 7, y + 5, w - 14, steel)
       for (const side of [-1, 1]) box(c, x + side * 30, y + 12, 5, 3 + Math.sin(t * 23) * 2, '#61b4ff')
       break
-    case 'crusher': {
-      const bottom = floor - h
-      girder(c, l + 9, 0, w - 18, bottom - 27)
-      for (let i = 0; i < bottom - 30; i += 8) box(c, l + 13, i, w - 26, 3, ink)
-      girder(c, l, bottom - 29, w, 25)
-      stripes(c, l + 1, bottom - 13, w - 2, red)
-      hazard(c, x, bottom - 26, red)
-      for (let i = 0; i < 6; i++)
-        for (let j = 0; j < 7; j++)
-          box(c, l + i * 8 + 2 + j / 2, bottom - 7 + j, 8 - j, 1, j > 4 ? red : steel)
+    case 'crusher':
+      press(c, x, l, w, floor - h, red, red)
       break
-    }
     case 'gate':
       box(c, l, y, w, h, '#ff194c40')
       for (let j = 0; j < 3; j++) {

@@ -6,6 +6,7 @@ import { machines, kinds, mods, sectors, type Kind } from '../game/content'
 import { rail, ready, verb } from '../game/physics'
 import { contracts, progress } from '../game/contracts'
 import type { Run } from '../game/simulation'
+import { isPiece } from '../game/pieces'
 import { sprite } from '../render/sprites'
 
 type Props = { app: Controller }
@@ -131,6 +132,11 @@ function Menu({ app }: Props) {
           <dd>
             Leave a body in the middle of its ability and it stays live. Let it break doors, hit fuel tanks or
             meet the patrol chasing it. Quick paybacks multiply.
+          </dd>
+          <dt>Surge</dt>
+          <dd>
+            Hit 100% Overclock to bank a surge. Spend it to possess a press with cyan cable, drop it with Action
+            on whatever sits below, then hop on. A wreck loses the surge.
           </dd>
           <dt>Security</dt>
           <dd>
@@ -363,6 +369,8 @@ function Menu({ app }: Props) {
 function guide(g: Run, learning: boolean) {
   const p = g.player
   if (p.dead) return g.target ? 'WRECKED  //  POSSESS NOW' : 'SIGNAL FADING'
+  if (g.inside) return g.inside.dropped ? 'Crushed // Hopping on' : 'Press // Drop it or hop on'
+  if (g.hosts.some(isPiece)) return 'Surge // Possess the press'
   const lock = g.map.bodies.find((b) => b.lock?.victim === p)?.lock
   if (lock)
     return lock.type === 'Jammer'
@@ -437,14 +445,14 @@ function Hud({ app }: Props) {
   const g = app.game,
     p = g.player,
     d = machines[p.kind],
-    target = g.target
+    focus = g.focus
   const action = verb(g)
   const hint = guide(g, app.book.runs < 5)
   return (
     <section className={'hud' + (p.dead ? ' danger' : '')}>
       <header>
-        <div className="body-name" style={{ color: d.color }}>
-          {p.kind}
+        <div className="body-name" style={{ color: g.inside ? 'var(--cyan)' : d.color }}>
+          {g.inside ? 'Press' : p.kind}
           <small>{action}</small>
           <div
             className="ready"
@@ -483,9 +491,9 @@ function Hud({ app }: Props) {
           Ⅱ
         </button>
       </header>
-      <div className={'heat' + (g.heat >= 75 ? ' hot' : '')}>
+      <div className={'heat' + (g.heat >= 75 ? ' hot' : '') + (g.surge ? ' surge' : '')}>
         <i style={{ width: g.heat + '%' }} />
-        Overclock {Math.floor(g.heat)}%
+        Overclock {Math.floor(g.heat)}%{g.surge && ' · Surge'}
       </div>
       {hint && (
         <div className="hint">
@@ -508,13 +516,13 @@ function Hud({ app }: Props) {
           <kbd>Space</kbd> {action}
           <small>Action</small>
         </button>
-        {g.targets.length > 1 && (
+        {g.hosts.length > 1 && (
           <span>
             <kbd>Q</kbd> Cycle
           </span>
         )}
-        <button className="hop" aria-label="Possess" disabled={!target} onPointerDown={app.possess}>
-          <kbd>E</kbd> Possess<small>{target?.kind ?? 'Scanning'}</small>
+        <button className="hop" aria-label="Possess" disabled={!focus} onPointerDown={app.possess}>
+          <kbd>E</kbd> Possess<small>{focus ? (isPiece(focus) ? 'Press' : focus.kind) : 'Scanning'}</small>
         </button>
       </footer>
     </section>

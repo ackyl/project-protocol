@@ -1,4 +1,4 @@
-import { type Body, type Obstacle, dt, height, limit, machines } from './content'
+import { type Body, type Obstacle, dt, height, limit, machines, pieces } from './content'
 import { destroyUnit } from './security'
 import type { Run } from './simulation'
 
@@ -8,6 +8,7 @@ export function rail(g: Run, b: Body) {
 // The label for what the action button would do right now.
 export function verb(g: Run) {
   const b = g.player
+  if (g.inside) return g.inside.dropped ? 'Leaving' : pieces.press.action
   if (b.kind === 'Runner' && !b.ground) return 'Slam'
   if (b.kind === 'Magnet') return b.latched ? 'Release' : rail(g, b) ? 'Latch' : 'Pulse'
   return machines[b.kind].ability
@@ -15,6 +16,8 @@ export function verb(g: Run) {
 // 0 to 1 readiness of that action.
 export function ready(g: Run) {
   const b = g.player
+  // Inside a press the bar shows the time left before the signal leaves.
+  if (g.inside) return g.inside.dropped ? 0 : Math.max(0, (g.inside.until - g.time) / pieces.press.window)
   if (b.kind === 'Drone') return b.fuel
   if (b.kind === 'Runner') return b.ground || (!b.slam && b.y >= 22) ? 1 : 0
   if (b.kind === 'Magnet') return rail(g, b) ? 1 : 1 - b.cool / 1.5
@@ -243,6 +246,7 @@ export function wreck(g: Run, b: Body, reason: string) {
     g.crash = reason
     g.emergency = g.mods.includes('Lifeline') && g.tally.wrecks === 1 ? 2.35 : 1.35
     g.heat = g.mods.includes('Feedback') ? g.heat / 2 : 0
+    g.surge = false
     g.chain = 0
     g.held = false
   }

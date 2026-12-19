@@ -2,10 +2,12 @@
 
 ## Concept
 
-**Status:** three-sector possession roguelite, action sprint chunks 01–15 complete. It replaced *The Cinder Run*, a one-delivery smuggling slice that remains in git history (see [History](HISTORY.md)).
+**Status:** three-sector possession roguelite, action sprint chunks 01–15 complete. The *Possess anything* expansion is under way: chunk 16, possessing a press, is built and waiting for a playtest. It replaced *The Cinder Run*, a one-delivery smuggling slice that remains in git history (see [History](HISTORY.md)).
 **Genre:** fast side-scrolling action roguelite in landscape, for desktop, touch and gamepad.
 
 The player is a rogue signal moving through an industrial complex. The cyan core marks its current host. Forward motion is automatic. A hop changes the player's location, momentum and available action in one input. Five machines, three sectors, one exit.
+
+**Expansion pitch:** *Possess anything. Start in a running robot, end inside the factory itself.* Progression should change what the player can do, not raise numbers. The first step lets a signal at full Overclock take over a press and drop it on what sits below.
 
 ## Design pillars
 
@@ -25,7 +27,7 @@ The player is a rogue signal moving through an industrial complex. The cyan core
 | Sector | What the player learns | Generated encounters |
 | --- | --- | --- |
 | Assembly Line | Opening vault, boost, transfer, electrical gate, then single hazards and rail routes | 23 including Line collapse |
-| Transport Network | Choose a low or high line around presses, vehicles, belts and live gates | 28 including Convoy raid |
+| Transport Network | Choose a low or high line around presses, vehicles, belts and live gates. A wired press can be possessed with a surge | 28 including Convoy raid |
 | Security Perimeter | Link bodies across paired hazards with shorter approaches | 32 including Full lockdown |
 
 After the opening, the first five encounters are drawn from seven patterns with one clear answer. Shuffled waves then avoid repeating a pattern within four draws. Three fixed finales concentrate each sector's signature mechanics: a collapsing production line ends in paired presses and blast doors, the convoy strings moving hosts together under Interceptor pressure, and Lockdown doubles up security locks on the final five obstacles.
@@ -36,7 +38,8 @@ Each sector starts with a Runner. The exit pauses the run for a choice of one of
 
 - Five machines: Runner, Drone, Racer, Demolisher and Magnet, all available from the first run.
 - Five security units: Pursuit, Interceptor, Enforcer, Hunter and Jammer. Three of them can be hijacked.
-- 40 encounter patterns across three sectors, plus three staged finales.
+- 41 encounter patterns across three sectors, plus three staged finales. Stamp, in the Transport pool, puts a wired press over a block and a blast door. The Demolisher charges through underneath; a surge spent on the press crushes both and skips ahead to a Racer.
+- One possessable factory piece, the wired press, gated by a surge banked at 100 Overclock.
 - Fourteen mods in five families and nine sector contracts.
 - Fourteen feats, local records and an archive of abilities and statistics.
 

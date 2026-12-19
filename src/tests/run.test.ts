@@ -107,7 +107,7 @@ it('clears every encounter in 64 complete generated runs without losing a body',
     expect(g.phase).toBe('escape')
     expect(g.mods.length).toBe(2 + fulfilled)
   }
-  expect(covered.size).toBe(40)
+  expect(covered.size).toBe(41)
 })
 it('allows an intact body to be reused without farming chain points', () => {
   const g = new Run(2)
