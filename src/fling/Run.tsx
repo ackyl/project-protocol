@@ -4,6 +4,7 @@ import { Signal } from './sim'
 import { SignalView, type Aim } from './render'
 import { SignalAudio } from './audio'
 import '../styles/run.css'
+import '../styles/menu.css'
 
 // Signal run: screens, aim input and the loop. Time always runs at full
 // speed; the renderer draws between fixed steps so motion stays smooth.
@@ -125,7 +126,8 @@ class RunApp {
         if (performance.now() - this.shown < 300 || e.repeat) return
         if ((this.screen !== 'title' && e.code === 'KeyR') || (this.screen === 'pause' && e.code === 'KeyR')) this.start(this.game.seed)
         if (this.screen !== 'pause' && this.screen !== 'play' && e.code === 'KeyN') this.start()
-        if (this.screen === 'title' && (e.code === 'Space' || e.code === 'Enter')) this.start()
+        if (this.screen === 'title' && (e.code === 'Space' || e.code === 'Enter') && !(e.target instanceof HTMLButtonElement))
+          this.start()
         return
       }
       if (aimKeys[e.code] || e.code === 'Space' || e.code === 'Tab') e.preventDefault()
@@ -300,33 +302,22 @@ export function Run() {
 type Props = { app: RunApp }
 function Title({ app }: Props) {
   return (
-    <section className="hw-title">
-      <div className="hw-intro">
-        <small>Project Protocol</small>
-        <h1>
-          Signal <span>run</span>
-        </h1>
-        <p>
-          You are a rogue signal. Never drive: fling yourself between moving machines, fire whatever they do, and escape the city, the rail
-          yard and the harbor before the patrols run you down.
-        </p>
-        <div className="hw-start">
-          <button className="primary" onClick={() => app.start()}>
-            Run <span aria-hidden>❯❯</span>
-          </button>
-        </div>
-        <dl>
-          <dt>Fling</dt>
-          <dd>Drag back anywhere and release, like a slingshot. Tap a machine to jump straight in</dd>
-          <dt>Space · Action</dt>
-          <dd>Car boosts, truck jackknifes, bike wheelies, train horn clears the line, drone dive-bombs</dd>
-          <dt>Keys · pad</dt>
-          <dd>Arrows aim, E flings · left stick aims, RB or X flings, A acts</dd>
-          <dt>Smash</dt>
-          <dd>Fling onto a patrol, a roadblock or the helicopter to wreck it and keep flying</dd>
-          <dt>Miss</dt>
-          <dd>Land on nothing and you have a moment to fling again</dd>
-        </dl>
+    <section className="main-menu" aria-labelledby="main-menu-title">
+      <img className="menu-hero" src="/menu-hero.jpg" width="1440" height="960" alt="A cyan signal leaps between cars on a neon road below a train and industrial harbor." />
+      <div className="menu-copy">
+        <p className="menu-series">Project Protocol</p>
+        <h1 id="main-menu-title">Signal Run</h1>
+        <button className="menu-start" type="button" onClick={() => app.start()}>
+          Start
+        </button>
+        <section className="menu-help" aria-labelledby="menu-help-title">
+          <h2 id="menu-help-title">How to play</h2>
+          <ol>
+            <li>Drag back and release, tap a machine, or aim with arrows and press E to fling.</li>
+            <li>Use Action or Space to fire your current machine’s ability.</li>
+            <li>Cross the city, rail yard, and harbor while evading patrols.</li>
+          </ol>
+        </section>
       </div>
     </section>
   )

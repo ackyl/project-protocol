@@ -15,22 +15,6 @@
   padding: 1px 4px;
   opacity: 0.8;
 }
-.hw-title {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  overflow: auto;
-  background:
-    linear-gradient(90deg, #03062199, #04042066 45%, transparent 58%),
-    url(/signal-run.webp) center / cover no-repeat;
-}
-.hw-intro {
-  margin: auto 0 auto max(6vw, env(safe-area-inset-left));
-  width: min(44vw, 650px);
-  padding: 4vh 0;
-}
-.hw-intro > small,
 .hw-panel > small {
   color: var(--cyan);
   font: 700 clamp(11px, 1.85vh, 16px) var(--mono);
@@ -40,7 +24,6 @@
   align-items: center;
   gap: 12px;
 }
-.hw-intro > small::before,
 .hw-panel > small::before {
   content: '';
   background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px);
@@ -48,37 +31,6 @@
   height: 1em;
   transform: skewX(-20deg);
   box-shadow: 0 0 20px #18ffff44;
-}
-.hw-title h1 {
-  text-transform: uppercase;
-  font-size: min(9.2vw, 17vh, 144px);
-  line-height: 1;
-  white-space: nowrap;
-  letter-spacing: 0.006em;
-  margin: 0.06em 0 0.15em;
-  text-shadow:
-    -0.022em 0.03em 0 #078caf,
-    -0.04em 0.05em 0 #121653,
-    0 0 0.24em #37beff4a;
-}
-.hw-title h1 span {
-  color: #ffd03f;
-  letter-spacing: inherit;
-  text-shadow:
-    -0.022em 0.03em 0 #ff4765,
-    -0.04em 0.05em 0 #8e166e,
-    0 0 0.22em #ff008877;
-}
-.hw-intro p {
-  font-size: clamp(16px, min(1.7vw, 3.1vh), 24px);
-  line-height: 1.25;
-  color: #dfe8ff;
-  max-width: 26em;
-  text-shadow: 0 2px 4px #010419;
-}
-.hw-start {
-  display: flex;
-  margin: clamp(16px, 4vh, 44px) 0;
 }
 .hw button.primary {
   background: linear-gradient(110deg, #74ffff, #0af2ea);
@@ -90,20 +42,11 @@
   font: italic 900 clamp(24px, 4.6vh, 44px) var(--head);
   clip-path: var(--cut);
 }
-.hw-start button.primary {
-  width: 56%;
-  padding: 0 1.45vw;
-  height: clamp(48px, 9vh, 80px);
-  border: 0;
-}
-.hw-start button.primary span {
-  letter-spacing: -0.15em;
-}
 @media (hover: hover) {
   .hw button.primary:hover {
     background: white;
   }
-  .hw button:not(.primary):enabled:hover {
+  .hw button:not(.primary, .menu-start):enabled:hover {
     background: #132246;
     color: var(--cyan);
     border-color: var(--cyan);
@@ -113,18 +56,6 @@
   outline: 3px solid white;
   outline-offset: -4px;
 }
-.hw-intro dl {
-  border-top: 1px solid #7796cb55;
-  padding-top: clamp(10px, 2.4vh, 28px);
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: clamp(4px, 1.1vh, 13px) 1.6vw;
-  font-size: clamp(14px, min(1.35vw, 2.4vh), 19px);
-  line-height: 1.22;
-  color: #bccbec;
-  text-shadow: 0 1px 3px #02041b;
-}
-.hw-intro dt,
 .hw-panel dt {
   margin: 0;
   color: var(--cyan);
@@ -350,34 +281,6 @@
   }
 }
 @media (max-height: 560px), (max-width: 900px) {
-  .hw-title {
-    background-position: 60% center;
-  }
-  .hw-intro {
-    margin-left: max(4vw, env(safe-area-inset-left));
-    width: 49vw;
-    padding: 2vh 0;
-  }
-  .hw-title h1 {
-    font-size: min(10.3vw, 15vh);
-  }
-  .hw-intro p {
-    font-size: clamp(13px, min(2vw, 3.8vh), 16px);
-    line-height: 1.12;
-  }
-  .hw-start {
-    margin: 2.5vh 0;
-  }
-  .hw-start button.primary {
-    height: 43px;
-    line-height: 1;
-  }
-  .hw-intro dl {
-    font-size: clamp(12px, min(1.85vw, 3.45vh), 15px);
-    line-height: 1.1;
-    gap: 5px 10px;
-    padding-top: 2vh;
-  }
   .hw-top,
   .hw-bottom {
     gap: 5px;
@@ -413,29 +316,7 @@
     font-size: 22px;
   }
 }
-@media (max-aspect-ratio: 3/2) {
-  .hw-title {
-    background-position: 55% center;
-  }
-  .hw-intro {
-    width: 47vw;
-  }
-}
 @media (max-height: 360px) {
-  .hw-intro {
-    width: 52vw;
-    padding: 1vh 0;
-  }
-  .hw-title h1 {
-    font-size: 13vh;
-  }
-  .hw-start {
-    margin: 1.5vh 0;
-  }
-  .hw-intro dl {
-    gap: 3px 6px;
-    padding-top: 1.5vh;
-  }
   .hw-panel {
     gap: 2px;
     padding: 6px 14px;

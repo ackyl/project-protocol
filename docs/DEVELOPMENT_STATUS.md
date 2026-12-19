@@ -35,6 +35,8 @@
 
 ## Verification
 
+**Main menu.** The opening screen uses generated [hero art](../public/menu-hero.jpg), the game title, Start, and three quick instructions. ImageGen brief: A cyan signal arcs between vehicles on neon streets below a rail yard and harbor. Verified the menu and launch in the Chromium production preview at 1280×720, 667×375, and 568×320, including the portrait prompt, return to landscape, and reload. Typecheck, all 68 tests, and the production build passed.
+
 **Landscape play.** Chromium touch emulation checked the rotate prompt at 375×667 and resumed the same route at 667×375 and 568×320. The route clock stopped and restart and pause keys had no effect in portrait. Typecheck, all 68 tests, and the production build passed.
 
 The production build has the browser title **Project Protocol - Signal Run** and the existing PNG favicon. Typecheck, all 68 tests, and the build passed.
