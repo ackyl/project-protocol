@@ -1,71 +1,39 @@
-# Project Protocol — Game design
+# Project Protocol — Signal Run
 
 ## Concept
 
-**Status:** three-sector possession roguelite, action sprint chunks 01–15 complete. It replaced *The Cinder Run*, a one-delivery smuggling slice that remains in git history (see [History](HISTORY.md)).
-**Genre:** fast side-scrolling action roguelite in landscape, for desktop, touch and gamepad.
-
-The player is a rogue signal moving through an industrial complex. The cyan core marks its current host. Forward motion is automatic. A hop changes the player's location, momentum and available action in one input. Five machines, three sectors, one exit.
-
-## Direction under test: Signal run
-
-The owner asked for a different feel: a top-down escape seen from above, travelling up the screen, with snappy crashes, a busy landscape and skill in how you move between machines. A first left-to-right highway slice with free steering was tried and set aside because it felt like side-scrolling. **Signal run** is the playable release.
-
-- **You never drive.** The signal rides one moving machine at a time, goes wherever that machine goes, and has two actions: **fling** to another machine (drag back and release like a slingshot) and the **machine's own action**.
-- **Five machines.** Car boost, truck jackknife (a wall patrols pile into), bike wheelie (over barricades and traffic), train horn (clears the line ahead, fastest ride, jump before the buffers) and drone dive bomb (flies over everything, explodes below).
-- **Smash and recover.** Flinging onto a patrol car, a roadblock or the helicopter wrecks it and carries the signal on. Landing on nothing leaves a short window to fling again.
-- **Landscape and camera.** The camera follows the machine you ride, keeps it in the lower part of the screen and slides sideways across a world wider than the view. Play is landscape only, and phones go full screen and request a landscape lock.
-- **One escape in three zones:** city streets with cross traffic and roadblocks, a highway and rail yard with trains and an attack helicopter, then a harbor bridge over water with drone swarms, ending at an exit gate. Traffic, trains and drones come from the seed.
-- **Feel.** Time always runs at full speed: slow motion while aiming and freeze-frames on impacts were tried and removed because they made play feel jerky. Big moments shake the screen briefly.
+A top-down cyberpunk action game about a rogue signal trying to escape a neon city. Moving machines carry the signal through rain-slick streets, a rail yard and a harbor. It can take over a machine and use its ability while that machine follows its own course. Play is landscape-only with keyboard, mouse, touch or gamepad.
 
 ## Design pillars
 
-1. **Decisions at speed.** You can vault the first obstacle or immediately hijack a moving Racer. Each machine is both a tool and a stepping stone to the next one. A crash changes the question from "Which route pays most?" to "What can I still reach?"
-2. **What you leave behind matters.** Fire an ability and hop out, and the empty chassis carries on as a weapon. It can open the next door, set off fuel or meet the patrol that was chasing it. Cashing in several bodies in a row is the expert line.
-3. **Two lines through every stretch.** The high route avoids the deck and exposes the player to overhead presses. The low route collects speed from belts and gives the Demolisher and Racer destructive opportunities. The signal can cross solid machinery if its destination is clear, often giving up a close pass or a smash.
-4. **Two actions, instant replay.** Use the body, or possess the next one. A run restarts in one key.
+1. **Two actions.** Fling to another machine or fire the current machine's ability. The route ahead determines whether speed, clearing an obstacle or ditching the current host matters most.
+2. **The machine you leave behind still matters.** Fire an action, then fling away. Abandoned road vehicles can keep rolling into patrols and earn takedowns.
+3. **Recover in motion.** A direct hit can smash a patrol, barricade or helicopter and carry the signal onward. A missed transfer leaves a short window to escape from the ground.
 
 ## Core loop
 
-**Hop → use the body → leave it armed or cold → hop again,** across three sectors. At each sector exit, pick a mod that also sets the next sector's contract. A run ends in an escape or a wreck, then the results sheet offers a replay of the same route or a new one.
+Ride a moving machine, read the traffic ahead, use its ability, then fling to a new host. Landings build a combo. Clear the harbor gate to escape, or try the same seed or a fresh route from the results screen.
 
 ## Playable scope
 
-**Run structure**
+| Zone | What changes |
+| --- | --- |
+| City streets | Traffic crosses neon avenues and roadblocks close off lanes. Patrols ram the occupied machine. |
+| Highway and rail yard | Trains offer a fast ride on fixed tracks. Jump before the buffers and abandon a machine before the helicopter's missile hits. |
+| Harbor | A narrow bridge, patrols, drones and helicopter pressure lead to the exit gate. |
 
-| Sector | What the player learns | Generated encounters |
-| --- | --- | --- |
-| Assembly Line | Opening vault, boost, transfer, electrical gate, then single hazards and rail routes | 23 including Line collapse |
-| Transport Network | Choose a low or high line around presses, vehicles, belts and live gates | 28 including Convoy raid |
-| Security Perimeter | Link bodies across paired hazards with shorter approaches | 32 including Full lockdown |
-
-After the opening, the first five encounters are drawn from seven patterns with one clear answer. Shuffled waves then avoid repeating a pattern within four draws. Three fixed finales concentrate each sector's signature mechanics: a collapsing production line ends in paired presses and blast doors, the convoy strings moving hosts together under Interceptor pressure, and Lockdown doubles up security locks on the final five obstacles.
-
-Each sector starts with a Runner. The exit pauses the run for a choice of one of three mods, each tied to a contract for the next sector. A fulfilled contract adds a second pick, so a run finishes with two to four mods. The score, chain and Overclock carry between sectors. The last exit completes the escape. A failed run shows the impact that ended it and a countermeasure.
-
-**Content**
-
-- Five machines: Runner, Drone, Racer, Demolisher and Magnet, all available from the first run.
-- Five security units: Pursuit, Interceptor, Enforcer, Hunter and Jammer. Three of them can be hijacked.
-- 40 encounter patterns across three sectors, plus three staged finales.
-- Fourteen mods in five families and nine sector contracts.
-- Fourteen feats, local records and an archive of abilities and statistics.
-
-**Replay**
-
-A route seed fixes encounter order, placement offsets and the mod shuffle. Player timing changes the state of lifts, presses and abandoned bodies. Replaying a route lets a player trade safe transfers for a faster or higher-scoring line, with a ghost of their best run for company. Daily routes give everyone the same seed for a day, and route links share any seed. Fourteen feats give longer goals, from possessing every machine to escaping in under 75 seconds. Local records reward new hosts, chain length, final score and time to escape.
+Five machines are available in the route. Cars boost, trucks jackknife, bikes wheelie, trains clear the track with a horn, and drones dive-bomb. The route seed fixes the initial roadblocks and random sequence. Player inputs decide transfers, hits and near misses. See [Mechanics](MECHANICS.md).
 
 ## Presentation
 
-[Visual direction](VISUAL_DIRECTION.md) covers the art, interface, and audio.
+Generated menu art shows a cyan transfer on a wet neon road. The in-game top-down view uses separate city and harbor art, pixel vehicles and rain effects. The camera keeps a forward view while the simulation runs at full speed. See [Visual direction](VISUAL_DIRECTION.md).
 
 ## Out of scope
 
-Backend services, accounts, online leaderboards, multiplayer, a story campaign, unlocks between runs (all machines start available), portrait play and heavy physics.
+Campaign progression, multiplayer, online leaderboards, unlocks, saved route records and portrait gameplay. The earlier factory side-scroller and smuggling prototype are documented in [History](HISTORY.md).
 
 ## Success criteria
 
-1. A new player chains the opening Racer and Drone without instructions.
-2. Players discover that abandoned bodies keep working as weapons and start throwing them on purpose.
-3. Players replay the same route to beat their ghost.
-4. Casual players reach the second sector most of the time, and the third sector feels earned.
+1. New players can identify their host and complete an intentional transfer on their first run.
+2. Players use machine abilities to avoid an obstacle and learn that an abandoned vehicle can wreck a pursuer.
+3. Players can read patrol and helicopter warnings while travelling at speed and understand a failed run well enough to try again.

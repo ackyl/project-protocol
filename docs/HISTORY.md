@@ -2,7 +2,7 @@
 
 ## Milestones
 
-Project Protocol began as *The Cinder Run*, a one-delivery space-smuggling game. It was rebuilt in `5aeff28` as a three-sector possession roguelite under the working title *BODY//HOP*. The game is now named **Project Protocol**. Browser storage keys, the offline cache name and the daily-route seed keep the `body-hop` prefix so existing records, ghosts and daily routes carry over.
+Project Protocol began as *The Cinder Run*, a one-delivery space-smuggling game. It was rebuilt in `5aeff28` as a factory side-scroller under the working title *BODY//HOP*. The current release is **Signal Run**, the top-down escape that followed the highway-chase experiment. The earlier side-scroller used the `body-hop` prefix for records, ghosts and daily routes.
 
 | Commit | Milestone |
 | --- | --- |
@@ -14,6 +14,11 @@ Project Protocol began as *The Cinder Run*, a one-delivery space-smuggling game.
 | `38a2ea1` | Cross-browser checks, route stress tests and the checkpoint workflow; baseline for the action sprint |
 | `820adf3`–`f1836d0` | Action sprint chunks 01–15 (see [Development status](DEVELOPMENT_STATUS.md)) |
 | — | Documentation standardized under the Project Protocol name (2026-12-19) |
+| `125ef71` | Signal Run replaces the highway experiment with a top-down escape |
+| `f6aaab5` | Removed the side-scroller entry point from the public game |
+| `57bb842` | Standard menu with generated Signal Run hero art |
+
+The earlier side-scroller references are available in the previous documentation snapshot. [Game design](https://github.com/ackyl/project-protocol/blob/57bb842/docs/GAME_DESIGN.md) · [Mechanics](https://github.com/ackyl/project-protocol/blob/57bb842/docs/MECHANICS.md) · [Visual direction](https://github.com/ackyl/project-protocol/blob/57bb842/docs/VISUAL_DIRECTION.md) · [Architecture](https://github.com/ackyl/project-protocol/blob/57bb842/docs/ARCHITECTURE.md) · [Audio](https://github.com/ackyl/project-protocol/blob/57bb842/docs/AUDIO_LICENSES.md)
 
 ## Original briefs
 

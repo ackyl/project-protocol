@@ -2,15 +2,15 @@
 
 ## Current build
 
-**The action sprint (chunks 01–15) is complete,** last updated December 17, 2026. The build has five machines, five security units, 40 encounter patterns across three sectors with staged finales, fourteen mods in five families, nine contracts, armed bodies and paybacks, the machine archive, daily routes, shared links, best-run ghosts, fourteen feats, keyboard, touch and gamepad input, an offline copy and local records. One looping track plays under synthesized percussion and effects. On December 19, 2026 the documentation moved to the standard structure and the game took the name Project Protocol.
+**Signal Run** is a bottom-up escape in which the signal rides moving machines, flings between them and fires their actions. The public build opens to a generated hero image, Start and a short how-to. See [Game design](GAME_DESIGN.md) and [Mechanics](MECHANICS.md).
 
-**Signal run is the main game** (December 19, 2026). A bottom-up escape in which the signal rides moving machines, flings between them and fires their actions. After the first playtest it was made smoother: slow motion while aiming and freeze-frames on impacts were removed, drawing moved to the screen's resolution with edges snapped to device pixels, frames are interpolated between the fixed steps, and the camera keeps a fixed lead. The owner asked for every change to be pushed to production from now on. See [Game design](GAME_DESIGN.md#direction-under-test-signal-run) and [Mechanics](MECHANICS.md#signal-run-prototype).
-
-**Signal run night visuals** (December 19, 2026). New local art for the title, city, freight yard and harbor. Vehicles, aircraft, barricades, weather, reflections, light and impact effects are drawn in Canvas 2D. The HUD and menus use the same night palette. Gameplay, audio, input and the classic renderer are unchanged.
+**Signal Run presentation.** Local art depicts the city, freight yard and harbor. Canvas 2D draws vehicles, aircraft, barricades, rain, reflections and impacts. The renderer uses device resolution, interpolates between fixed steps and keeps a fixed camera lead. The HUD and menus use the same night palette.
 
 **Signal run is the only entry point.** The title no longer offers Classic side-scroller. Old `#classic` bookmarks open Signal run, and the side-scroller source remains in the repository.
 
 ## Milestones
+
+The numbered milestones below record the earlier factory side-scroller. They describe its historical builds.
 
 | Chunk | Delivered | Gate |
 | --- | --- | --- |
@@ -41,7 +41,7 @@
 
 The production build has the browser title **Project Protocol - Signal Run** and the existing PNG favicon. Typecheck, all 68 tests, and the build passed.
 
-**Pilot escapes over 400 seeds** after chunk 13. Chunk 15 kept perfect, good and casual within noise at 400, 350 and 110.
+**Earlier side-scroller pilot checks.** Pilot escapes over 400 seeds after chunk 13. Chunk 15 kept perfect, good and casual within noise at 400, 350 and 110.
 
 | Pilot | Timing error, misses | Escapes |
 | --- | --- | ---: |
@@ -53,7 +53,7 @@ The production build has the browser title **Project Protocol - Signal Run** and
 
 Survival mods lead the mod comparison because most runs end on a single unrescued wreck. Per-mod figures are in the sprint record in [History](HISTORY.md).
 
-**Checks on Windows with Node 24**
+**Earlier side-scroller checks on Windows with Node 24**
 
 | Check | Observed result |
 | --- | --- |
@@ -88,13 +88,12 @@ Survival mods lead the mod comparison because most runs end on a single unrescue
 
 ## Known limits
 
-- **Not playtested by a person.** Pilot and mod results come from a model of a player, so perceived difficulty and balance need human review.
+- **Playtest coverage.** Scripted runs measure route outcomes. Human players still need to evaluate difficulty and feel.
 - **Signal run is a slice.** One route of about 40 seconds for a good run (shorter than the two minutes aimed for), no records, ghosts or daily routes. Patrols wreck themselves about ten times a run. The truck's jackknife and the drone's dive are one-shot. Difficulty and feel need a human playtest.
 - **No physical devices.** No phone, controller, vibration or home-screen install has been tested. No speaker listening test has been done.
-- **Browsers.** Firefox and WebKit were last checked on the original release. The Safari-safe sector tints have only been seen in Chromium.
+- **Browsers.** Recorded Signal Run checks use Chromium. The earlier side-scroller had Firefox and WebKit checks.
 - **Frame pacing** on physical devices and over long sessions still needs testing.
-- **Simulation scope.** Simple contact bounds, vertical lifts and horizontal rails. Route replay restores the layout, offers and contracts; timing and input are the player's.
-- **Records** stay in the current browser profile and origin.
+- **Route replay.** The same seed restores the route generation. Player timing and machine transfers shape the outcome.
 
 ## Earlier work
 

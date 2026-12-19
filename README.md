@@ -1,8 +1,8 @@
-# Project Protocol
+# Project Protocol — Signal Run
 
 ## Overview
 
-You are a rogue signal escaping a city. You never drive: you ride whatever moving machine you are in, fling yourself to the next one, and fire each machine's own action, all the way up through city streets, a highway and rail yard, and a harbor bridge to the exit.
+A top-down cyberpunk chase through rain-soaked neon streets, a rail yard and a harbor. You are a rogue signal riding moving machines. Fling to a new host, use its ability and leave the old vehicle rolling into your pursuers.
 
 ## Run locally
 
@@ -55,4 +55,5 @@ The build also writes `sw.js`, which keeps a full copy for offline play after th
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
 - [Development status](docs/DEVELOPMENT_STATUS.md)
 - [Audio licenses](docs/AUDIO_LICENSES.md)
+- [Art sources](art/signal-run.md)
 - [History](docs/HISTORY.md)
