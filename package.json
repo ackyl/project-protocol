@@ -1,5 +1,5 @@
 {
-  "name": "project-adam",
+  "name": "skydrifters",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/space-mono": "5.3.0",
+    "@fontsource/alegreya": "5.3.1",
+    "@fontsource/jersey-10": "5.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

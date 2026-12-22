@@ -1,6 +1,8 @@
 import { createRoot } from 'react-dom/client'
-import '@fontsource/space-mono/latin-400.css'
-import '@fontsource/space-mono/latin-700.css'
+import '@fontsource/alegreya/latin-500.css'
+import '@fontsource/alegreya/latin-800-italic.css'
+import '@fontsource/alegreya/latin-700.css'
+import '@fontsource/jersey-10/latin-400.css'
 import './styles/main.css'
 import { Run } from './components/Run'
 createRoot(document.getElementById('root')!).render(<Run />)

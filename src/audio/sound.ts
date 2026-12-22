@@ -1,116 +1,79 @@
-const cues = {
-  click: [540],
-  camera: [130, 85],
-  find: [523, 784, 988],
-  link: [330, 494, 660, 988],
-  radio: [840, 420, 590],
-  field: [247, 294, 440, 659],
-  danger: [147, 139, 73],
-  Pacifist: [294, 440, 554, 659, 880],
-  Containment: [440, 330, 294],
-  Destruction: [220, 110, 55],
-  Collapse: [138, 130, 65, 62],
-  voice: [260, 390],
+export type Effect='chime'|'paper'|'brass'|'tap'|'call'
+export class Sound {
+ private context?:AudioContext
+ private music?:GainNode
+ private fx?:GainNode
+ private wind?:AudioBuffer
+ private bar=0
+ private timer?:number
+ private note(pitch:number,end:number,duration:number,volume:number,delay=0,music=false){
+ const ctx=this.context
+ if(!ctx)return
+ const now=ctx.currentTime+delay, osc=ctx.createOscillator(),g=ctx.createGain()
+ osc.frequency.setValueAtTime(pitch,now)
+ osc.frequency.exponentialRampToValueAtTime(end,now+duration)
+ g.gain.setValueAtTime(.0001,now)
+ g.gain.exponentialRampToValueAtTime(volume,now+(music?duration*.22:.018))
+ g.gain.exponentialRampToValueAtTime(.0001,now+duration)
+ osc.connect(g).connect(music?this.music!:this.fx!)
+ osc.start(now);osc.stop(now+duration)
+ }
+ private noise(wind:boolean){
+ const ctx=this.context!
+ const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),volume=ctx.createGain()
+ source.buffer=this.wind!;source.loop=wind
+ filter.type=wind?'lowpass':'bandpass'
+ filter.frequency.value=wind?480:2400
+ volume.gain.value=wind?.11:.12
+ source.connect(filter).connect(volume).connect(wind?this.music!:this.fx!)
+ source.start()
+ if(!wind){
+ volume.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.36)
+ source.stop(ctx.currentTime+.4)
+ }
+ }
+ private phrase=()=>{
+ if(this.context?.state!=='running')return
+ const pitches=[[146.83,220,369.99,554.37],[110,164.81,329.63,440],[98,146.83,293.66,493.88],[123.47,185,369.99,329.63]][this.bar++%4]
+ pitches.forEach((p,i)=>{
+ this.note(p,p,9-i,.075,i*.48,true)
+ this.note(p+1,p-.4,8-i,.04,i*.48,true)
+ })
+ if(this.bar%5===4)this.play('call')
+ }
+ unlock(levels:number[]){
+ if(!window.AudioContext)return
+ if(!this.context){
+ const ctx=this.context=new AudioContext()
+ this.music=ctx.createGain();this.music.connect(ctx.destination)
+ this.fx=ctx.createGain();this.fx.connect(ctx.destination)
+ this.wind=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate)
+ const data=this.wind.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+ this.set(levels)
+ this.noise(true)
+ this.timer=window.setInterval(this.phrase,6100)
+ void ctx.resume().then(this.phrase)
+ }else this.pause(false)
+ }
+ pause(stopped:boolean){
+ if(stopped)void this.context?.suspend()
+ else if(this.context?.state==='suspended')void this.context.resume()
+ }
+ set([music,effects]:number[]){
+ const time=this.context?.currentTime??0
+ this.music?.gain.setTargetAtTime(music/100,time,.03)
+ this.fx?.gain.setTargetAtTime(effects/100,time,.03)
+ }
+ play(effect:Effect){
+ if(!this.context)return
+ switch(effect){
+ case 'paper':this.noise(false);break
+ case 'chime':this.note(988,986,2,.09);this.note(1318,1312,2,.08,.12);break
+ case 'brass':this.note(880,874,.56,.07);this.note(1760,1750,.25,.025);break
+ case 'tap':this.note(190,100,.09,.13);break
+ case 'call':this.note(226,84,5,.12);this.note(451,165,4,.035,.07);break
+ }
+ }
+ close(){clearInterval(this.timer);void this.context?.close()}
 }
-export type Cue = keyof typeof cues
-class Sound {
-  ctx?: AudioContext
-  buses: GainNode[] = []
-  step = 0
-  incident = 0
-  severity = 0
-  silent = false
-  noise?: AudioBuffer
-  start(volume: number[]) {
-    if (!window.AudioContext) return
-    if (this.ctx) {
-      if (this.ctx.state === 'suspended' && !document.hidden) void this.ctx.resume()
-      return
-    }
-    const c = (this.ctx = new AudioContext())
-    this.buses = volume.map(() => {
-      const b = c.createGain()
-      b.connect(c.destination)
-      return b
-    })
-    this.mix(volume)
-    const noise = (this.noise = c.createBuffer(1, c.sampleRate * 4, c.sampleRate))
-    const samples = noise.getChannelData(0)
-    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
-    const air = c.createBufferSource(),
-      filter = c.createBiquadFilter()
-    air.buffer = noise
-    air.loop = true
-    filter.frequency.value = 450
-    air.connect(filter).connect(this.buses[1])
-    air.start()
-    this.score()
-    window.setInterval(() => this.score(), 2880)
-  }
-  mix(v: number[]) {
-    const c = this.ctx
-    if (c)
-      this.buses.forEach((b, i) =>
-        b.gain.setTargetAtTime((v[i] / 100) ** 1.5 * [0.54, 0.34, 0.56][i], c.currentTime, 0.03),
-      )
-  }
-  pause(p: boolean) {
-    if (this.ctx) void (p ? this.ctx.suspend() : this.ctx.resume()).catch(() => {})
-  }
-  tone(hz: number, t: number, d: number, vol: number, bus = 0, wave: OscillatorType = 'sine') {
-    const c = this.ctx!,
-      o = c.createOscillator(),
-      g = c.createGain(),
-      at = c.currentTime + t
-    o.type = wave
-    o.frequency.value = hz
-    g.gain.setValueAtTime(0, at)
-    g.gain.linearRampToValueAtTime(vol, at + (bus === 0 ? d * 0.31 : 0.012))
-    g.gain.exponentialRampToValueAtTime(0.0001, at + d)
-    o.connect(g).connect(this.buses[bus])
-    o.start(at)
-    o.stop(at + d + 0.01)
-  }
-  score() {
-    if (!this.ctx || this.ctx.state !== 'running' || this.silent) return
-    const beat = this.step++ % 16,
-      base = [73.42, 65.41, 82.41][this.incident]
-    if (beat % 2 === 0) {
-      const note = base * 2 ** ([0, 0, -5, -5, 3, 3, -2, -2][beat / 2] / 12)
-      this.tone(note, 0, 11, 0.29)
-      this.tone(note * 1.502, 0.2, 10, 0.14)
-      this.tone(note * (2 + 0.009 * this.severity), 0.4, 9, 0.09)
-    }
-    if (beat % 3 === 1) {
-      const f = base * 2 ** ([24, 19, 22, 14, 15][Math.floor(beat / 3)] / 12)
-      this.tone(f, 0, 5, 0.1, 0, 'triangle')
-      this.tone(f * 2, 0.55, 4, 0.045)
-    }
-  }
-  play(name: Cue) {
-    const c = this.ctx
-    if (!c) return
-    const slow = name === 'danger' || name === 'field' || name[0] === name[0].toUpperCase()
-    cues[name].forEach((hz, i) =>
-      this.tone(
-        hz,
-        i * (slow ? 0.21 : 0.065),
-        slow ? 1.6 : name === 'click' ? 0.053 : 0.23,
-        0.14,
-        2,
-        'triangle',
-      ),
-    )
-    if (['radio', 'danger', 'camera'].includes(name)) {
-      const n = c.createBufferSource(),
-        g = c.createGain()
-      n.buffer = this.noise!
-      g.gain.value = 0.09
-      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + (slow ? 0.8 : 0.14))
-      n.connect(g).connect(this.buses[2])
-      n.start()
-      n.stop(c.currentTime + 1)
-    }
-  }
-}
-export const sound = new Sound()

@@ -1,246 +1,95 @@
-import { useEffect, useRef, useState } from 'react'
-import { Context, tabs, type Popup, type Tab } from '../app/context'
-import { cases, step, start, phase, stage, feeds, type Action } from '../game/engine'
-import { restore, persist, append } from '../app/save'
-import { sound, type Cue } from '../audio/sound'
-import { Icon, num } from './Visual'
-import { Operations } from './Operations'
-import { Evidence, Archive, Report, Comms } from './Workspace'
-const orientation = matchMedia('(orientation: portrait)')
-import { Modal } from './Modal'
-export function Run() {
-  const [save, set] = useState(restore),
-    { state: s, actions, volume } = save
-  const c = cases[s.index]
-  const [page, pageTo] = useState<Tab>(s.ending ? 'Report' : 'Operations'),
-    [popup, open] = useState<Popup | null>(null)
-  const [portrait, rotate] = useState(orientation.matches),
-    [selection, select] = useState<string[]>([]),
-    [cam, setCam] = useState(0),
-    [wide, setWide] = useState(false),
-    [saved, mark] = useState(true)
-  const muted = volume.every((v) => v === 0)
-  const beforeMute = useRef([36, 34, 54])
-  function go(tab: Tab) {
-    pageTo(tab)
-    open(null)
-    setWide(false)
-    if (tab !== 'Evidence') select([])
-  }
-  function dispatch(a: Action, cue: Cue = 'click') {
-    if (orientation.matches) return
-    const next = step(s, a)
-    if (next === s) return
-    if (a.type === 'retry' || a.type === 'next') {
-      setCam(0)
-      select([])
-    }
-    if (a.type === 'send') {
-      select([])
-      if (feeds(next).length > feeds(s).length) setCam(feeds(next).length - 1)
-      if (next.ending) go('Report')
-    }
-    sound.play(cue)
-    set({ state: next, actions: append(actions, a), volume })
-  }
-  function adjust(v: number[]) {
-    sound.mix(v)
-    set({ ...save, volume: v })
-  }
-  useEffect(() => {
-    mark(persist(actions, volume))
-    sound.incident = s.index
-    sound.severity = stage(s)
-    sound.silent = s.ending === 'Collapse'
-  }, [save])
-  useEffect(() => {
-    const resize = () => {
-      rotate(orientation.matches)
-      sound.pause(orientation.matches || document.hidden)
-    }
-    function key(e: KeyboardEvent) {
-      if (orientation.matches || e.ctrlKey || e.metaKey || e.altKey) return
-      sound.start(volume)
-      if (popup || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
-      if (e.key === 'Escape') go('Operations')
-      if (/^[1-5]$/.test(e.key)) {
-        select([])
-        go(tabs[+e.key - 1])
-      }
-    }
-    orientation.addEventListener('change', resize)
-    window.addEventListener('keydown', key)
-    document.addEventListener('visibilitychange', resize)
-    return () => {
-      orientation.removeEventListener('change', resize)
-      window.removeEventListener('keydown', key)
-      document.removeEventListener('visibilitychange', resize)
-    }
-  }, [popup, volume])
-  useEffect(() => {
-    let id = 0,
-      old: boolean[] | undefined
-    function poll() {
-      id = requestAnimationFrame(poll)
-      const pad = navigator.getGamepads?.()[0]
-      if (!pad || orientation.matches || document.hidden) {
-        old = undefined
-        return
-      }
-      const now = pad.buttons.map((b) => b.pressed)
-      const previous = old ?? now
-      const press = (i: number) => now[i] && !previous[i]
-      old = now
-      if (!now.some((_, i) => press(i))) return
-      const scope = document.querySelector('dialog[open],.enlarged') ?? document
-      const list = [...scope.querySelectorAll<HTMLElement>('button,summary,input[type="range"]')].filter(
-        (b) => !b.matches(':disabled') && b.offsetWidth,
-      )
-      const pos = list.indexOf(document.activeElement as HTMLElement)
-      if (list[pos] instanceof HTMLInputElement && (press(14) || press(15))) {
-        const slider = list[pos] as HTMLInputElement
-        slider.stepUp(press(14) ? -5 : 5)
-        slider.dispatchEvent(new Event('input', { bubbles: true }))
-        return
-      }
-      if (press(12) || press(14)) list[(pos - 1 + list.length) % list.length]?.focus()
-      if (press(13) || press(15)) list[(pos + 1) % list.length]?.focus()
-      if (press(0)) list[Math.max(0, pos)]?.click()
-      if (press(1)) {
-        if (popup) open(null)
-        else go('Operations')
-      }
-    }
-    poll()
-    return () => cancelAnimationFrame(id)
-  }, [popup])
-  if (portrait)
-    return (
-      <div className="rotate">
-        <img src="/sigil.svg" alt="" />
-        <h2>Rotate to landscape</h2>
-        <p>Your investigation is paused.</p>
-      </div>
-    )
-  return (
-    <Context.Provider value={{ s, c, dispatch, open, go, selection, select }}>
-      <div
-        className={'console case' + s.index + (s.progress >= 85 ? ' crisis' : '')}
-        onPointerDownCapture={() => {
-          if (!orientation.matches) sound.start(volume)
-        }}
-        onClickCapture={(e) => {
-          if (orientation.matches) {
-            e.stopPropagation()
-            return
-          }
-          sound.start(volume)
-          if ((e.target as HTMLElement).closest('button')) sound.play('click')
-        }}
-      >
-        <header>
-          <div className="bar">
-            <div className="brand">
-              <img src="/sigil.svg" alt="" />
-              Project Adam
-            </div>
-            <nav>
-              {tabs.map((t) => (
-                <button
-                  key={t}
-                  aria-current={page === t ? 'page' : undefined}
-                  onClick={() => {
-                    select([])
-                    go(t)
-                  }}
-                >
-                  <Icon name={t} />
-                  <span>{t}</span>
-                  {t === 'Evidence' && !!s.found.length && <small>{s.found.length}</small>}
-                </button>
-              ))}
-            </nav>
-            <div className="tools">
-              <button
-                aria-label={muted ? 'Unmute' : 'Mute'}
-                onClick={() => {
-                  if (!muted) beforeMute.current = volume
-                  adjust(muted ? beforeMute.current : [0, 0, 0])
-                }}
-              >
-                <Icon name={muted ? 'mute' : 'sound'} />
-              </button>
-              <button aria-label="Settings" onClick={() => open({ kind: 'settings' })}>
-                <Icon name="settings" />
-              </button>
-            </div>
-          </div>
-        </header>
-        <main>
-          <div className="incident">
-            <div>
-              <small>
-                Case {num(s.index + 1)} <b>/</b> {c.place}
-              </small>
-              <h1>{c.title}</h1>
-            </div>
-            <button className="bloom" onClick={() => open({ kind: 'guide' })}>
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true">
-                {Array.from({ length: 8 }, (_, i) => (
-                  <path
-                    key={i}
-                    transform={'rotate(' + i * 45 + ' 24 24)'}
-                    d="M24 24Q13 15 24 2Q35 15 24 24Z"
-                  />
-                ))}
-              </svg>
-              <span>
-                <small>
-                  {phase(s)} {stage(s) === 0 && !s.ending ? 'expansion' : ''}{' '}
-                  <strong>{num(s.progress)}%</strong>
-                </small>
-                <i>
-                  <b style={{ width: s.progress + '%' }} />
-                </i>
-              </span>
-            </button>
-          </div>
-          {page === 'Operations' ? (
-            <Operations cam={cam} setCam={setCam} wide={wide} setWide={setWide} />
-          ) : page === 'Evidence' ? (
-            <Evidence />
-          ) : page === 'Comms' ? (
-            <Comms />
-          ) : page === 'Archive' ? (
-            <Archive />
-          ) : (
-            <Report />
-          )}
-        </main>
-        <footer>
-          <div>
-            <small>
-              <i className="dot" />
-              Operator 16 <b>/</b> {s.ending ? 'Standby' : 'Connected'}
-            </small>
-            <span className="rule" />
-            <small>
-              {saved ? 'Autosave on' : 'Save unavailable'} <b>/</b> {c.date}
-            </small>
-          </div>
-        </footer>
-        {popup && (
-          <Modal
-            popup={popup}
-            volume={volume}
-            adjust={adjust}
-            reset={() => {
-              set({ state: start(), volume, actions: [] })
-              setCam(0)
-            }}
-          />
-        )}
-      </div>
-    </Context.Provider>
-  )
+import {useEffect,useReducer,useRef,useState} from 'react'
+import {art,Atmosphere,Logo} from '../render/Art'
+import {conversation} from '../game/sky'
+import {start,visit,type Action} from '../game/visit'
+import {levels,read,readBook,save} from '../app/storage'
+import {Sound} from '../audio/sound'
+import {Chart} from './Chart'
+import {Pack} from './Pack'
+import {Journal} from './Journal'
+
+const portrait=matchMedia('(orientation: portrait)')
+const pause=()=>portrait.matches||document.hidden
+type Panel='journal'|'letter'|'sound'
+function SoundIcon({off}:{off:boolean}){
+ return <svg viewBox="0 0 18 16" aria-hidden shapeRendering="crispEdges" fill="currentColor"><path d="M1 6h3V5h1V4h1V3h1V2h2v12H7v-1H6v-1H5v-1H4v-1H1Z"/><path d={off?'M11 5h2v2h2V5h2v2h-2v2h2v2h-2V9h-2v2h-2V9h2V7h-2Z':'M11 5h1v1h1v4h-1v1h-1z M13 2h1v1h1v1h1v2h1v4h-1v2h-1v1h-1v1h-1v-2h1v-2h1V6h-1V4h-1Z'}/></svg>
+}
+export function Run(){
+ const [s,dispatch]=useReducer(visit,null,()=>start(readBook(read('book'))))
+ const [panel,open]=useState<Panel|null>(null)
+ const [audio]=useState(()=>new Sound())
+ const [vol,setVol]=useState<number[]>(levels)
+ const [blocked,block]=useState(pause)
+ const [temporary,warn]=useState(false)
+ const dialog=useRef<HTMLDialogElement>(null)
+ const stage=s.stage,title=stage==='title',meet=stage==='meet',home=stage==='return',shop=meet||home,departure=stage==='depart'
+ useEffect(()=>{
+ const change=()=>{block(pause());audio.pause(pause())}
+ portrait.addEventListener('change',change)
+ document.addEventListener('visibilitychange',change)
+ return ()=>{portrait.removeEventListener('change',change);document.removeEventListener('visibilitychange',change);audio.close()}
+ },[audio])
+ useEffect(()=>{
+ if(panel&&!blocked)dialog.current?.showModal()
+ else dialog.current?.close()
+ },[panel,blocked])
+ useEffect(()=>{if(s.book.sil)warn(!save('book',s.book))},[s.book])
+ function send(a:Action){
+ if(pause()||panel)return
+ const updated=visit(s,a)
+ if(updated===s)return
+ audio.play(updated.stage==='depart'?'call':updated.stage==='meet'&&!meet?'chime':a.type==='forecast'||updated.route.length>s.route.length?'brass':updated.stage!==stage?'paper':'tap')
+ dispatch(a)
+ }
+ function show(p:Panel|null){if(!pause()){open(p);audio.play('paper')}}
+ function adjust(values:number[]){setVol(values);audio.set(values);save('audio',values)}
+ const last=s.line===conversation.length-1
+ const [speaker,text]=conversation[s.line]
+ return <>
+ <main inert={blocked} onPointerDownCapture={()=>{if(!pause())audio.unlock(vol)}} onKeyDownCapture={e=>{
+ if(pause())return
+ audio.unlock(vol)
+ if(!panel&&e.key==='Escape')send({type:'back'})
+ if(!panel&&e.key==='ArrowRight'&&meet)send({type:'next'})
+ }}>
+ <div key={stage} className={'stage '+(shop?'shop':stage)}>
+ {(title||shop||departure)&&<img alt="" className="background" src={art(title?'title':departure?'scenes/departure':'shop')}/>}
+ {title&&<><Atmosphere sky/><div className="welcome"><Logo/><button className="primary enter" onClick={()=>send({type:'next'})}><span>✦</span> Enter shop <span>✦</span></button></div></>}
+ {shop&&<>
+ <div className="lamp-glow"/>
+ <div className="date"><span>☀</span> Day {meet?1:7} &nbsp;·&nbsp; Fair skies</div>
+ {meet&&<div className="visitor"><img src={art('people/sil'+(last?'-alt':''))} alt="Sil"/></div>}
+ <Atmosphere/>
+ {meet?<section className="speech frame">
+ <div className="name">{speaker}</div>
+ <p aria-live="polite">{text}</p>
+ <div className="speak-buttons">
+ {s.line>0&&<button className="previous" aria-label="Previous line" onClick={()=>send({type:'back'})}>‹</button>}
+ <button className="primary" onClick={()=>send({type:'next'})}>{last?'Open chart':'Next'} ›</button></div>
+ </section>:<section className="frame mail">
+ <img alt="" src={art('items/letter')}/>
+ <div><h2>Post from Sil</h2><p>{temporary?'Saved for this visit only.':'A new mark on the map.'}</p></div>
+ <button className="primary" onClick={()=>show('letter')}>Read letter</button>
+ <button className="plain" onClick={()=>send({type:'next'})}>Sky chart</button>
+ <button className="plain" onClick={()=>send({type:'replay'})}>Replay</button>
+ </section>}
+ </>}
+ {(stage==='map'||stage==='review')&&<Chart s={s} send={send}/>}
+ {(stage==='pack'||stage==='confirm')&&<Pack s={s} send={send}/>}
+ {departure&&<><Atmosphere sky/><button className="primary return" onClick={()=>send({type:'next'})}>Six days later  ›</button></>}
+ </div>
+ {(title||shop||departure)&&<div className="tools">
+ {shop&&<button className="journal-link" onClick={()=>show('journal')}><img alt="" src={art('items/journal')}/>Journal</button>}
+ <button className="sound" aria-label="Sound settings" onClick={()=>show('sound')}><SoundIcon off={!vol.some(Boolean)}/></button>
+ </div>}
+ <dialog ref={dialog} aria-label={panel==='sound'?'Sound settings':'Visitor journal'} onCancel={e=>{e.preventDefault();show(null)}}>
+ {panel==='sound'?<section className="paper settings"><h2>Sound</h2>
+ {['Music & wind','Effects'].map((name,i)=><label key={i}>{name} <input type="range" value={vol[i]} onChange={e=>{const next=vol.slice();next[i]=+e.target.value;adjust(next)}}/></label>)}
+ <button className="primary" onClick={()=>adjust(vol.some(Boolean)?[0,0]:[50,65])}>{vol.some(Boolean)?'Mute all':'Restore sound'}</button>
+ </section>:panel&&<Journal s={s} initialLetter={panel==='letter'}/>}
+ <button aria-label="Close" className="close" onClick={()=>show(null)}>×</button>
+ </dialog>
+ </main>
+ <div className="rotate"><img src={art('items/compass')} alt=""/>Turn your screen sideways</div>
+ </>
 }
