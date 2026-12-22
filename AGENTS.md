@@ -1,8 +1,8 @@
-# Project Protocol — Agent instructions
+# Skydrifters (Project Protocol): agent instructions
 
 ## Sources of truth
 
-- Read the [README](README.md) for setup, controls, and local commands.
+- Read the [README](README.md) for setup, controls, and local commands, and the [Handoff](HANDOFF.md) before changing gameplay.
 - Use [Game design](docs/GAME_DESIGN.md) for approved intent and [Mechanics](docs/MECHANICS.md) for implemented rules. Check source and tests when a doc conflicts with current behavior.
 - Consult [Visual direction](docs/VISUAL_DIRECTION.md), [Architecture](docs/ARCHITECTURE.md), [Implementation plan](docs/IMPLEMENTATION_PLAN.md), and [Development status](docs/DEVELOPMENT_STATUS.md) before implementation.
 - Use [History](docs/HISTORY.md) for previous briefs and milestones. Follow the assigned task and the latest approved design decisions.
@@ -10,17 +10,19 @@
 ## Working principles
 
 - Inspect the implementation before changing it. Preserve working systems and record design deviations.
-- Keep possession and momentum at the centre of the game.
-- Keep game rules and state transitions in `src/game/` as a deterministic 60 Hz simulation. Keep browser input, drawing, storage and audio outside the rules. Validate commands in the game layer and preserve state on invalid commands.
-- Make new encounter patterns solvable with the base roster. Exercise them with the seeded run driver, the pilot model and in a browser.
+- Keep planning at the centre of the game. The player never flies. Nothing is timed.
+- Preserve the Phase 01 artwork, palette and shop composition. Do not replace paintings with drawn placeholders.
+- Keep rules in `src/game/` as pure functions of the calendar and the plan. Keep browser input, drawing, storage and audio outside them. Validate commands in the reducer and return the same state for an invalid one.
+- Use `travel()` for both previews and outcomes. Never write a second version of a rule.
+- Every visit needs at least three working paths using only what is certain to be known by then. The balance tests check this.
 - Run the playable game after significant milestones and resolve critical defects before advancing.
 
 ## Project constraints
 
 - React, TypeScript, Vite, Vitest, and Canvas 2D. Keep the browser build static and self-contained, with no backend.
-- Keep gameplay landscape-only. In portrait, show a rotate prompt and pause the current run until landscape returns.
-- Preserve the two-action controls, the discrete pixel grid, fast replay and the offline copy. Bundle runtime assets locally and record music licences.
-- Keep the `body-hop` storage keys, cache prefix and daily-route seed unless a change deliberately resets player records.
+- Keep gameplay landscape-only. In portrait, show a rotate prompt and keep the current page until landscape returns.
+- Preserve the offline copy. Bundle runtime assets locally and record their sources.
+- Keep the `skydrifters.` storage keys and the `body-hop-` cache prefix. Raise the save version when a rule change would rewrite someone's past journeys.
 
 ## Documentation upkeep
 
@@ -29,11 +31,11 @@
 
 ## Verification
 
-Run `npm run typecheck`, `npm run test`, and `npm run build` for gameplay or implementation changes. Inspect the local production build with `npm run preview`. Check desktop and short and tall landscape touch layouts. Record any browser checks that could not be performed.
+Run `npm run typecheck`, `npm run test`, and `npm run build` for gameplay or implementation changes. Run `node scripts/balance.mjs all` after tuning. Inspect the local production build with `npm run preview`. Check desktop and short and tall landscape touch layouts. Record any browser checks that could not be performed.
 
 ## Definition of done
 
-A player can start a run, chain possessions through all three sectors and their finales, pick mods and contracts at each exit, and reach an escape or a wreck with results and a replay. Check keyboard, touch and gamepad input for affected changes.
+A player can go from the title to the ending with good plans and with careless ones, understand from the letters and the review page why each trip went as it did, and pick up a saved page. Check mouse, touch and keyboard for affected changes.
 
 ## Deployment
 

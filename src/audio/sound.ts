@@ -1,4 +1,4 @@
-export type Effect='chime'|'paper'|'brass'|'tap'|'call'
+export type Effect='chime'|'paper'|'brass'|'tap'|'call'|'tick'|'thud'|'find'
 export class Sound {
  private context?:AudioContext
  private music?:GainNode
@@ -72,8 +72,17 @@ export class Sound {
  case 'chime':this.note(988,986,2,.09);this.note(1318,1312,2,.08,.12);break
  case 'brass':this.note(880,874,.56,.07);this.note(1760,1750,.25,.025);break
  case 'tap':this.note(190,100,.09,.13);break
+ case 'tick':this.note(1240,1180,.06,.045);this.note(620,600,.09,.04,.03);break
+ case 'thud':this.note(120,70,.16,.16);break
+ case 'find':[659,784,988,1318].forEach((p,i)=>this.note(p,p*.998,1.6-i*.2,.07,i*.13));break
  case 'call':this.note(226,84,5,.12);this.note(451,165,4,.035,.07);break
  }
+ }
+ // Each stop on a route rings a step higher than the one before.
+ plot(stops:number){
+ if(!this.context)return
+ const p=[0,440,494,554,659,740,880,988][Math.min(7,stops)]
+ this.note(p,p*.995,.7,.09);this.note(p*2,p*1.99,.3,.03,.02)
  }
  close(){clearInterval(this.timer);void this.context?.close()}
 }

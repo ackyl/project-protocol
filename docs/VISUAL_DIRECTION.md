@@ -1,9 +1,11 @@
 # Visual direction
 
-The console combines a dark navy field, cool signal lines, a geometric eye emblem and a warm Bloom gauge. The dominant element is the selected feed. Camera thumbnails, active transmission, squad status and an objective surround it. The narrow landscape layout prioritizes the camera and moves the portrait row below the radio panel.
+Set in Phase 01 and unchanged since: detailed 16-bit pixel art, warm wood and brass around a bright sky, parchment for anything Geo writes on, deep teal for controls. Headings and speech are Alegreya, labels are Jersey 10.
 
-Scene art is 544 × 306. Portraits and inventory details are 144 × 144. Images use nearest-neighbor display. A logical-size transparent canvas adds motes, rain, a refresh line and escalation interference. Text, focus controls and inspection targets stay at screen resolution. Reduced motion disables canvas animation and CSS transitions.
+- **The chart is the main stage.** Painted sprites sit on parchment. Lines, rings, wind and weather are drawn on a 480 × 300 canvas on top, so they stay pixel-crisp.
+- **Colours on the chart have one meaning each.** Green is within reach of wings, amber needs equipment, red is the drawn route, teal is the flown route, purple is uncertainty.
+- **Nothing relies on colour alone.** Wishes use filled and hollow diamonds, lines use different dashes, and warnings are written out.
+- **Motion is gentle and runs at full speed.** Titans glide when the day turns, routes draw themselves, wind drifts. No slow motion or freeze-frames. Reduced motion turns all of it off.
+- **Landscape only.** The 16:9 stage scales to fit. Portrait shows a rotate prompt.
 
-The apartment uses cold exterior blues and honey-colored domestic light. The office is amber and rust. The town uses spectral green and gold. Signals shift toward violet and crimson as the Zone deteriorates. Text, numerical costs, check marks, consequences and written warnings supplement color.
-
-See [production prompts and asset names](ART_SOURCES.md) and [audio credits](AUDIO_LICENSES.md).
+See [Art sources](ART_SOURCES.md) and [Audio](AUDIO_LICENSES.md).

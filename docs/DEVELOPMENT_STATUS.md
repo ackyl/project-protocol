@@ -1,24 +1,50 @@
-# Project Adam · chapter one
+# Status: Phase 02, 22 December 2026
 
-Verified 22 December 2026 with Node 24.14.1. The complete rework replaces the prior real-time escape with a deterministic, action-driven investigation. The previous arcade pilot, seed, records and possession checks no longer describe this game. Git retains their last revision at f0685e9. The static build, offline cache family, landscape restriction and toolchain continue.
+One complete chapter of seven visits. Works in current Chromium.
 
-## Content
+## Checked
 
-- Three incidents, each with three starting viewpoints and one discovered feed. Recovered footage uses a still and transcript.
-- Five apps, with surveillance in Operations. Evidence supports inspection, pinned cards, sorting, drag or selection, associations, contradictions, multiple orders and cost previews.
-- Nineteen archive files, three historical evidence cards, emergency interventions, case-specific civilian and host outcomes, personal conversations and a chapter epilogue.
-- Forty-three raster assets and independent Web Audio buses. The console and controls use native screen resolution.
+- Typecheck, 48 tests in 13 files, and the production build.
+- **Two full chapters on the production build,** played with real clicks. One used good plans and got every wish on all six journeys. The other used careless routes and nearly empty bags, and got five partial trips and one lost traveler. Both reached the ending without a console error. A reload in the middle of a review kept the page in both.
+- Drawing by click, drag, touch and keyboard. Moving a stop, removing one, undo, and Try again.
+- Damaged and outdated saves fall back to a new book.
+- 667 × 375, 844 × 390, 1024 × 768, 1280 × 720, 1366 × 768, 1920 × 1080 and 2560 × 1080. Rotating to portrait and back kept the route.
+- Reloading offline, with every image present.
 
-The brief and the Project Adam Master Document supplied the world and character constraints. Separate reference images were unavailable. The original artwork, first two incidents, third-case scene details and historical examples are chapter-specific interpretations. The guide includes optional leads. Destruction becomes available at 65% to make it a response to a deteriorating incident.
+## Not checked
 
-## Verification
+Safari, Firefox, a physical phone, a screen reader, and the sound by ear. Nobody has yet played it without knowing the answers, so difficulty is measured by a solver, not by people.
 
-- Typecheck, 20 Vitest checks and Vite production build passed. The production JS bundle is 291 kB, 95 kB gzip. The generated service worker lists 53 resources. All 43 WebPs decoded from the local production site.
-- Tests include direct routes, state exploration after gathering all available free evidence, discoverability of all commands, four reachable outcomes per case, invalid prerequisites, save replay, retry, corrupt input and unavailable storage.
-- Chromium on the production preview completed all three pacifist cases in sequence, including a mid-investigation reload, crew conversations, archive evidence and the final addendum. Separate playthroughs reached containment and destruction in each case. Verified the workplace warning at 89% and the resulting Collapse.
-- Checked mouse and keyboard, drag pairing, pinning, enlarged feed and simulated D-pad, A and B. Checked layouts from 568 × 320 through 2560 × 1440, including 667 × 375, 844 × 390 and 1024 × 768. Short displays use compact portraits and scrolling panes. Touch emulation exercised card inspection and rotation with a modal open.
-- An offline reload restored a pinned observation and changed channel levels. Observed independent gain changes, zero gain on mute, suspended audio in portrait and resumed audio after rotating back. No browser exceptions observed in the completed routes.
+## Balance
 
-## Remaining verification
+`node scripts/balance.mjs all` tries every route of up to four hops with a sensible bag. These figures assume that nothing optional has been discovered. With the habits of Kitefin, Briar, the storms and the wind known, the last visit goes from 5 paths to 40.
 
-No physical phone or controller, speaker listening session, home-screen install, Safari or Firefox run, or unaided human difficulty study. The walkthroughs use known solutions. They establish reachability and interaction behavior, not how quickly a new player will notice the relevant clues.
+| Visit | Paths that work | Paths with every wish | Plans that looked right and slipped |
+| --- | --- | --- | --- |
+| The last note | 12 | 5 | 6 of 204 |
+| The pear tree | 12 | 11 | 142 of 523 |
+| A proper fall | 6 | 2 | 82 of 128 |
+| The dark lamp | 17 | 1 | 0 of 115 |
+| Three different beds | 4 | 4 | 13 of 66 |
+| Something glitters | 7 | 3 | 9 of 24 |
+| The rig under the stairs | 5 | 1 | 5 of 51 |
+
+## Problems found while playing, and fixed
+
+| Problem | Fix |
+| --- | --- |
+| Long routes covered the Pack supplies button, which blocked progress | The stop list scrolls inside its panel and follows the newest stop |
+| Luna's two visits had no solution on their first dates | Moved visits, budgets and capacities, then added a test for solutions |
+| Skipping oxygen cost nothing visible | Strain is shown as pips, and a perfect result allows only 1 |
+| A traveler who never left was credited with avoiding storms | The wish needs an actual journey |
+| Neutral lines in the travel log were pale and cut off | They shared a class name with text buttons |
+| A trip stuck at home ended without a word | It has a closing line |
+| Mist hid the lamp's label, and the lamp hid "Thin air" | Both moved |
+| The meaning of the reach lines was not explained | Added a key to the chart |
+
+## Known limits
+
+- **The wind rig is the strongest supply.** It is in most answers and in every answer to Something glitters. Its weight, price and wear are the only brakes.
+- One bag (rig, latch, ration, water) can fully satisfy three of the seven visits, on the right routes. None of the five all-round bags tested suits four.
+- No visit depends on the spyglass or the flare.
+- Some sprites are reused. See [Art sources](ART_SOURCES.md).

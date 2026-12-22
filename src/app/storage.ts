@@ -1,19 +1,16 @@
-import {itinerary,manifest,type RecordBook} from '../game/visit'
-import {supplies} from '../game/sky'
-export function read(key:string){
- try{return JSON.parse(localStorage.getItem('skydrifters.'+key)??'null')}catch{return null}
+import { restore, type Game, type Save } from '../game/visit'
+export function read(key: string) {
+  try { return JSON.parse(localStorage.getItem('skydrifters.' + key) ?? 'null') } catch { return null }
 }
-export function save(key:string,data:unknown){
- try{localStorage.setItem('skydrifters.'+key,JSON.stringify(data));return true}catch{return false}
+export function save(key: string, data: unknown) {
+  try { localStorage.setItem('skydrifters.' + key, JSON.stringify(data)); return true } catch { return false }
 }
-export function readBook(data:unknown):RecordBook {
- const record=data as RecordBook|null
- const sil=record?.sil
- if(record?.version===1&&sil&&JSON.stringify(sil.route)===JSON.stringify(itinerary)
- &&Array.isArray(sil.kit)&&new Set(sil.kit).size===sil.kit.length&&sil.kit.every(id=>supplies.some(i=>i.id===id))&&!manifest(sil.kit).issue)return record
- return {version:1}
+// A page that fails its checks is dropped rather than half-loaded.
+export function load(): Game | null {
+  try { return restore(read('book')) } catch { return null }
 }
-export function levels(){
- const data=read('audio')
- return Array.isArray(data)&&data.length===2&&data.every(n=>Number.isFinite(n)&&n>=0&&n<=100)?data:[50,65]
+export const keep = (game: Game) => save('book', { version: 3, game } satisfies Save)
+export function levels(): number[] {
+  const data = read('audio')
+  return Array.isArray(data) && data.length === 2 && data.every(n => Number.isFinite(n) && n >= 0 && n <= 100) ? data : [50, 65]
 }

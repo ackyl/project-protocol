@@ -1,24 +1,29 @@
 # Architecture
 
-React, strict TypeScript, Vite, Vitest and Canvas 2D remain in use. The simulation is now a deterministic action reducer. A real-time update loop would advance the incident during reading. The old arcade simulations, procedural vehicles, scoring, input controller, old static assets and tests are preserved in Git history at f0685e9.
+React, strict TypeScript, Vite, Vitest and Canvas 2D. Static build, no backend. The rules are pure functions with no clock, and nothing in `src/game` touches the browser.
 
-| Path under src | Responsibility |
+| Path under `src` | Responsibility |
 | --- | --- |
-| game/model.ts | Incident, clues, feeds, lines, hypothesis templates and orders |
-| game/room.ts, promise.ts, campaign.ts | Authored cases and consequences |
-| game/archive.ts | Searchable records, clearance, applicable case |
-| game/engine.ts | Validation, matching, costs, transitions, outcomes |
-| app/save.ts | Replay validation and compact action history in localStorage under body-hop:adam:1 |
-| components/Run.tsx | Navigation, orientation, controller handling and app state |
-| components/Operations.tsx, Visual.tsx | Surveillance, roster, icons, portraits and decorative Canvas rendering |
-| components/Workspace.tsx, Modal.tsx | Evidence, Archive, Comms, Report and focused dialogs |
-| audio/sound.ts | Web Audio score, noise bed, stings, suspension and independent gains |
-| tests | Route drivers, content checks, state exploration and persistence |
+| `game/config.ts` | Every tunable number |
+| `game/sky.ts` | Titans, islands, weather, wind. `truth` and `forecast(today, known)` share the `Sky` interface |
+| `game/route.ts` | Hops, what can be plotted, why a route is broken, what it asks for |
+| `game/journey.ts` | `travel()`: walks a plan through a sky and returns steps, log, strain. Also discoveries |
+| `game/kit.ts`, `people.ts` | Supplies and travelers |
+| `game/visitors.ts` | The seven visits: wishes, conversations, letters, closing |
+| `game/notes.ts` | Words for weather, distances, warnings |
+| `game/visit.ts` | The reducer, replay of past plans, save validation |
+| `components/Chart.tsx` | The map, the forecast strip, route editing, the review page |
+| `components/Pack.tsx`, `Journal.tsx`, `Run.tsx` | Shelves, journal, stage flow |
+| `app/storage.ts` | Local storage under `skydrifters.` |
+| `audio/sound.ts` | Web Audio synthesis |
+| `tests/solver.ts` | Tries every route a player could draw. Used by the tests and `scripts/balance.mjs` |
 
-## Add a case
+## Data flow
 
-Create an Incident and append it to cases in the engine. Define a host, feeds with percentage coordinates, evidence dictionary, hypotheses, unique field outcomes, crisis lines, endings, debrief and guide. Reserve key for the identified Anchor, safe for civilian protection and record for the historical clue. Add one corresponding archive record and update clearance for the chapter addendum. Supply a host portrait and score root. Add alternate route tests. Rule and command order affect the action journal, so migrate or version existing saves when changing those indices.
+`Game` holds the current stage, the route and bag being worked on, and `plans[]`. `past(plans)` replays every plan against `truth` to work out what is known, and `chartNow()` builds the forecast from that. Undoing a visit is therefore just dropping its plan.
 
-## Delivery
+Saves are version 3: `{ version, game }`. `restore()` checks every field and drops a save it cannot trust. Plans that load are always replayed under the current rules.
 
-The worker is registered in production. The offline build script generates a content-versioned resource list. The worker uses the original body-hop- cache prefix, preloads local assets and falls back to cached HTML when navigation fails. Previous arcade storage remains untouched.
+## Offline
+
+`scripts/offline.mjs` lists the built files and writes `sw.js`. The cache keeps its original `body-hop-` prefix so that caches from earlier games on this address are cleaned up.

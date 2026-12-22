@@ -1,5 +1,5 @@
 # Audio
 
-All music, ambience and interface sounds are original procedural Web Audio synthesis implemented in [sound.ts](../src/audio/sound.ts). No sample packs, recordings, remote streams or previous arcade tracks ship with Project Adam.
+All music, ambience and interface sounds are synthesised in the browser by [sound.ts](../src/audio/sound.ts). There are no samples, recordings or streams, so there is nothing to license.
 
-The three cases use different tonal centers. Low sustained oscillators and short, staggered harmonics sit above filtered noise. Expansion increases detuning. The score falls silent after Collapse. Camera noise, transmissions, discoveries, connections, field activity, escalation and outcomes have distinct cues. The browser starts audio on interaction and suspends it in portrait or when hidden.
+Drawing a route plays a rising note per stop. Packing, refusals and discoveries each have their own sound. Music and effects have separate levels. Audio starts on the first interaction and is suspended in portrait or when the page is hidden.
