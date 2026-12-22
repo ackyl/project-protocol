@@ -1,37 +1,29 @@
-# Project Protocol — Signal Run
+# Project Adam
 
-## Overview
+A single-player supernatural investigation game. It’s 2012. You’re Operator 16, the person who can see through the surveillance network when a disaster starts rewriting reality. What you discover determines what Squad 0 can do.
 
-A top-down cyberpunk chase through rain-soaked neon streets, a rail yard and a harbor. You are a rogue signal riding moving machines. Fling to a new host, use its ability and leave the old vehicle rolling into your pursuers.
+## Play locally
 
-## Run locally
-
-Use Node 24 and npm.
+Use Node 24 and npm from this project folder.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite and choose **Start** from the main menu. Play in landscape. Turning a device to portrait pauses the run and shows a rotate prompt. Rotate back to continue. On phones, the game requests full screen and a landscape lock where the browser allows.
+Open the URL Vite prints in a landscape window. The first incident opens immediately. Inspect the gold diamonds, switch cameras and compare observations. Open **Evidence**, select two cards and connect them. A hypothesis can reveal several field orders. Read the cost and confirm the agent’s assignment. Only orders advance Expansion.
 
-## How to play
+Check **Comms** for the incident briefing and conversations. Search the **Archive** for precedents and file relevant passages as evidence. Open **Report** to review findings, resolve the incident or continue after a debrief. The question mark in Operations opens the field guide with an optional lead.
 
-Drag back anywhere on the screen and release to fling, like a slingshot. A dotted arc shows where you will land and snaps onto the machine you point at; a tap on a machine also jumps straight in. Each machine has one action: the car boosts, the truck jackknifes into a wall that patrols crash into, the bike wheelies over roadblocks and traffic, the train horn clears the track ahead, and the drone dive-bombs what is below.
+| Input | Controls |
+| --- | --- |
+| Mouse or touch | Select controls and cards. You can also drag one card onto another with a mouse. |
+| Keyboard | 1–5 switch apps. Tab and Shift+Tab move focus. Enter or Space activates a control. Esc dismisses a dialog or returns to Operations. |
+| Standard gamepad | D-pad moves focus. A activates, B backs out. Left and right adjust focused sliders. |
 
-Fling onto a patrol car, a roadblock or the helicopter to wreck it and keep flying. Land on nothing and you have a moment to fling again before the signal fades or a patrol runs it over. When the helicopter's red lock closes on your machine, jump. A machine you leave mid-action keeps going and wrecks the patrols behind it.
+The console saves the investigation and three audio levels on this browser. The settings button offers a case restart or a fresh campaign. Portrait pauses play and audio. Rotate back to continue. Install from the browser for fullscreen landscape when supported. After the first online visit finishes caching on HTTPS or localhost, the game also works offline.
 
-## Controls
-
-| Action | Keyboard and mouse | Touch | Gamepad |
-| --- | --- | --- | --- |
-| Fling | Drag back and release, or hold arrows or WASD to aim and press E | Drag back and release, or tap a machine | Left or right stick to aim, then X, B or a bumper |
-| Machine action | Space | Action button | A |
-| Pause or resume | Esc | Pause | Start |
-| Run again, new route | R, N | Buttons | A |
-| Sound | M | — | — |
-
-## Verification
+## Verification and release
 
 ```sh
 npm run typecheck
@@ -40,20 +32,8 @@ npm run build
 npm run preview
 ```
 
-## Deployment
-
-The project produces a static site in `dist/` with `npm run build`. The Vercel preset is Vite with Node 24, `npm ci` and `npm run build`. Serve from the domain root. All art, fonts and audio ship with the build, and no environment variables or server are required. Deploy from commits pushed to `main` through the configured Git-based pipeline.
-
-The build also writes `sw.js`, which keeps a full copy for offline play after the first visit over HTTPS or localhost. Adding the site to a phone's home screen opens it full screen in landscape where the browser allows. A new build replaces the old copy on the next visit.
+The build is a self-contained Vite site served from the domain root. No backend or environment variables are required. Deploy only by pushing the completed commit to main for the existing Git-based deployment pipeline.
 
 ## Documentation
 
-- [Game design](docs/GAME_DESIGN.md)
-- [Mechanics](docs/MECHANICS.md)
-- [Visual direction](docs/VISUAL_DIRECTION.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
-- [Development status](docs/DEVELOPMENT_STATUS.md)
-- [Audio licenses](docs/AUDIO_LICENSES.md)
-- [Art sources](art/signal-run.md)
-- [History](docs/HISTORY.md)
+[Design](docs/GAME_DESIGN.md) · [Rules](docs/MECHANICS.md) · [Visuals](docs/VISUAL_DIRECTION.md) · [Art sources](docs/ART_SOURCES.md) · [Audio](docs/AUDIO_LICENSES.md) · [Architecture](docs/ARCHITECTURE.md) · [Plan](docs/IMPLEMENTATION_PLAN.md) · [Verification](docs/DEVELOPMENT_STATUS.md) · [Previous prototypes](docs/HISTORY.md)

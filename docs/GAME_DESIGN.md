@@ -1,39 +1,21 @@
-# Project Protocol — Signal Run
+# Project Adam
 
-## Concept
+## The operator’s job
 
-A top-down cyberpunk action game about a rogue signal trying to escape a neon city. Moving machines carry the signal through rain-slick streets, a rail yard and a harbor. It can take over a machine and use its ability while that machine follows its own course. Play is landscape-only with keyboard, mouse, touch or gamepad.
+Each case begins in the middle of an impossible event. The player uses Transplantation through surveillance equipment. Compare what cameras, witnesses and archived records say, form a hypothesis, send someone to test it and investigate what changes. Every major action starts with evidence. The player can sit with a difficult choice indefinitely before committing.
 
-## Design pillars
+The narrative follows the early 2012 missions in the Project Adam Master Document. Longing, obligation and fear of change each produce a different physical world. The cast’s personal conversations, conflicting institutional records and Operator 16’s private observations are confined to the opening chapter.
 
-1. **Two actions.** Fling to another machine or fire the current machine's ability. The route ahead determines whether speed, clearing an obstacle or ditching the current host matters most.
-2. **The machine you leave behind still matters.** Fire an action, then fling away. Abandoned road vehicles can keep rolling into patrols and earn takedowns.
-3. **Recover in motion.** A direct hit can smash a patrol, barricade or helicopter and carry the signal onward. A missed transfer leaves a short window to escape from the ground.
+## The cases
 
-## Core loop
+| Case | Investigation | Squad 0 |
+| --- | --- | --- |
+| The Room That Doesn’t Exist | A demolished kitchen keeps a family at breakfast. Compare a door with the building outside and discover what resets time. | Elektra folds a plan, Billy follows a family connection, Adam learns the sound of a return. |
+| The Weight of a Promise | Insurance clerks are crushed by promises. Separate overtime and goodwill from a commitment made under duress. | Brace the room, study a choir incident, test a vow and trace a pen to the first obligation. |
+| The Last Campaign | A tabletop shop owner defends a spectral castle. A game that cannot end consumes the town. | Adam locates Excalibur through Resonance and can become the opposing Dungeon Master. Elektra can map and open the keep. Billy can evacuate the riders and seize the sword in an emergency. |
 
-Ride a moving machine, read the traffic ahead, use its ability, then fling to a new host. Landings build a combo. Clear the harbor gate to escape, or try the same seed or a fresh route from the results screen.
+The first two hosts, locations, histories and archive examples are original chapter material. The third incident uses the Master Document’s premise, Anchor, role reversal and three resolutions. The shopkeeper’s name, friends’ testimony and final move are details written for this adaptation.
 
-## Playable scope
+## Consequences
 
-| Zone | What changes |
-| --- | --- |
-| City streets | Traffic crosses neon avenues and roadblocks close off lanes. Patrols ram the occupied machine. |
-| Highway and rail yard | Trains offer a fast ride on fixed tracks. Jump before the buffers and abandon a machine before the helicopter's missile hits. |
-| Harbor | A narrow bridge, patrols, drones and helicopter pressure lead to the exit gate. |
-
-Five machines are available in the route. Cars boost, trucks jackknife, bikes wheelie, trains clear the track with a horn, and drones dive-bomb. The route seed fixes the initial roadblocks and random sequence. Player inputs decide transfers, hits and near misses. See [Mechanics](MECHANICS.md).
-
-## Presentation
-
-Generated menu art shows a cyan transfer on a wet neon road. The in-game top-down view uses separate city and harbor art, pixel vehicles and rain effects. The camera keeps a forward view while the simulation runs at full speed. See [Visual direction](VISUAL_DIRECTION.md).
-
-## Out of scope
-
-Campaign progression, multiplayer, online leaderboards, unlocks, saved route records and portrait gameplay. The earlier factory side-scroller and smuggling prototype are documented in [History](HISTORY.md).
-
-## Success criteria
-
-1. New players can identify their host and complete an intentional transfer on their first run.
-2. Players use machine abilities to avoid an obstacle and learn that an abandoned vehicle can wreck a pursuer.
-3. Players can read patrol and helicopter warnings while travelling at speed and understand a failed run well enough to try again.
+Pacifist closure means the host becomes a Survivor with a stable Bloom Material. Extraction preserves life at the cost of supernatural ability. Destruction stops the phenomenon and kills the host in these cases. Collapse is a failed intervention. Civilian safety and squad exposure are tracked separately. Every outcome has an illustrated conclusion, a squad reaction and a record that follows the operator into the next assignment.

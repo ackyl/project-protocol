@@ -684,3 +684,7 @@ Chunk 11 moved three patterns out of the first sector, so three new ones replace
 ```
 
 </details>
+
+## Signal Run retired
+
+Commit f0685e9 is the last version before Project Adam. It contains the top-down chase, its earlier side-scroller modules, the generated city and port assets and the original verification records. Those mechanics and their controls have been retired from the shipped game.

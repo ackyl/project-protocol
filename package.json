@@ -1,5 +1,5 @@
 {
-  "name": "project-protocol",
+  "name": "project-adam",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/barlow-condensed": "5.3.0",
     "@fontsource/space-mono": "5.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

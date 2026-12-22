@@ -1,13 +1,8 @@
 import { createRoot } from 'react-dom/client'
-import '@fontsource/barlow-condensed/latin-600.css'
-import '@fontsource/barlow-condensed/latin-700.css'
-import '@fontsource/barlow-condensed/latin-800.css'
-import '@fontsource/barlow-condensed/latin-800-italic.css'
-import '@fontsource/barlow-condensed/latin-900-italic.css'
 import '@fontsource/space-mono/latin-400.css'
 import '@fontsource/space-mono/latin-700.css'
 import './styles/main.css'
-import { Run } from './fling/Run'
+import { Run } from './components/Run'
 createRoot(document.getElementById('root')!).render(<Run />)
 // The game works without it. Some browsers refuse workers in private windows.
 if (import.meta.env.PROD && 'serviceWorker' in navigator)
