@@ -1,18 +1,21 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { art, Atmosphere, Logo } from '../render/Art'
-import { keep, levels, load, save } from '../app/storage'
+import { fill, fit, sideways, watchScreen } from '../app/screen'
+import { keep, levels, load, read, save } from '../app/storage'
 import { weather } from '../game/notes'
 import { atlas, truth } from '../game/sky'
 import { begin, dialogue, homecoming, outcome, past, visit, visitor, type Action, type Game } from '../game/visit'
 import type { Person } from '../game/people'
 import { Sound } from '../audio/sound'
 import { Chart } from './Chart'
+import { Gate } from './Gate'
+import { Guide } from './Guide'
 import { Pack } from './Pack'
 import { Journal } from './Journal'
 
-const portrait = matchMedia('(orientation: portrait)')
-const pause = () => portrait.matches || document.hidden
-type Panel = 'journal' | 'letter' | 'sound' | 'restart'
+// On the title page the button itself fills the screen, so only a phone held upright is stopped there.
+const barred = (inside: boolean) => !sideways() || fit() === 'install' || (inside && fit() === 'ask')
+type Panel = 'journal' | 'letter' | 'sound' | 'restart' | 'guide'
 function SoundIcon({ off }: { off: boolean }) {
   return <svg viewBox="0 0 18 16" aria-hidden shapeRendering="crispEdges" fill="currentColor"><path d="M1 6h3V5h1V4h1V3h1V2h2v12H7v-1H6v-1H5v-1H4v-1H1Z" /><path d={off ? 'M11 5h2v2h2V5h2v2h-2v2h2v2h-2V9h-2v2h-2V9h2V7h-2Z' : 'M11 5h1v1h1v4h-1v1h-1z M13 2h1v1h1v1h1v2h1v4h-1v2h-1v1h-1v1h-1v-2h1v-2h1V6h-1V4h-1Z'} /></svg>
 }
@@ -23,7 +26,11 @@ export function Run() {
   const [panel, open] = useState<Panel | null>(null)
   const [audio] = useState(() => new Sound())
   const [vol, setVol] = useState<number[]>(levels)
+  const within = useRef(false)
+  const pause = () => barred(within.current) || document.hidden
+  const [gated, gate] = useState(() => barred(false))
   const [blocked, block] = useState(pause)
+  const [need, wants] = useState(fit)
   const [temporary, warn] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const v = visitor(g), stage = inside ? g.stage : 'title'
@@ -32,14 +39,15 @@ export function Run() {
   const begun = g.plans.length > 0 || g.stage !== 'meet' || g.line > 0
 
   useEffect(() => {
-    const change = () => { block(pause()); audio.pause(pause()) }
-    portrait.addEventListener('change', change)
-    document.addEventListener('visibilitychange', change)
-    return () => { portrait.removeEventListener('change', change); document.removeEventListener('visibilitychange', change); audio.close() }
+    const change = () => { gate(barred(within.current)); wants(fit()); block(pause()); audio.pause(pause()) }
+    const stop = watchScreen(change)
+    return () => { stop(); audio.close() }
   }, [audio])
   useEffect(() => {
-    if (panel && !blocked) dialog.current?.showModal()
-    else dialog.current?.close()
+    if (panel && !blocked) {
+      dialog.current?.showModal()
+      dialog.current?.querySelector<HTMLElement>('.guide .primary')?.focus()
+    } else dialog.current?.close()
   }, [panel, blocked])
   useEffect(() => { if (inside) warn(!keep(g)) }, [g, inside])
 
@@ -53,12 +61,19 @@ export function Run() {
     else audio.play(a.type === 'pack' ? 'brass' : 'tap')
     dispatch(a)
   }
-  function show(p: Panel | null) { if (!pause()) { open(p); audio.play('paper') } }
-  function adjust(values: number[]) { setVol(values); audio.set(values); save('audio', values) }
-  function start(fresh: boolean) {
+  function show(p: Panel | null) {
     if (pause()) return
-    open(null)
+    if (panel === 'guide') save('intro', true)
+    open(p); audio.play('paper')
+  }
+  function adjust(values: number[]) { setVol(values); audio.set(values); save('audio', values) }
+  async function start(fresh: boolean) {
+    if (pause()) return
+    if (fit() === 'ask') { await fill(); if (pause()) return }
+    // Anyone new gets the introduction once.
+    open(!begun && !fresh && !read('intro') ? 'guide' : null)
     if (fresh) dispatch({ type: 'restart' })
+    within.current = true
     enter(true)
     audio.play('chime')
   }
@@ -88,8 +103,9 @@ export function Run() {
       <div key={stage + (stage === 'meet' ? g.visit : '')} className={'stage ' + (shop ? 'shop' : stage) + (shop && sky.name !== 'Fair skies' ? ' grey' : '') + (shop && day > 36 ? ' season' : '')}>
         {framed && <img alt="" className="background" src={art(title ? 'title' : departure ? farewell : closing || end ? 'scenes/star' : day > 5 ? 'shop-after' : 'shop')} />}
         {title && <><Atmosphere sky /><div className="welcome"><Logo />
-          <button className="primary enter" onClick={() => start(false)}><span>✦</span> {begun ? 'Back to the shop' : 'Enter shop'} <span>✦</span></button>
-          {begun && <button className="plain afresh" onClick={() => show('restart')}>Start again from Day 1</button>}</div></>}
+          <button className="primary enter" onClick={() => start(false)}><span>✦</span> {need === 'ask' ? 'Play full screen' : begun ? 'Back to the shop' : 'Enter shop'} <span>✦</span></button>
+          <div className="welcome-links"><button className="plain" onClick={() => show('guide')}>How to play</button>
+            {begun && <button className="plain" onClick={() => show('restart')}>Start again from Day 1</button>}</div></div></>}
         {shop && <>
           <div className="lamp-glow" />
           <div className="date"><span>{sky.name === 'Fair skies' ? '☀' : '☁'}</span> Day {day} &nbsp;·&nbsp; {sky.name}</div>
@@ -124,20 +140,23 @@ export function Run() {
       </div>
       {framed && <div className="tools">
         {(shop || end) && <button className="journal-link" onClick={() => show('journal')}><img alt="" src={art('items/journal')} />Journal</button>}
+        {shop && <button className="help" aria-label="How to play" onClick={() => show('guide')}>?</button>}
         <button className="sound" aria-label="Sound settings" onClick={() => show('sound')}><SoundIcon off={!vol.some(Boolean)} /></button>
       </div>}
-      <dialog ref={dialog} aria-label={panel === 'sound' ? 'Sound settings' : panel === 'letter' ? 'Letter' : panel === 'restart' ? 'Start again' : 'Visitor journal'} onCancel={e => { e.preventDefault(); show(null) }}>
+      {(stage === 'map' || stage === 'pack') && <button className="help corner" aria-label="How to play" onClick={() => show('guide')}>?</button>}
+      <dialog ref={dialog} aria-label={panel === 'guide' ? 'How to play' : panel === 'sound' ? 'Sound settings' : panel === 'letter' ? 'Letter' : panel === 'restart' ? 'Start again' : 'Visitor journal'} onCancel={e => { e.preventDefault(); show(null) }}>
         {panel === 'sound' ? <section className="paper settings"><h2>Sound</h2>
           {['Music & wind', 'Effects'].map((name, i) => <label key={i}>{name} <input type="range" value={vol[i]} onChange={e => { const next = vol.slice(); next[i] = +e.target.value; adjust(next) }} /></label>)}
           <button className="primary" onClick={() => adjust(vol.some(Boolean) ? [0, 0] : [50, 65])}>{vol.some(Boolean) ? 'Mute all' : 'Restore sound'}</button>
         </section> : panel === 'restart' ? <section className="paper settings"><h2>Start again?</h2><p>This clears the journal and the chart back to Day 1.</p>
           <button className="primary" onClick={() => start(true)}>Clear it all</button><button className="primary" onClick={() => show(null)}>Keep my journal</button></section>
           : panel === 'letter' && news?.letter ? <section className="paper letter"><article tabIndex={0}>{news.letter.map((p, i) => <p key={i}>{p}</p>)}{!news.letter.includes('L.') && <h3>{v.who.name}</h3>}</article>{news.keepsake && <p className="enclosed">Enclosed: {news.keepsake.toLowerCase()}.</p>}</section>
+          : panel === 'guide' ? <Guide from={stage === 'map' ? 1 : stage === 'pack' ? 2 : 0} done={() => show(null)} turn={() => audio.play('paper')} />
           : panel && <Journal g={g} />}
         <button aria-label="Close" className="close" onClick={() => show(null)}>×</button>
       </dialog>
     </main>
-    <div className="rotate"><img src={art('items/compass')} alt="" />Turn your screen sideways</div>
+    {gated && <Gate need={need} begun={inside || begun} />}
   </>
 }
 const lastSeen = (g: Game) => atlas[outcome(g)!.trace.steps[outcome(g)!.trace.steps.length - 1].id].name

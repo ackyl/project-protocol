@@ -14,6 +14,8 @@ React, strict TypeScript, Vite, Vitest and Canvas 2D. Static build, no backend. 
 | `game/visit.ts` | The reducer, replay of past plans, save validation |
 | `components/Chart.tsx` | The map, the forecast strip, route editing, the review page |
 | `components/Pack.tsx`, `Journal.tsx`, `Run.tsx` | Shelves, journal, stage flow |
+| `components/Guide.tsx` | The introduction. Opens once for new players, and on the matching page from the map and the shelves |
+| `components/Gate.tsx`, `app/screen.ts` | Full screen and rotation on touch devices. `fit()` says what the device still needs |
 | `app/storage.ts` | Local storage under `skydrifters.` |
 | `audio/sound.ts` | Web Audio synthesis |
 | `tests/solver.ts` | Tries every route a player could draw. Used by the tests and `scripts/balance.mjs` |

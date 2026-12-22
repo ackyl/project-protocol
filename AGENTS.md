@@ -20,7 +20,7 @@
 ## Project constraints
 
 - React, TypeScript, Vite, Vitest, and Canvas 2D. Keep the browser build static and self-contained, with no backend.
-- Keep gameplay landscape-only. In portrait, show a rotate prompt and keep the current page until landscape returns.
+- Keep gameplay landscape-only. In portrait, show a rotate prompt and keep the current page until landscape returns. Touch devices play full screen where the browser allows it, and nobody is locked out where it does not.
 - Preserve the offline copy. Bundle runtime assets locally and record their sources.
 - Keep the `skydrifters.` storage keys and the `body-hop-` cache prefix. Raise the save version when a rule change would rewrite someone's past journeys.
 

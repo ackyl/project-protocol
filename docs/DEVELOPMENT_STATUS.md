@@ -10,10 +10,12 @@ One complete chapter of seven visits. Works in current Chromium.
 - Damaged and outdated saves fall back to a new book.
 - 667 × 375, 844 × 390, 1024 × 768, 1280 × 720, 1366 × 768, 1920 × 1080 and 2560 × 1080. Rotating to portrait and back kept the route.
 - Reloading offline, with every image present.
+- The introduction: opens once, closes by button, × and Esc, and reopens on the right page.
+- Full screen in emulated touch devices: one tap from landscape, the upright start, leaving and returning mid-page, and a browser that refuses.
 
 ## Not checked
 
-Safari, Firefox, a physical phone, a screen reader, and the sound by ear. Nobody has yet played it without knowing the answers, so difficulty is measured by a solver, not by people.
+Safari on an iPhone (the simulator would not start), Firefox, a physical phone, a screen reader, and the sound by ear. Nobody has yet played it without knowing the answers, so difficulty is measured by a solver, not by people.
 
 ## Balance
 

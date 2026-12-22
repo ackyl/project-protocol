@@ -50,8 +50,7 @@ button.sound,.close{width:4.1rem;padding:.8rem}
 .plain:disabled{visibility:hidden}
 .plain:hover{color:white}
 .return{position:absolute;bottom:4rem;right:4rem}
-.rotate{display:none}
-@media(orientation:portrait){main{display:none}.rotate{display:grid;justify-items:center;gap:5vw;font-size:6vw}.rotate img{height:20vw}}
+@media(orientation:portrait){main{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* The desk and two leaves */
 .table{position:absolute;inset:0;background:linear-gradient(#170c1a64,#2b1013ad),url(/art/shop.webp) center bottom/180% auto;image-rendering:pixelated;display:grid;grid-template-columns:69rem 26rem;grid-template-rows:45rem 6.3rem;padding:1.8rem;gap:1.4rem}
@@ -142,7 +141,6 @@ input[type=range]{accent-color:#994327;width:18rem;height:3rem;cursor:pointer}
 .speech,.mail,.tools,.date{z-index:2}
 .speech p{flex:1}
 .mail>div{flex:1}
-.afresh{display:block;margin:1.2rem auto 0;color:#fff4d4;text-shadow:0 .16rem #16406a}
 .atlas{touch-action:none;cursor:crosshair}
 .atlas .currents{pointer-events:none}
 .air-mark{position:absolute;left:1.6rem;top:27%;font:1.75rem/1 var(--label);color:#35697e;letter-spacing:.08rem}
@@ -276,3 +274,49 @@ input[type=range]{accent-color:#994327;width:18rem;height:3rem;cursor:pointer}
 .plan .observation{min-height:6.6rem;font-size:1.56rem}
 .log button:hover,.log button:focus-visible{color:inherit;filter:none;background:#fff3c4}
 .log button.today{background:#f6dc9a}
+.welcome-links{display:flex;justify-content:center;gap:1.5rem;margin-top:.6rem}
+.welcome-links .plain{text-shadow:0 .15rem #14374f,0 0 .6rem #14374f}
+.tools .help{width:4.1rem;padding:.4rem}
+.corner{position:absolute;right:3.2rem;top:3.1rem;width:3.4rem;height:3.4rem;font:2.4rem/1 var(--label);color:var(--rust);border:.16rem solid #a8693c;background:#fff0c8;border-radius:.3rem}
+.corner:before{content:'';position:absolute;inset:-1rem}
+/* First day behind the counter */
+.guide{width:66rem;padding:2rem 2rem 1.3rem;display:grid;gap:1.1rem}
+.guide-art{position:relative;height:23.5rem;overflow:hidden;border:.3rem double #8a5130;background:#f3dba8}
+.guide-text{min-height:11.4rem;padding:0 1rem}
+.guide-text h2{color:var(--rust);margin-bottom:.6rem}
+.guide-text p{font-size:2.15rem;line-height:1.2}
+.guide footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-top:.15rem solid #ad774a;padding-top:1rem}
+.guide footer .plain{justify-self:start;color:var(--rust)}
+.guide footer .plain:hover{color:#5e311f}
+.guide footer .primary{justify-self:end;min-width:12rem}
+.dots b{font-size:1.6rem;margin:0 .35rem;color:#954d25}
+.callers{background:url(/art/shop.webp) center 30%/112% auto;image-rendering:pixelated;display:flex;justify-content:center;align-items:flex-end;gap:1rem}
+.callers img{height:22rem;filter:drop-shadow(.3rem .3rem #21142466)}
+.callers img:nth-child(2){height:23.2rem}
+.packing,.posted{display:flex;align-items:center;justify-content:center;gap:1rem;background:radial-gradient(ellipse at bottom,#8a5033,#3d2431 80%)}
+.packing img{width:7.4rem;height:7.4rem;object-fit:contain;filter:drop-shadow(0 .4rem #1f142580)}
+.packing .big{width:12.5rem;height:14rem;margin-right:1rem}
+.posted{gap:5rem}
+.posted img{height:15rem;filter:drop-shadow(0 .4rem #1f142580)}
+.sketch{background:repeating-linear-gradient(#91562122 0 .1rem,transparent .1rem 4.4rem),repeating-linear-gradient(90deg,#91562122 0 .1rem,transparent .1rem 4.4rem),#f6dfae}
+.sketch svg{position:absolute;inset:0;width:100%;height:100%}
+.sketch ellipse{fill:#2f756326;stroke:#2b6a5b;stroke-width:.45}
+.sketch path{fill:none;stroke:#a63423;stroke-width:.8;stroke-dasharray:2 1}
+.sketch img,.sketch i{position:absolute;transform:translate(-50%,-50%)}
+.sketch .moves{transition:left .8s,top .8s}
+.sketch i{width:2.6rem;height:2.6rem;display:grid;place-items:center;font:2rem/1 var(--label);background:#a83521;color:#fff3c7;border:.18rem solid #fff2bd;border-radius:50%}
+.sketch-days{position:absolute;right:1rem;top:1rem;display:flex;background:#1d2f41;border:.15rem solid #ffdf8c}
+.sketch-days span{font:1.9rem/1 var(--label);color:var(--cream);padding:.6rem .9rem}
+.sketch-days .on{background:var(--gold);color:#442c2a}
+/* Before the game: full screen and sideways. Sized by the short edge, since the stage unit is tiny upright. */
+.gate{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;padding:max(4vmin,env(safe-area-inset-top)) max(6vmin,env(safe-area-inset-right)) max(4vmin,env(safe-area-inset-bottom)) max(6vmin,env(safe-area-inset-left));text-align:center;font-size:max(17px,4.6vmin);line-height:1.25;background:linear-gradient(#0e2c4699,#101d2ae6),url(/art/title.webp) 78% center/cover;image-rendering:pixelated}
+.gate h1{width:min(78vmin,30rem + 40vmin)}
+.gate p{max-width:22em;text-wrap:balance}
+.gate ol{text-align:left;gap:2.4vmin;max-width:22em}
+.gate li{gap:.7em;font-weight:500}
+.gate li b{flex:none;width:1.7em;height:1.7em;font:1.1em/1 var(--label);color:var(--gold);border-width:2px}
+.gate-go{font:700 1.35em/1 Alegreya,serif;padding:.75em 1.3em;color:var(--cream);background:linear-gradient(#1d5a66,#123546);border:3px solid #ffdf8c;border-radius:6px;box-shadow:0 0 0 4px #422633,0 6px 0 4px #261d2d}
+.gate-skip{color:var(--gold);text-decoration:underline;text-underline-offset:.2em;padding:.8em;min-height:44px}
+.turn{display:grid;justify-items:center;gap:3vmin}
+.turn img{height:20vmin}
+@media(orientation:landscape){.gate{gap:2.6vmin}.gate h1{width:44vmin}.gate ol{gap:1.4vmin}}

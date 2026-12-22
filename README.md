@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the address Vite prints in a landscape window.
+Open the address Vite prints in a landscape window. New players get a short introduction, which can be closed at any point and reopened from **How to play** or the **?** buttons.
 
 1. **Listen.** The first thing a visitor asks for is the reason they came. The rest would be nice.
 2. **Draw the route.** Turn the forecast ahead a day, then click a place or drag to it. Each click is where they will be that evening. The solid line is what wings can reach, the dashed line needs a wind rig, the dotted line needs a rig and a vortex cell. Dashed circles show how far something might have drifted by then.
@@ -25,7 +25,7 @@ Open the address Vite prints in a landscape window.
 | Mouse or touch | Click or drag to draw. ‹ › move a stop by a day, × removes it. |
 | Keyboard | Tab and Enter reach everything. Esc goes back or closes a page. |
 
-The book saves itself in this browser. Portrait shows a rotate prompt and keeps your place. After one online visit the game also works offline.
+The book saves itself in this browser. Phones and tablets play full screen: the first button asks the browser for it and turns the game sideways where the device allows. Leaving full screen pauses the game. Where a page cannot fill the screen, as in Safari on some iPhones, the game explains how to add it to the Home Screen and also offers to play in the browser. Portrait shows a rotate prompt and keeps your place. After one online visit the game also works offline.
 
 ## Check and release
 
